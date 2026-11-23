@@ -93,7 +93,11 @@ cpb_nl_geo <- function(level = c("gemeente", "corop", "provincie")) {
 #' @param reverse_legend,legend_ncol,legend_nrow For a discrete `value`:
 #'   reverse the legend order, or lay it out in that many columns or
 #'   rows, as in [cpb_col()]. A numeric `value` has a colourbar instead,
-#'   reversed with `reverse`.
+#'   reversed with `reverse`. The default `NULL` of `reverse_legend`
+#'   chooses: classes on a ramp (`palette = "sequential"` or `"blues"`)
+#'   in a vertical legend (`legend = "topleft"`, `"left"` or `"right"`) run
+#'   from high at the top to low at the bottom, like a colourbar. Every other
+#'   legend keeps the order of the classes. `TRUE` or `FALSE` overrules this.
 #' @param title,subtitle Plot title/subtitle. As elsewhere, `ylab` does
 #'   not exist here: use `subtitle` for the unit caption.
 #' @param legend_title Legend title. Defaults to `NULL` (no title).
@@ -118,7 +122,7 @@ cpb_map <- function(data, region, value,
                     na_fill = NULL,
                     legend = "topleft",
                     flush_legend = TRUE,
-                    reverse_legend = FALSE,
+                    reverse_legend = NULL,
                     legend_ncol = NULL,
                     legend_nrow = NULL,
                     title = NULL,
@@ -138,6 +142,16 @@ cpb_map <- function(data, region, value,
   geo <- cpb_nl_geo(level)
   keys <- as.character(rlang::eval_tidy(region, data))
   vals <- rlang::eval_tidy(value, data)
+
+  # Classes on a colour ramp read from high at the top to low at the bottom
+  # in a vertical legend, like a colourbar. Other legends keep the order of
+  # the classes. An explicit reverse_legend always wins.
+  if (is.null(reverse_legend)) {
+    vertical <- is.character(legend) && length(legend) == 1L &&
+      legend %in% c("topleft", "left", "right")
+    reverse_legend <- !is.numeric(vals) && vertical &&
+      palette %in% c("sequential", "blues")
+  }
 
   # join by code or by name, whichever matches more regions
   by_code <- mean(keys %in% geo$code)
@@ -191,6 +205,15 @@ cpb_map <- function(data, region, value,
     # Rijksdriehoek coordinates are metres: equal scales, no projection
     ggplot2::coord_fixed(ratio = 1)
 
+  # reversed keys: the classes from last to first, the colours stay with
+  # their class
+  break_args <- if (isTRUE(reverse_legend) && !is.numeric(vals)) {
+    # NA stays in the breaks, last, when regions without data get a key
+    list(breaks = c(rev(levels(factor(vals))),
+                    if (!is.null(na_fill)) NA))
+  } else {
+    list()
+  }
   # a numeric colour bar runs between two labelled round values
   bar_breaks <- if (is.numeric(vals)) cpb_bar_breaks(vals)
   p <- p + if (is.numeric(vals)) {
@@ -199,13 +222,16 @@ cpb_map <- function(data, region, value,
                      labels = label_number_nl(style = style))
   } else if (!is.null(index)) {
     do.call(scale_fill_cpb_manual,
-            c(list(index = index, palette = palette), na_args))
+            c(list(index = index, palette = palette), na_args, break_args))
   } else {
-    do.call(scale_fill_cpb_d, c(list(palette = palette), na_args))
+    do.call(scale_fill_cpb_d, c(list(palette = palette), na_args,
+                                break_args))
   }
   if (!is.numeric(vals)) {
-    p <- cpb_add_legend_guide(p, "fill", reverse_legend, legend_ncol,
-                              legend_nrow)
+    # the order of the keys is set by the breaks above, so the key for
+    # regions without data stays last. guide_legend(reverse) would move it
+    # to the top.
+    p <- cpb_add_legend_guide(p, "fill", FALSE, legend_ncol, legend_nrow)
   }
   if (is.numeric(vals)) {
     # a compact colourbar, thin like the legend keys; vertical when the

@@ -17,7 +17,7 @@ cpb_map(
   na_fill = NULL,
   legend = "topleft",
   flush_legend = TRUE,
-  reverse_legend = FALSE,
+  reverse_legend = NULL,
   legend_ncol = NULL,
   legend_nrow = NULL,
   title = NULL,
@@ -82,7 +82,11 @@ in the other wrappers. Ignored when \code{legend = "topleft"}.}
 \item{reverse_legend, legend_ncol, legend_nrow}{For a discrete \code{value}:
 reverse the legend order, or lay it out in that many columns or
 rows, as in \code{\link[=cpb_col]{cpb_col()}}. A numeric \code{value} has a colourbar instead,
-reversed with \code{reverse}.}
+reversed with \code{reverse}. The default \code{NULL} of \code{reverse_legend}
+chooses: classes on a ramp (\code{palette = "sequential"} or \code{"blues"})
+in a vertical legend (\code{legend = "topleft"}, \code{"left"} or \code{"right"}) run
+from high at the top to low at the bottom, like a colourbar. Every other
+legend keeps the order of the classes. \code{TRUE} or \code{FALSE} overrules this.}
 
 \item{title, subtitle}{Plot title/subtitle. As elsewhere, \code{ylab} does
 not exist here: use \code{subtitle} for the unit caption.}
