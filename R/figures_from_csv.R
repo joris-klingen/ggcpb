@@ -300,11 +300,15 @@ cpb_import_build_one <- function(params, data_df, extra_params) {
 
   unknown <- setdiff(names(params), valid_args)
   if (length(unknown)) {
-    warning("plot_type = \"", plot_type, "\" (cpb_", plot_type, "()) has no ",
-      "argument named ", paste0("`", unknown, "`", collapse = ", "),
-      " -- ignored, its own default is used instead.",
-      call. = FALSE
-    )
+    # a classed warning: the log lists these names itself, once
+    warning(structure(
+      class = c("cpb_unknown_param", "warning", "condition"),
+      list(message = paste0(
+        "plot_type = \"", plot_type, "\" (cpb_", plot_type, "()) has no ",
+        "argument named ", paste0("`", unknown, "`", collapse = ", "),
+        " -- ignored, its own default is used instead."
+      ), call = NULL)
+    ))
   }
   style <- params[["style"]]
   style <- if (is.null(style)) getOption("ggcpb.style", "dutch") else style
@@ -494,13 +498,17 @@ cpb_import_write_log <- function(params_csv, data_dir, entries,
       head_line <- paste0(
         "Figure ", i, " \"", e$label, "\" (plot_type = ", e$plot_type, "):"
       )
-      if (!length(e$unknown)) {
+      issues <- c(
+        if (length(e$unknown)) {
+          paste0("  - `", e$unknown, "` is not an argument of cpb_",
+                 e$plot_type, "(); ignored, its own default is used.")
+        },
+        if (length(e$warnings)) paste0("  - warning: ", e$warnings)
+      )
+      if (!length(issues)) {
         paste0(head_line, " no issues")
       } else {
-        c(head_line, paste0(
-          "  - `", e$unknown, "` is not an argument of cpb_", e$plot_type,
-          "(); ignored, its own default is used."
-        ))
+        c(head_line, issues)
       }
     }
     c(lines, "")
@@ -510,7 +518,7 @@ cpb_import_write_log <- function(params_csv, data_dir, entries,
                           logical(1)))
   n_built <- length(entries) - n_skipped
   n_issues <- sum(vapply(entries, function(e) {
-    if (e$status == "skipped") 0L else length(e$unknown)
+    if (e$status == "skipped") 0L else length(e$unknown) + length(e$warnings)
   }, integer(1)))
   summary_line <- paste0(
     length(entries), " figure(s) read, ", n_skipped, " skipped, ",
@@ -727,8 +735,21 @@ figures_from_csv <- function(params_csv, sep = ",", ..., simplify = TRUE) {
     # broken figure among twenty should still leave the other nineteen
     # built. The real error message goes in the log, not just the
     # console warning(), which an unattended run may never show.
+    # A warning while the figure is built (the extended palette, for
+    # example) is given again with the figure number, and goes in the log.
+    fig_warnings <- character(0)
     built <- tryCatch(
-      cpb_import_build_one(it$params, data$df, extra_params),
+      withCallingHandlers(
+        cpb_import_build_one(it$params, data$df, extra_params),
+        warning = function(w) {
+          if (!inherits(w, "cpb_unknown_param")) {
+            fig_warnings <<- c(fig_warnings, conditionMessage(w))
+          }
+          warning("Figure ", it$row, " \"", entry_label, "\": ",
+                  conditionMessage(w), call. = FALSE)
+          invokeRestart("muffleWarning")
+        }
+      ),
       error = function(e) e
     )
     if (inherits(built, "error")) {
@@ -738,7 +759,8 @@ figures_from_csv <- function(params_csv, sep = ",", ..., simplify = TRUE) {
     }
     entries[[length(entries) + 1]] <- list(
       row = it$row, label = entry_label, status = "built",
-      plot_type = built$plot_type, unknown = built$unknown
+      plot_type = built$plot_type, unknown = built$unknown,
+      warnings = fig_warnings
     )
 
     stem <- tools::file_path_sans_ext(it$file)

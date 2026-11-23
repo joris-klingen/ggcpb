@@ -624,3 +624,44 @@ test_that("colour_index takes colour names in params.csv", {
   cols <- unique(ggplot2::ggplot_build(p)$data[[1]]$colour)
   expect_equal(cols, unname(cpb_cols(3, 8)))
 })
+
+test_that("a warning while a figure is built has the figure number, logged", {
+  dir <- local_kit(c(
+    "plot_type,line,line",
+    "id,gewoon,extended_test",
+    "x,jaar,jaar",
+    "y,waarde,waarde",
+    "colour,groep,groep",
+    "palette,,extended"
+  ), datasets = "data.csv")
+  expect_warning(
+    figures_from_csv(file.path(dir, "params.csv")),
+    "Figure 2 \"extended_test \\[data.csv\\]\": palette = \"extended\" is only"
+  )
+  log <- paste(readLines(file.path(dir, "params_log.txt")), collapse = "\n")
+  expect_match(
+    log,
+    paste0("Figure 2 \"extended_test \\[data.csv\\]\" \\(plot_type = line\\):",
+           "\n  - warning: palette = \"extended\"")
+  )
+  expect_match(
+    log,
+    "Figure 1 \"gewoon \\[data.csv\\]\" \\(plot_type = line\\): no issues"
+  )
+  expect_match(log, "1 issue\\.")
+})
+
+test_that("an unknown parameter is named once in the log", {
+  dir <- local_kit(c(
+    "plot_type,line",
+    "x,jaar",
+    "y,waarde",
+    "bestaatniet,1"
+  ), datasets = "data.csv")
+  expect_warning(
+    figures_from_csv(file.path(dir, "params.csv")),
+    "Figure 1 .*has no argument named `bestaatniet`"
+  )
+  log <- readLines(file.path(dir, "params_log.txt"))
+  expect_equal(sum(grepl("bestaatniet", log)), 1)
+})
