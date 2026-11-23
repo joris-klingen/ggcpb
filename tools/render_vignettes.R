@@ -12,8 +12,9 @@
 # links to it, and the installed package shows it in the help, also after
 # install_github(), which does not build vignettes.
 #
-# devtools::check() removes inst/doc. Run this script again after a check,
-# before committing.
+# devtools::check() builds the vignettes itself and removes inst/doc. For a
+# quick check in between, use devtools::check(vignettes = FALSE), which keeps
+# inst/doc. After a full check, run this script again before committing.
 
 pkg_root <- normalizePath(file.path(dirname(sub(
   "^--file=", "",
