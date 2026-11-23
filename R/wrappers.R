@@ -1591,9 +1591,13 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #' @param forecast_label Label for the forecast window; defaults to
 #'   `"raming"`. Use `NULL` (or `""`) for no label.
 #' @param reverse_legend If `TRUE`, reverse the fill legend order via
-#'   `guide_legend(reverse = TRUE)`. The default `FALSE` keeps the order of
-#'   the series. A stack reads from the bottom up when it is `TRUE`, and
-#'   so do horizontal dodged bars that list their levels in reverse.
+#'   `guide_legend(reverse = TRUE)`. If `FALSE`, the legend keeps the order
+#'   of the series. The default `NULL` chooses: the legend is reversed for
+#'   horizontal stacked bars (`orientation = "horizontal"` with
+#'   `position = "stack"` or `"fill"`), where the series run from the last
+#'   to the first, and keeps the order of the series for every other
+#'   figure. Set `TRUE` or `FALSE` to overrule this. Horizontal dodged bars
+#'   that list their levels in reverse need `TRUE`.
 #' @param legend_ncol Number of columns to lay the legend keys out in,
 #'   passed to `guide_legend(ncol = )`. `NULL` (default) keeps
 #'   the house 3 keys per column, filled column by column. A set
@@ -1690,7 +1694,7 @@ cpb_col <- function(data, x, y, fill = NULL,
                     x_ticks_ends = FALSE,
                     forecast_x = NULL,
                     forecast_label = "raming",
-                    reverse_legend = FALSE,
+                    reverse_legend = NULL,
                     legend_ncol = NULL,
                     legend_nrow = NULL,
                     facet = NULL,
@@ -1719,6 +1723,12 @@ cpb_col <- function(data, x, y, fill = NULL,
   palette <- .cpb_idx$palette
   position <- match.arg(position)
   orientation <- match.arg(orientation)
+  # A horizontal stack reads from the last series to the first, so its legend
+  # is reversed to match. An explicit reverse_legend always wins.
+  if (is.null(reverse_legend)) {
+    reverse_legend <- orientation == "horizontal" &&
+      position %in% c("stack", "fill")
+  }
   # passing width = NULL on would make ggplot2 warn about an empty aesthetic
   width_arg <- if (is.null(width)) list() else list(width = width)
   sec_type <- match.arg(sec_type)

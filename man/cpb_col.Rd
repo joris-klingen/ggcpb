@@ -41,7 +41,7 @@ cpb_col(
   x_ticks_ends = FALSE,
   forecast_x = NULL,
   forecast_label = "raming",
-  reverse_legend = FALSE,
+  reverse_legend = NULL,
   legend_ncol = NULL,
   legend_nrow = NULL,
   facet = NULL,
@@ -284,9 +284,13 @@ two bars (e.g. \code{2025.5}) so no bar is cut.}
 \code{"raming"}. Use \code{NULL} (or \code{""}) for no label.}
 
 \item{reverse_legend}{If \code{TRUE}, reverse the fill legend order via
-\code{guide_legend(reverse = TRUE)}. The default \code{FALSE} keeps the order of
-the series. A stack reads from the bottom up when it is \code{TRUE}, and
-so do horizontal dodged bars that list their levels in reverse.}
+\code{guide_legend(reverse = TRUE)}. If \code{FALSE}, the legend keeps the order
+of the series. The default \code{NULL} chooses: the legend is reversed for
+horizontal stacked bars (\code{orientation = "horizontal"} with
+\code{position = "stack"} or \code{"fill"}), where the series run from the last
+to the first, and keeps the order of the series for every other
+figure. Set \code{TRUE} or \code{FALSE} to overrule this. Horizontal dodged bars
+that list their levels in reverse need \code{TRUE}.}
 
 \item{legend_ncol}{Number of columns to lay the legend keys out in,
 passed to \code{guide_legend(ncol = )}. \code{NULL} (default) keeps
