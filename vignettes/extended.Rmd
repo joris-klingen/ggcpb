@@ -575,9 +575,10 @@ repro("cpb_col", "colour-ramp", "6.3", "code-colour-ramp")
 
 ```{r colour-palette}
 cpb_col(intensiteit, x = jaar, y = n, fill = klasse,
-        position = "stack",
+        position = "stack", orientation = "horizontal",
         palette = "blues", colour_index = c(2, 3, 4, 5, 6),
-        title = "Posities in een palet", ylab = "aantal personen, x 1000")
+        title = "Posities in een palet",
+        ylab = "jaar", xlab = "aantal personen, x 1000")
 ```
 
 <div>
@@ -587,8 +588,9 @@ cpb_col(intensiteit, x = jaar, y = n, fill = klasse,
 ```{r par-colour-palette}
 ptab(plot_type = "col", title = "Posities in een palet",
      x = "jaar", y = "n", fill = "klasse",
-     position = "stack", palette = "blues",
-     colour_index = "2;3;4;5;6", ylab = "aantal personen, x 1000")
+     position = "stack", orientation = "horizontal", palette = "blues",
+     colour_index = "2;3;4;5;6", ylab = "jaar",
+     xlab = "aantal personen, x 1000")
 ```
 
 </div>
