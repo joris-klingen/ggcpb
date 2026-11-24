@@ -1,5 +1,6 @@
 # ggcpb 0.3.2
 
+* In `cpb_map()` the legend of classes on a ramp (`palette = "sequential"` or `"blues"`) runs from high at the top to low at the bottom when it is vertical, like a colourbar. The default of `reverse_legend` is now `NULL`, which chooses. A legend along the bottom and the other palettes keep the order of the classes, and `TRUE` or `FALSE` overrules the choice. The key for regions without data stays last.
 * The legend of horizontal stacked bars (`cpb_col()` with `orientation = "horizontal"` and `position = "stack"` or `"fill"`) is reversed by default, so it reads in the order of the bars. The default of `reverse_legend` in `cpb_col()` is now `NULL`, which chooses. Every other figure keeps the order of the series. `TRUE` or `FALSE` overrules the choice, also in `params.csv`.
 * A warning while a figure is built from `params.csv` now has the figure number, in the window of the `.bat` file and in `params_log.txt`. This includes the warning for the extended palette. Before, the log said "no issues" for such a figure.
 * `colour_index` takes colour names, such as `c("siren", "cold_turkey")`, in every figure type and in `params.csv` (`siren;cold_turkey`). `cpb_cols()` finds the colours of the qualitative palette by name too, and the figure of the extended palette in the introduction shows the name and the position of each colour.

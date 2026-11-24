@@ -2328,8 +2328,16 @@ test_that("cpb_map's classed legend can be reversed and laid out", {
     ggplot2::ggplot_build(p)$plot$guides$params[[1]]
   }
 
-  expect_false(isTRUE(guide()$reverse))
-  expect_true(guide(reverse_legend = TRUE)$reverse)
+  # the keys run from the last class to the first when reversed
+  keys <- function(...) {
+    p <- cpb_map(d, region = r, value = k, level = "provincie", ...)
+    as.vector(
+      ggplot2::ggplot_build(p)$plot$scales$get_scales("fill")$get_breaks()
+    )
+  }
+  expect_equal(keys(reverse_legend = FALSE), c("laag", "midden", "hoog"))
+  expect_equal(keys(reverse_legend = TRUE), c("hoog", "midden", "laag"))
+  expect_equal(keys(), c("hoog", "midden", "laag")) # ramp, vertical legend
   expect_equal(guide(legend_ncol = 2)$ncol, 2)
   expect_equal(guide(legend_nrow = 3)$nrow, 3)
 
