@@ -82,6 +82,7 @@ literal_examples <- c(
   value_axis       = "bottom",
   sec_at           = "0;50;100",
   legend_nrow      = "2",
+  reverse_legend   = "TRUE",
   x_lim_follow_data = "TRUE",
   panel_size       = "1.8",
   zero_indicator   = "TRUE",
@@ -188,7 +189,11 @@ descriptions <- c(
     "The x value where the forecast starts. Everything after it is shaded."
   ),
   forecast_label = "The word shown in the forecast area.",
-  reverse_legend = "TRUE reverses the legend order.",
+  reverse_legend = paste0(
+    "TRUE reverses the legend order and FALSE keeps it. In col a blank ",
+    "chooses: horizontal stacked bars get a reversed legend, so it follows ",
+    "the bars."
+  ),
   legend_ncol = "The number of columns of the legend.",
   legend_nrow = "The number of rows of the legend.",
   facet = paste0(
