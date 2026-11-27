@@ -322,9 +322,8 @@ repro("cpb_box", "box-modern", "6.10", "code-box-modern")
 
 `group` places the categories under bold group names. All boxes share one
 value axis. A group with one category of the same name, such as Totaal,
-takes one row. `colour_index` takes one palette position per group, so
-the boxes of a group share a colour. `value_axis = top` puts the value axis along the top of the figure. This
-works for horizontal boxes. A grouped figure is taller, so this one is saved
+takes one row. `value_axis = top` puts the value axis along the top of the
+figure. This works for horizontal boxes. A grouped figure is taller, so this one is saved
 with `height = 11.4`.
 
 ```{r data-box-grouped}
@@ -349,7 +348,6 @@ ink <- tibble(
 cpb_box(ink, x = cat, p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
         group = grp, box_style = "james", orientation = "horizontal",
         value_axis = "top",
-        colour_index = c(7, 5, 2),
         width = 0.45, title = "Inkomenseffecten plannen stelsel",
         ylab = "verandering in 2025 (%)")
 ```
@@ -363,7 +361,6 @@ ptab(plot_type = "box", title = "Inkomenseffecten plannen stelsel",
      x = "cat", p5 = "p5", p25 = "p25", p50 = "p50", p75 = "p75",
      p95 = "p95", group = "grp", box_style = "james",
      orientation = "horizontal", value_axis = "top",
-     colour_index = "7;5;2",
      width = 0.45, ylab = "verandering in 2025 (%)", height = 11.4)
 ```
 
@@ -595,9 +592,8 @@ repro("cpb_line", "colour-positions", "6.2", "code-colour-positions")
 
 Ordered classes, such as income groups, need a ramp from light to dark. The
 default colours are meant to be distinct, so they do not show an order. Set
-`colour_index` to `continuous` for the ramp. The word `discrete` gives the
-default colours again. The words `qualitative`, `sequential`, `discr`,
-`blues`, `kansrijk` and `extended` name a palette.
+`palette` to `sequential` for the ramp. The figure in
+[Colour palettes](#colour-palettes) shows every palette.
 
 ```{r data-colour-ramp}
 klassen <- c("0 tot 5%", "5 tot 10%", "10 tot 20%", "20 tot 30%",
@@ -615,7 +611,7 @@ intensiteit <- tibble(
 ```{r colour-ramp}
 cpb_col(intensiteit, x = jaar, y = n, fill = klasse,
         position = "stack",
-        colour_index = "continuous",
+        palette = "sequential",
         title = "Geordende klassen", ylab = "aantal personen, x 1000")
 ```
 
@@ -626,7 +622,7 @@ cpb_col(intensiteit, x = jaar, y = n, fill = klasse,
 ```{r par-colour-ramp}
 ptab(plot_type = "col", title = "Geordende klassen",
      x = "jaar", y = "n", fill = "klasse",
-     position = "stack", colour_index = "continuous",
+     position = "stack", palette = "sequential",
      ylab = "aantal personen, x 1000")
 ```
 
@@ -638,18 +634,17 @@ ptab(plot_type = "col", title = "Geordende klassen",
 repro("cpb_col", "colour-ramp", "6.3", "code-colour-ramp")
 ```
 
-## A palette with positions
+## Another palette
 
-`colour_index` takes positions or the name of a palette, not both. Use
-`palette` to choose a palette and `colour_index` to choose the colours in it.
+Use `palette` to choose another palette. This figure uses the ramp of blues.
 
 ::: {.figrow}
 
 ```{r colour-palette}
 cpb_col(intensiteit, x = jaar, y = n, fill = klasse,
         position = "stack", orientation = "horizontal",
-        palette = "blues", colour_index = c(2, 3, 4, 5, 6),
-        title = "Posities in een palet",
+        palette = "blues",
+        title = "Een ander palet",
         ylab = "jaar", xlab = "aantal personen, x 1000")
 ```
 
@@ -658,10 +653,10 @@ cpb_col(intensiteit, x = jaar, y = n, fill = klasse,
 #### Relevant parameters {-}
 
 ```{r par-colour-palette}
-ptab(plot_type = "col", title = "Posities in een palet",
+ptab(plot_type = "col", title = "Een ander palet",
      x = "jaar", y = "n", fill = "klasse",
      position = "stack", orientation = "horizontal", palette = "blues",
-     colour_index = "2;3;4;5;6", ylab = "jaar",
+     ylab = "jaar",
      xlab = "aantal personen, x 1000")
 ```
 
@@ -785,7 +780,7 @@ provincies <- tibble(
 
 ```{r map-provinces}
 cpb_map(provincies, region = naam, value = klasse, level = "provincie",
-        colour_index = c(2, 6), border_colour = "white",
+        border_colour = "white",
         title = "Groei ten opzichte van het\nlandelijk gemiddelde")
 ```
 
@@ -797,7 +792,7 @@ cpb_map(provincies, region = naam, value = klasse, level = "provincie",
 ptab(plot_type = "map",
      title = "Groei ten opzichte van het\\nlandelijk gemiddelde",
      region = "naam", value = "klasse", level = "provincie",
-     colour_index = "2;6", border_colour = "white")
+     border_colour = "white")
 ```
 
 </div>
@@ -832,7 +827,7 @@ totaal <- dec |>
   summarise(bijdrage = sum(bijdrage), .by = jaar)
 
 cpb_col(dec, x = jaar, y = bijdrage, fill = component,
-        position = "stack", colour_index = c(6, 5, 2), width = 0.75,
+        position = "stack", width = 0.75,
         title = "Opbouw productiviteitsgroei", ylab = "%") +
   geom_line(
     data = totaal,
@@ -862,7 +857,6 @@ kk2 <- expand_grid(kk, jaar = factor(c(2026, 2027))) |>
 cpb_box(kk2, x = groep,
         p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
         fill = jaar, position = position_dodge(width = 0.6),
-        colour_index = c(6, 2),
         title = "Koopkracht per jaar, 2026 en 2027",
         ylab = "% koopkrachtmutatie")
 ```
@@ -946,7 +940,7 @@ options(ggcpb.style = "dutch") # style of the whole publication
 
 <a id="code-colour-palette"></a>
 
-## A palette with positions
+## Another palette
 
 ```{r code-colour-palette, ref.label = c("data-colour-ramp", "colour-palette"), echo = TRUE, eval = FALSE}
 ```
