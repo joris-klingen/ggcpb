@@ -4262,6 +4262,9 @@ cpb_dot <- function(data, x, y, lower, upper,
 #' axis -- there is nothing on it to label -- so read wedge sizes off
 #' the legend or the data itself.
 #'
+#' The first level of `fill` starts at 12 o'clock and the others follow
+#' clockwise, in the order of the legend.
+#'
 #' @param data A data.frame or data.table with one row per category.
 #' @param fill Column mapped to the fill aesthetic (tidy eval), i.e.
 #'   the category each wedge represents.
@@ -4451,8 +4454,10 @@ cpb_donut <- function(data, fill, y,
   # scale can be sized correctly (see below), and a plain geom_col()
   # layer's own computed ymin/ymax (needed for that) do not depend on
   # which coord or scale limits eventually get attached to the plot
+  # the first series starts at 12 o'clock and the ring runs clockwise
   p <- ggplot2::ggplot(data, ggplot2::aes(x = x_pos, y = !!y, fill = !!fill)) +
-    ggplot2::geom_col(width = ring_width, key_glyph = "rect", ...)
+    ggplot2::geom_col(width = ring_width, key_glyph = "rect",
+                      position = ggplot2::position_stack(reverse = TRUE), ...)
 
   leader_data <- NULL
   path_data <- NULL
@@ -4672,7 +4677,7 @@ cpb_donut <- function(data, fill, y,
     # drift out of sync with each other
     p <- p + ggplot2::geom_text(
       ggplot2::aes(x = x_pos, y = !!y, label = .data[["cpb__wedge_label"]]),
-      position = ggplot2::position_stack(vjust = 0.5),
+      position = ggplot2::position_stack(vjust = 0.5, reverse = TRUE),
       colour = label_colour, size = cpb_font_pt / ggplot2::.pt,
       family = cpb_font_family()
     )

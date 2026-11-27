@@ -1,5 +1,6 @@
 # ggcpb 0.3.1
 
+* **Breaking:** in `cpb_donut()` the first series starts at 12 o'clock and the others follow clockwise, in the order of the legend. Before, they ran the other way round.
 * `cpb_box()` with `fill` moves the whiskers along with their box. Before, they stayed in the middle of the category, unless you passed a `position` yourself. This also holds for `params.csv`.
 * `cpb_area()` with `position = "fill"` dropped every value higher than 1, as `cpb_col()` did. It now shows shares, with percentages on the axis when `pct_axis = TRUE`.
 * `cpb_col()` with `position = "fill"` showed only the bars with a value of 1 or less, and dropped the others with a warning of ggplot2. Every value now becomes its share of the total of its category.

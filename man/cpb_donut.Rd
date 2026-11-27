@@ -177,6 +177,10 @@ total" breakdown: one ring, one wedge per category. Draws no value
 axis -- there is nothing on it to label -- so read wedge sizes off
 the legend or the data itself.
 }
+\details{
+The first level of \code{fill} starts at 12 o'clock and the others follow
+clockwise, in the order of the legend.
+}
 \examples{
 df <- data.frame(
   bron  = c("gas", "elektriciteit", "warmte", "overig"),
