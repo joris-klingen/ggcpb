@@ -314,9 +314,7 @@ ptab(plot_type = "col", title = "Erfenissen en erfbelasting",
 repro("cpb_col", "col-secaxis", "5.2", "code-col-secaxis")
 ```
 
-## Horizontal bars with chosen colours
-
-The colours decide the legend. Pick them with `colour_index`.
+## Horizontal bars
 
 ```{r data-hbar}
 groepen <- c("tot 120% wml", "120% wml tot modaal", "1 tot 1,5x modaal",
@@ -334,7 +332,7 @@ zonnepanelen <- expand_grid(
 ```{r col-horizontal}
 cpb_col(zonnepanelen, x = groep, y = aandeel, fill = jaar,
         orientation = "horizontal",
-        colour_index = c(1, 2), value_limits = c(0, 70), width = 0.85,
+        value_limits = c(0, 70), width = 0.85,
         title = "Zonnepanelen naar inkomen",
         ylab  = "inkomensgroep", xlab = "aandeel binnen inkomensgroep (%)")
 ```
@@ -347,7 +345,7 @@ cpb_col(zonnepanelen, x = groep, y = aandeel, fill = jaar,
 ptab(plot_type = "col", title = "Zonnepanelen naar inkomen",
      x = "groep", y = "aandeel", fill = "jaar",
      orientation = "horizontal",
-     colour_index = "1;2", value_limits = "0;70", ylab = "inkomensgroep",
+     value_limits = "0;70", ylab = "inkomensgroep",
      xlab = "aandeel binnen inkomensgroep (%)")
 ```
 
@@ -562,7 +560,6 @@ energie <- tibble(bron = factor(bronnen, levels = bronnen),
 
 ```{r donut, warning = FALSE}
 cpb_donut(energie, fill = bron, y = aandeel,
-          colour_index = c(6, 5, 2, 4),
           title = "Energiemix van huishoudens")
 ```
 
@@ -572,7 +569,7 @@ cpb_donut(energie, fill = bron, y = aandeel,
 
 ```{r par-donut}
 ptab(plot_type = "donut", title = "Energiemix van huishoudens",
-     fill = "bron", y = "aandeel", colour_index = "6;5;2;4")
+     fill = "bron", y = "aandeel")
 ```
 
 </div>
@@ -586,8 +583,7 @@ repro("cpb_donut", "donut", "5.8", "code-donut")
 ## Donut chart with leader labels
 
 A donut can also print its labels outside the ring, on leader lines. This
-one uses more categories, two decimals in the percentages and chosen
-colours with `colour_index`.
+one uses more categories and two decimals in the percentages.
 
 ```{r data-donut-leader}
 niveaus <- c("aardgas", "overig", "windenergie op land", "zonne-energie",
@@ -610,7 +606,6 @@ cpb_donut(energie2, fill = bron, y = share,
           leader_length  = 0.08,
           label_accuracy = 0.01,
           palette        = "qualitative",
-          colour_index   = c(2, 4, 7, 6, 8, 9),
           title = "Energiemix, met lijnlabels")
 ```
 
@@ -621,8 +616,7 @@ cpb_donut(energie2, fill = bron, y = share,
 ```{r par-donut-leader}
 ptab(plot_type = "donut", title = "Energiemix, met lijnlabels",
      fill = "bron", y = "share", label_style = "leader",
-     leader_length = 0.08, label_accuracy = 0.01, palette = "qualitative",
-     colour_index = "2;4;7;6;8;9")
+     leader_length = 0.08, label_accuracy = 0.01, palette = "qualitative")
 ```
 
 </div>
@@ -645,8 +639,6 @@ You may not use the other thirteen in a publication.
 Use them to explore or to test a figure.
 The names under the colours are the names in `cpb_cols(palette = "extended")`.
 The number between brackets is the position of the colour.
-Use the name or the position in `colour_index`.
-For example, `colour_index = c("siren", "cold_turkey")` (shown in example [2.15](#grouped-categories)) or `colour_index = c(6, 5, 2, 4)` (shown in example [2.8](#donut-chart)).
 
 ```{r extended-palette, echo = FALSE, fig.width = 15.5 / 2.54, fig.height = 2.6, out.width = "100%"}
 ext <- cpb_cols(palette = "extended")
@@ -820,7 +812,7 @@ regios <- expand_grid(regio = factor(regio_names, levels = regio_names),
 
 ```{r facets, fig.width = 15.5 / 2.54, fig.height = 15 / 2.54}
 cpb_col(regios, x = jaar, y = waarde, fill = groep,
-        facet = regio, facet_ncol = 2, colour_index = c(6, 2),
+        facet = regio, facet_ncol = 2,
         title = "Ontwikkeling per regio", ylab = "mld euro")
 ```
 
@@ -831,7 +823,7 @@ cpb_col(regios, x = jaar, y = waarde, fill = groep,
 ```{r par-facets}
 ptab(plot_type = "col", title = "Ontwikkeling per regio",
      x = "jaar", y = "waarde", fill = "groep", facet = "regio",
-     facet_ncol = 2, colour_index = "6;2",
+     facet_ncol = 2,
      ylab = "mld euro", page = "full")
 ```
 
@@ -867,7 +859,7 @@ zakkans <- tibble(
 
 ```{r col-grouped}
 cpb_col(zakkans, x = cat, y = pct, fill = serie, group = grp,
-        colour_index = c("siren", "cold_turkey"), width = 0.75,
+        width = 0.75,
         value_breaks = seq(0, 12, 2), value_limits = c(0, 12),
         title = "VWO", ylab = "zakkans (%)")
 ```
@@ -878,7 +870,7 @@ cpb_col(zakkans, x = cat, y = pct, fill = serie, group = grp,
 
 ```{r par-col-grouped}
 ptab(plot_type = "col", title = "VWO", x = "cat", y = "pct", fill = "serie",
-     group = "grp", colour_index = "siren;cold_turkey", width = 0.75,
+     group = "grp", width = 0.75,
      value_breaks = "0;2;4;6;8;10;12", value_limits = "0;12",
      ylab = "zakkans (%)")
 ```
@@ -1074,7 +1066,7 @@ options(ggcpb.style = "dutch") # style of the whole publication
 
 <a id="code-col-horizontal"></a>
 
-## Horizontal bars with chosen colours
+## Horizontal bars
 
 ```{r code-col-horizontal, ref.label = c("data-hbar", "col-horizontal"), echo = TRUE, eval = FALSE}
 ```

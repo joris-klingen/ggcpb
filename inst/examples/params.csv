@@ -1,6 +1,6 @@
 plot_type,col,line,line,col,col,line,box,donut,dot,scatter,hist,map,boxplot_extended,donut,col,col,line,line,col,col,line,col,col,col,box,box,box,box,map,map,boxplot_extended
 data,koopkracht,werkloosheid,line-forecast,col-secaxis,col-horizontal,line-points,box,donut,dot,scatter,hist,map,box-extended,donut-leader,facets,col-grouped,colour-default,colour-positions,colour-ramp,colour-palette,colour-single,col-stacked,col-dodged,col-limits,box-james,box-modern,box-dot,box-grouped,map-numbers,map-provinces,box-extended-grouped
-title,Koopkrachtontwikkeling naar groep,Werkloosheid,Economische groei met onzekerheid,Erfenissen en erfbelasting,Zonnepanelen naar inkomen,Preferred tax rate by age,Koopkracht per inkomensgroep,Energiemix van huishoudens,Samenhang met voorkeurstarieven,Energierekening naar inkomen,Verdeling van de duur,Aandeel huishoudens met zonnepanelen,Koopkracht per inkomensgroep,"Energiemix, met lijnlabels",Ontwikkeling per regio,VWO,Standaardkleuren van reeksen,Gekozen kleuren op positie,Geordende klassen,Posities in een palet,Een reeks in een gekozen kleur,Toegevoegde waarde per sector,Effect per regio en scenario,Huishoudens zonder auto,Koopkracht per inkomensgroep,Koopkracht per inkomensgroep,Preferred tax rates inheritance tax,Inkomenseffecten plannen stelsel,Voorbeeldindex per gemeente,Groei ten opzichte van het\nlandelijk gemiddelde,Koopkracht naar inkomensgroep en -bron
+title,Koopkrachtontwikkeling naar groep,Werkloosheid,Economische groei met onzekerheid,Erfenissen en erfbelasting,Zonnepanelen naar inkomen,Preferred tax rate by age,Koopkracht per inkomensgroep,Energiemix van huishoudens,Samenhang met voorkeurstarieven,Energierekening naar inkomen,Verdeling van de duur,Aandeel huishoudens met zonnepanelen,Koopkracht per inkomensgroep,"Energiemix, met lijnlabels",Ontwikkeling per regio,VWO,Standaardkleuren van reeksen,Gekozen kleuren op positie,Geordende klassen,Een ander palet,Een reeks in een gekozen kleur,Toegevoegde waarde per sector,Effect per regio en scenario,Huishoudens zonder auto,Koopkracht per inkomensgroep,Koopkracht per inkomensgroep,Preferred tax rates inheritance tax,Inkomenseffecten plannen stelsel,Voorbeeldindex per gemeente,Groei ten opzichte van het\nlandelijk gemiddelde,Koopkracht naar inkomensgroep en -bron
 x,jaar,jaar,jaar,jaar,groep,leeftijd,groep,,term,inkomen,maanden,,groep,,jaar,cat,jaar,jaar,jaar,jaar,jaar,jaar,regio,inkomensgroep,groep,groep,erfenis,cat,,,cat
 y,koopkracht,werkloosheid,groei,mld,aandeel,tarief,,aandeel,coef,energierekening,,,,share,waarde,pct,waarde,waarde,n,n,waarde,waarde,effect,share,,,,,,,
 ymin,,,lo,,,,,,,,,,,,,,,,,,,,,,,,,,,,
@@ -14,7 +14,7 @@ sec_legend_label,werkloosheid,,,erfbelasting,,,,,,,,,,,,,,,,,,,,,,,,,,,
 sec_ylab,%,,,mld euro,,,,,,,,,,,,,,,,,,,,,,,,,,,
 position,,,,stack,,,,,,,,,,,,,,,stack,stack,,stack,,,,,,,,,
 orientation,,,,,horizontal,,horizontal,,,,,,,,,,,,,horizontal,,,,horizontal,horizontal,horizontal,horizontal,horizontal,,,
-colour_index,,,,,1;2,,,6;5;2;4,,,,,,2;4;7;6;8;9,6;2,siren;cold_turkey,,7;5;4,continuous,2;3;4;5;6,,,,,,,,7;5;2,,2;6,
+colour_index,,,,,,,,,,,,,,,,,,7;5;4,,,,,,,,,,,,,
 value_limits,,,,,0;70,0;30,,,,,,,,,,0;12,,,,,,,,0;100,,,,,,,
 xlab,,,,,aandeel binnen inkomensgroep (%),,,,%punt verandering,besteedbaar inkomen (euro per maand),duur (maanden),,,,,,,,,"aantal personen, x 1000",,,,aandeel huishoudens,,,preferred tax rate (%),,,,
 colour,,,,,,erfenis,,,,koopkracht,,,,,,,reeks,reeks,,,,,,,,,,,,,
@@ -35,7 +35,7 @@ region,,,,,,,,,,,,code,,,,,,,,,,,,,,,,,code,naam,
 value,,,,,,,,,,,,aandeel,,,,,,,,,,,,,,,,,index,klasse,
 cut,,,,,,,,,,-Inf;-2;-1;0;1;2;Inf,,0;20;30;40;50;60;Inf,,,,,,,,,,,,,,,,,,,
 cut_labels,,,,,,,,,,pct,,pct,,,,,,,,,,,,,,,,,,,
-palette,,,,,,,,,,blues,,blues,,qualitative,,,,,,blues,,,,,,,,,,,
+palette,,,,,,,,,,blues,,blues,,qualitative,,,,,sequential,blues,,,,,,,,,,,
 legend_title,,,,,,,,,,koopkracht (%),,aandeel,,,,,,,,,,,,,,,,,,,
 facet,,,,,,,,,,,,,jaar,,regio,,,,,,,,,,,,,,,,
 facet_ncol,,,,,,,,,,,,,2,,2,,,,,,,,,,,,,,,,
