@@ -191,10 +191,9 @@ descriptions <- c(
   ),
   forecast_label = "The word shown in the forecast area.",
   reverse_legend = paste0(
-    "TRUE reverses the legend order and FALSE keeps it. In col a blank ",
-    "chooses: horizontal stacked bars get a reversed legend, so it follows ",
-    "the bars. In map a blank chooses: classes on sequential or blues in a ",
-    "vertical legend run from high at the top to low at the bottom."
+    "TRUE reverses the legend order and FALSE keeps it. In map a blank ",
+    "chooses: classes on sequential or blues in a vertical legend run from ",
+    "high at the top to low at the bottom."
   ),
   legend_ncol = "The number of columns of the legend.",
   legend_nrow = "The number of rows of the legend.",

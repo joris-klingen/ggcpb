@@ -322,8 +322,8 @@ The colours decide the legend. Pick them with `colour_index`.
 groepen <- c("tot 120% wml", "120% wml tot modaal", "1 tot 1,5x modaal",
              "1,5 tot 2x modaal", "2 tot 3x modaal", "boven 3x modaal")
 zonnepanelen <- expand_grid(
-  jaar  = factor(c(2021, 2024), levels = c(2024, 2021)),
-  groep = factor(groepen, levels = rev(groepen))
+  jaar  = factor(c(2021, 2024)),
+  groep = factor(groepen, levels = groepen)
 ) |>
   mutate(aandeel = c(10, 14, 19, 22, 26, 33,
                      19, 25, 31, 38, 47, 59))
@@ -333,8 +333,8 @@ zonnepanelen <- expand_grid(
 
 ```{r col-horizontal}
 cpb_col(zonnepanelen, x = groep, y = aandeel, fill = jaar,
-        orientation = "horizontal", reverse_legend = TRUE,
-        colour_index = c(2, 1), value_limits = c(0, 70), width = 0.85,
+        orientation = "horizontal",
+        colour_index = c(1, 2), value_limits = c(0, 70), width = 0.85,
         title = "Zonnepanelen naar inkomen",
         ylab  = "inkomensgroep", xlab = "aandeel binnen inkomensgroep (%)")
 ```
@@ -346,8 +346,8 @@ cpb_col(zonnepanelen, x = groep, y = aandeel, fill = jaar,
 ```{r par-hbar}
 ptab(plot_type = "col", title = "Zonnepanelen naar inkomen",
      x = "groep", y = "aandeel", fill = "jaar",
-     orientation = "horizontal", reverse_legend = "TRUE",
-     colour_index = "2;1", value_limits = "0;70", ylab = "inkomensgroep",
+     orientation = "horizontal",
+     colour_index = "1;2", value_limits = "0;70", ylab = "inkomensgroep",
      xlab = "aandeel binnen inkomensgroep (%)")
 ```
 
@@ -408,7 +408,7 @@ median. The whiskers run from the 5th to the 95th percentile.
 
 ```{r data-box}
 raw <- tibble(
-  groep      = factor(rep(groepen, each = 400), levels = rev(groepen)),
+  groep      = factor(rep(groepen, each = 400), levels = groepen),
   koopkracht = rnorm(2400, mean = rep(c(-3, -1.5, 0, 1, 2, 3.5), each = 400),
                      sd = 2)
 )
@@ -499,8 +499,8 @@ In Excel, write the pairs in one cell and separate them with a semicolon.
 ```{r data-box-dot}
 voorkeur <- tibble(
   erfenis = factor(c("1,000,000 euro", "100,000 euro", "10,000 euro"),
-                   levels = c("1,000,000 euro", "100,000 euro",
-                              "10,000 euro")),
+                   levels = c("10,000 euro", "100,000 euro",
+                              "1,000,000 euro")),
   p5  = c(0, 0, 0),
   p25 = c(10, 4, 0),
   p50 = c(25, 11, 4),

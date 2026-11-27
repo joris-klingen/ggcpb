@@ -2573,48 +2573,75 @@ test_that("an option sets the legend of every figure at once", {
   expect_equal(p2$theme$legend.position, "bottom")
 })
 
-# reverse_legend = NULL chooses: a horizontal stack is reversed
+# the order of a figure, as in nicerplot
 
-test_that("reverse_legend NULL reverses the legend of horizontal stacks only", {
-  d <- data.frame(x = "k", v = c(1, 1, 1),
-                  g = factor(c("A", "B", "C"), levels = c("A", "B", "C")))
-  flag <- function(...) {
-    isTRUE(cpb_col(d, x = x, y = v, fill = g, ...)$guides$guides$fill$params$
-             reverse)
+abc <- data.frame(x = rep(c("x1", "x2"), each = 3), v = 1:6,
+                  g = factor(rep(c("A", "B", "C"), 2)))
+# the series of a layer, from the low end of an aesthetic to the high end
+series_by <- function(p, at, layer = 1) {
+  d <- ggplot2::layer_data(p, layer)
+  d <- d[d$x == min(d$x), ]
+  levels(abc$g)[match(d$fill, unname(cpb_cols(6, 2, 8)))][order(d[[at]])]
+}
+x_order <- function(p) {
+  ggplot2::ggplot_build(p)$layout$panel_scales_x[[1]]$get_limits()
+}
+
+test_that("a stack starts with the first series, the legend is not reversed", {
+  for (o in c("vertical", "horizontal")) {
+    for (pos in c("stack", "fill")) {
+      d <- transform(abc, v = v / 10)
+      p <- cpb_col(d, x = x, y = v, fill = g, position = pos, orientation = o)
+      expect_equal(series_by(p, "ymin"), c("A", "B", "C"), info = c(o, pos))
+      expect_false(isTRUE(p$guides$guides$fill$params$reverse))
+    }
   }
-  expect_true(flag(position = "stack", orientation = "horizontal"))
-  expect_true(flag(position = "fill", orientation = "horizontal"))
-  expect_false(flag(position = "stack"))
-  expect_false(flag(position = "fill"))
-  expect_false(flag(position = "dodge"))
-  expect_false(flag(position = "dodge", orientation = "horizontal"))
+  p <- cpb_area(abc, x = v, y = v, fill = g)
+  d <- ggplot2::layer_data(p)
+  top <- tapply(d$ymax, d$fill, max)
+  expect_equal(names(sort(top)), unname(cpb_cols(6, 2, 8)))
 })
 
-test_that("the legend order of a stack matches the order of the bars", {
-  d <- data.frame(x = "k", v = c(1, 1, 1),
-                  g = factor(c("A", "B", "C"), levels = c("A", "B", "C")))
-  # the series from the low end of the value axis to the high end
-  low_to_high <- function(...) {
-    p <- cpb_col(d, x = x, y = v, fill = g, ...)
-    b <- ggplot2::ggplot_build(p)$data[[1]]
-    levels(d$g)[b$group][order(b$ymin)]
-  }
-  # vertical: A is on top, and the legend reads A, B, C from the top
-  expect_equal(low_to_high(position = "stack"), c("C", "B", "A"))
-  # horizontal: C is on the left, so the legend is reversed to read C, B, A
-  expect_equal(low_to_high(position = "stack", orientation = "horizontal"),
-               c("C", "B", "A"))
+test_that("horizontal: the first category and series are at the top", {
+  p <- cpb_col(abc, x = x, y = v, fill = g, orientation = "horizontal")
+  # the highest position is drawn at the top
+  expect_equal(x_order(p), c("x2", "x1"))
+  d <- ggplot2::layer_data(p)
+  first <- d[d$x > 1.5, ] # the category x1
+  expect_equal(first$fill[order(-first$x)], unname(cpb_cols(6, 2, 8)))
+  # vertical keeps the order from left to right
+  v <- cpb_col(abc, x = x, y = v, fill = g)
+  expect_equal(as.character(x_order(v)), c("x1", "x2"))
 })
 
-test_that("an explicit reverse_legend overrules the choice", {
-  d <- data.frame(x = "k", v = c(1, 1, 1),
-                  g = factor(c("A", "B", "C"), levels = c("A", "B", "C")))
-  expect_false(isTRUE(cpb_col(d, x = x, y = v, fill = g, position = "stack",
-                              orientation = "horizontal",
-                              reverse_legend = FALSE)$guides$guides$fill$
-                        params$reverse))
-  expect_true(cpb_col(d, x = x, y = v, fill = g, position = "stack",
-                      reverse_legend = TRUE)$guides$guides$fill$params$reverse)
+test_that("horizontal: value labels stay with their bar", {
+  p <- cpb_col(abc, x = x, y = v, fill = g, orientation = "horizontal",
+               value_labels = TRUE)
+  bars <- ggplot2::layer_data(p, 1)
+  labels <- NULL
+  for (i in seq_along(p$layers)) {
+    d <- ggplot2::layer_data(p, i)
+    if ("label" %in% names(d)) labels <- d
+  }
+  expect_equal(labels$label[order(labels$x)], bars$y[order(bars$x)])
+})
+
+test_that("horizontal boxes and dots read from the top down", {
+  b <- transform(abc, lo = v - 1, hi = v + 1)
+  p <- cpb_box(b, x = x, p5 = lo, p25 = lo, p50 = v, p75 = hi, p95 = hi,
+               orientation = "horizontal")
+  expect_equal(x_order(p), c("x2", "x1"))
+  p <- cpb_dot(abc, x = x, y = v, lower = v, upper = v)
+  expect_equal(x_order(p), c("x2", "x1"))
+  # a numeric category axis too
+  n <- data.frame(yr = c(2021, 2022), v = 1:2)
+  p <- cpb_col(n, x = yr, y = v, orientation = "horizontal")
+  expect_equal(x_order(p), c("2022", "2021"))
+})
+
+test_that("reverse_legend still reverses the legend", {
+  p <- cpb_col(abc, x = x, y = v, fill = g, reverse_legend = TRUE)
+  expect_true(p$guides$guides$fill$params$reverse)
 })
 
 test_that("cpb_line: bands keep the colour of their line with sec_y", {

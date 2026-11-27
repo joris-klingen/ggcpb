@@ -100,7 +100,9 @@ section shows the position of the columns and the limits of the value axis.
 ## Stacked columns
 
 With `position = stack` the columns are placed on top of each other. Dodged
-is the default position. The legend follows the order of the series. Set
+is the default position. A stack starts with the first series, at the bottom
+or at the left. A horizontal chart has the first category at the top. The
+legend follows the order of the series. Set
 `reverse_legend` to `TRUE` if you want to reverse the legend order.
 
 ```{r data-col-stacked}
@@ -190,7 +192,7 @@ limits is cut off, with a warning.
 groepen <- c("boven 3x modaal", "2 tot 3x modaal", "1,5 tot 2x modaal",
              "1 tot 1,5x modaal", "120% wml tot modaal", "tot 120% wml")
 auto <- tibble(
-  inkomensgroep = factor(groepen, levels = groepen),
+  inkomensgroep = factor(groepen, levels = rev(groepen)),
   share         = c(13, 14, 19, 26, 35, 62)
 )
 ```
@@ -240,7 +242,7 @@ median that sticks out. The value of the median is printed above it.
 groepen <- c("boven 3x modaal", "2 tot 3x modaal", "1,5 tot 2x modaal",
              "1 tot 1,5x modaal", "120% wml tot modaal", "tot 120% wml")
 kk <- tibble(
-  groep = factor(groepen, levels = groepen),
+  groep = factor(groepen, levels = rev(groepen)),
   p5  = c(0.23, -1.23, -2.29, -3.35, -4.98, -6.19),
   p25 = c(2.30, 0.60, -0.21, -1.47, -2.83, -4.38),
   p50 = c(3.48, 2.01, 0.91, 0.16, -1.62, -3.06),
@@ -821,8 +823,8 @@ A decomposition has stacked columns and the total as a line. This is
 componenten <- c("kapitaal/uren", "arbeidssamenstelling", "tfp")
 dec <- expand_grid(
   jaar = 2000:2024,
-  # reversed levels stack the first component nearest to zero
-  component = factor(componenten, levels = rev(componenten))
+  # the first component is stacked nearest to zero
+  component = factor(componenten, levels = componenten)
 ) |>
   mutate(bijdrage = round(0.4 + 0.9 * sin(jaar * 1.3 +
                                             as.numeric(component) * 2), 1))
@@ -830,7 +832,7 @@ totaal <- dec |>
   summarise(bijdrage = sum(bijdrage), .by = jaar)
 
 cpb_col(dec, x = jaar, y = bijdrage, fill = component,
-        position = "stack", colour_index = c(2, 5, 6), width = 0.75,
+        position = "stack", colour_index = c(6, 5, 2), width = 0.75,
         title = "Opbouw productiviteitsgroei", ylab = "%") +
   geom_line(
     data = totaal,
@@ -839,7 +841,7 @@ cpb_col(dec, x = jaar, y = bijdrage, fill = component,
   ) +
   scale_colour_cpb_manual(index = 1) +
   labs(colour = NULL) +
-  guides(fill = guide_legend(reverse = TRUE, order = 1),
+  guides(fill = guide_legend(order = 1),
          colour = guide_legend(order = 2)) +
   theme(legend.box = "horizontal", legend.box.just = "top")
 ```
