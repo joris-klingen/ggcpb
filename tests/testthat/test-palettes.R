@@ -84,10 +84,10 @@ test_that("cpb_cols errors on an out-of-range index", {
   expect_error(cpb_cols(0), "out of range")
 })
 
-test_that("the extended palette has 20 colours, led by the house nine", {
+test_that("the extended palette has 22 colours, led by the house nine", {
   withr::local_options(warn = -1) # the extended palette warns, tested below
-  ext <- cpb_pal("extended")(20)
-  expect_length(ext, 20)
+  ext <- cpb_pal("extended")(22)
+  expect_length(ext, 22)
   expect_equal(anyDuplicated(toupper(ext)), 0L)
   expect_equal(cpb_pal("extended")(9), cpb_pal("qualitative")(9))
   expect_equal(cpb_pal("extended")(3), cpb_pal("qualitative")(3))
@@ -148,8 +148,8 @@ test_that("more levels than a palette has: recycling warns", {
 
 test_that("cpb_cols() with no arguments keeps the extended colour names", {
   withr::local_options(warn = -1)
-  expect_equal(names(cpb_cols(palette = "extended"))[c(1, 11, 20)],
-               c("mauvelous", "apple", "kaitoke_green"))
+  expect_equal(names(cpb_cols(palette = "extended"))[c(1, 11, 20, 22)],
+               c("mauvelous", "apple", "kaitoke_green", "wewak"))
   expect_equal(names(cpb_cols(1:2, palette = "extended")), c("1", "2"))
 })
 
@@ -184,4 +184,40 @@ test_that("cpb_cols() finds the colours of the qualitative palette by name", {
   expect_error(cpb_cols("apple"), "unknown colour name")
   # without names the output stays as it was
   expect_equal(names(cpb_cols(1:2)), c("1", "2"))
+})
+
+test_that("the kansrijk palette is the one of nicerplot", {
+  kans <- c(
+    cerulean = "#00aeef", flirt = "#B6006D", sun = "#FBAD1D",
+    scarlet_gum = "#401663", apple = "#43B546", leather = "#8B5E4F",
+    kaitoke_green = "#00421C", wewak = "#F099C1"
+  )
+  # no warning, it is not the extended palette
+  expect_no_warning(cols <- cpb_cols(palette = "kansrijk"))
+  expect_equal(cols, kans)
+  # the series keep this order, also with fewer than four
+  expect_equal(cpb_pal("kansrijk")(3), unname(kans[1:3]))
+  expect_equal(cpb_pal("kansrijk")(8), unname(kans))
+  expect_warning(cpb_pal("kansrijk")(9), "recycling")
+  expect_equal(cpb_cols("sun", palette = "kansrijk"), kans["sun"])
+  # its colours are in the extended palette too
+  ext <- suppressWarnings(cpb_cols(palette = "extended"))
+  expect_equal(ext[names(kans)], kans)
+})
+
+test_that("kansrijk works in a figure, by name and with a second axis", {
+  d <- data.frame(x = factor(rep(1:3, 2)), y = 1:6, s = rep(c(2, 3, 4), 2),
+                  g = rep(c("a", "b"), each = 3))
+  kans <- unname(cpb_cols(palette = "kansrijk"))
+  built <- function(...) {
+    ggplot2::ggplot_build(cpb_col(d, x = x, y = y, fill = g, ...))
+  }
+  expect_equal(unique(built(palette = "kansrijk")$data[[1]]$fill), kans[1:2])
+  expect_equal(unique(built(colour_index = "kansrijk")$data[[1]]$fill),
+               kans[1:2])
+  b <- built(palette = "kansrijk", colour_index = c("sun", "apple"))
+  expect_equal(unique(b$data[[1]]$fill), kans[c(3, 5)])
+  # the second axis takes the next colour
+  sc <- built(palette = "kansrijk", sec_y = s)$plot$scales
+  expect_equal(unname(sc$get_scales("colour")$map("s")), kans[3])
 })

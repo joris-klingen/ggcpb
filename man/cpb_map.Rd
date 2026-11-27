@@ -51,7 +51,7 @@ thin seam that keeps adjacent regions legible without outlines.}
 \item{palette}{CPB palette for a \emph{discrete} \code{value} column; one of
 \code{"qualitative"}, \code{"discr"}, \code{"sequential"} (pink ramp), or
 \code{"blues"} (blue ramp -- the usual choice for classed maps), or
-\code{"extended"} (20 categorical colours).}
+\code{"extended"} (22 categorical colours), or \code{"kansrijk"} (8 colours).}
 
 \item{colour_index}{Which house colours the series get. Either a vector
 of palette positions -- \code{c(2, 5, 6)}, forwarded to

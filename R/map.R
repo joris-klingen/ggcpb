@@ -68,7 +68,7 @@ cpb_nl_geo <- function(level = c("gemeente", "corop", "provincie")) {
 #' @param palette CPB palette for a *discrete* `value` column; one of
 #'   `"qualitative"`, `"discr"`, `"sequential"` (pink ramp), or
 #'   `"blues"` (blue ramp -- the usual choice for classed maps), or
-#'   `"extended"` (20 categorical colours).
+#'   `"extended"` (22 categorical colours), or `"kansrijk"` (8 colours).
 #' @param colour_index Which house colours the series get. Either a vector
 #'   of palette positions -- `c(2, 5, 6)`, forwarded to
 #'   [scale_fill_cpb_manual()] -- or a keyword naming a palette:

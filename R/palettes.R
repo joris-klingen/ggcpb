@@ -16,10 +16,12 @@
 #'   palette), `"discr"` (the alternate blue/pink-led 7-colour discrete
 #'   palette), `"sequential"` (the 6-colour light-to-dark pink ramp), or
 #'   `"blues"` (the 6-colour light-to-dark blue ramp for classed fills),
-#'   or `"extended"` (20 categorical colours: the nine of
+#'   `"extended"` (22 categorical colours: the nine of
 #'   `"qualitative"` first, in the same positions as in [cpb_cols()],
-#'   then eleven more). Use `"extended"` for testing only, not
-#'   for publication: it gives a warning.
+#'   then thirteen more), or `"kansrijk"` (the 8 colours of the palette
+#'   "kansrijk" of nicerplot, in its order). Use `"extended"` for testing
+#'   only, not for publication: it gives a warning. The default is
+#'   `"qualitative"`.
 #'   Ramps are interpolated to any number of levels.
 #' @details For `"qualitative"` and `"extended"` the order of the colours
 #'   follows nicerplot and depends on `n`. Fewer than four colours are blue,
@@ -45,7 +47,7 @@
 #' cpb_pal("qualitative", reverse = TRUE)(3)
 #' @export
 cpb_pal <- function(palette = c("qualitative", "discr", "sequential",
-                                "blues", "extended"),
+                                "blues", "extended", "kansrijk"),
                     reverse = FALSE) {
   palette <- match.arg(palette)
   cpb_warn_extended(palette)
@@ -92,7 +94,7 @@ cpb_pal <- function(palette = c("qualitative", "discr", "sequential",
           "cpb_pal(): the '", palette, "' palette only has ", length(cols),
           " colours; recycling to fill ", n, " requested levels.",
           if (!identical(palette, "extended")) {
-            ' Use palette = "extended" (for testing only) for up to 20 colours.'
+            ' Use palette = "extended" (for testing only) for up to 22 colours.'
           },
           call. = FALSE
         )
@@ -132,7 +134,8 @@ cpb_warn_extended <- function(palette) {
 #' object names.
 #'
 #' @param ... One or more integer positions into `palette`, or colour
-#'   names such as `"siren"` (for `"qualitative"` and `"extended"`). If
+#'   names such as `"siren"` (for `"qualitative"`, `"extended"` and
+#'   `"kansrijk"`). If
 #'   empty, the full palette is returned in its original order.
 #' @inheritParams cpb_pal
 #' @param reverse If `TRUE`, reverse the palette before indexing.
@@ -145,7 +148,7 @@ cpb_warn_extended <- function(palette) {
 #' @export
 cpb_cols <- function(...,
                      palette = c("qualitative", "discr", "sequential",
-                                 "extended"),
+                                 "extended", "kansrijk"),
                      reverse = FALSE) {
   palette <- match.arg(palette)
   cpb_warn_extended(palette)
@@ -197,13 +200,14 @@ cpb_cols <- function(...,
 
 # The colour names of a palette, in the order of its positions. The nine
 # colours of the qualitative palette have the first nine names of the
-# extended palette. The ramps have no names (NULL).
+# extended palette. The ramps and "discr" have no names (NULL).
 cpb_palette_names <- function(palette) {
   nms <- names(cpb_colors_extended)
   nms <- nms[nms != "na"]
   switch(palette,
          qualitative = nms[1:9],
          extended = nms,
+         kansrijk = setdiff(names(cpb_colors_kansrijk), "na"),
          NULL)
 }
 
@@ -218,7 +222,8 @@ cpb_index_keywords <- c(
   sequential  = "sequential",
   discr       = "discr",
   blues       = "blues",
-  extended    = "extended"
+  extended    = "extended",
+  kansrijk    = "kansrijk"
 )
 
 #' Resolve a `colour_index` argument

@@ -5,7 +5,7 @@
 \title{A CPB colour palette generator}
 \usage{
 cpb_pal(
-  palette = c("qualitative", "discr", "sequential", "blues", "extended"),
+  palette = c("qualitative", "discr", "sequential", "blues", "extended", "kansrijk"),
   reverse = FALSE
 )
 }
@@ -14,10 +14,12 @@ cpb_pal(
 palette), \code{"discr"} (the alternate blue/pink-led 7-colour discrete
 palette), \code{"sequential"} (the 6-colour light-to-dark pink ramp), or
 \code{"blues"} (the 6-colour light-to-dark blue ramp for classed fills),
-or \code{"extended"} (20 categorical colours: the nine of
+\code{"extended"} (22 categorical colours: the nine of
 \code{"qualitative"} first, in the same positions as in \code{\link[=cpb_cols]{cpb_cols()}},
-then eleven more). Use \code{"extended"} for testing only, not
-for publication: it gives a warning.
+then thirteen more), or \code{"kansrijk"} (the 8 colours of the palette
+"kansrijk" of nicerplot, in its order). Use \code{"extended"} for testing
+only, not for publication: it gives a warning. The default is
+\code{"qualitative"}.
 Ramps are interpolated to any number of levels.}
 
 \item{reverse}{If \code{TRUE}, reverse the palette order before drawing

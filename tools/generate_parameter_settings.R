@@ -157,8 +157,9 @@ descriptions <- c(
     "many labels as ticks (see sec_at)."
   ),
   palette = paste0(
-    "The colour set used for the categories. `extended` is for testing ",
-    "only, not for publication."
+    "The colour set used for the categories. `kansrijk` has the colours ",
+    "of that palette in nicerplot. `extended` is for testing only, not ",
+    "for publication."
   ),
   colour_index = paste0(
     "Which house colours to use, by number or by name. The first is for ",
@@ -311,7 +312,8 @@ choices <- list(
   page = c("half", "full", "small"),
   preset = c("report", "presentation", "map"),
   cut_labels = c("number", "euro", "pct"),
-  palette = c("qualitative", "discr", "sequential", "blues", "extended"),
+  palette = c("qualitative", "discr", "sequential", "blues", "extended",
+              "kansrijk"),
   legend = c("bottom", "right", "left", "top", "none"),
   facet_scales = c("fixed", "free", "free_x", "free_y"),
   style = c("dutch", "english"),

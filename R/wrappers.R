@@ -648,8 +648,11 @@ cpb_single_colour <- function(value, index = 6) {
 # The number of series in a column that is mapped to fill or colour.
 cpb_n_series <- function(values) length(unique(values[!is.na(values)]))
 
-# TRUE for the palettes whose order follows nicerplot, see cpb_pal().
-cpb_by_series <- function(palette) palette %in% c("qualitative", "extended")
+# TRUE for the palettes of nicerplot, whose colours the series take one by
+# one, see cpb_pal().
+cpb_by_series <- function(palette) {
+  palette %in% c("qualitative", "extended", "kansrijk")
+}
 
 # The colour of the series on the second axis. An explicit sec_colour wins.
 # Otherwise it counts as one more series and takes the next colour: the first
@@ -661,7 +664,12 @@ cpb_sec_colour <- function(sec_colour, palette, n_primary = 1, index = NULL,
   if (!is.null(sec_colour)) return(sec_colour)
   if (!cpb_by_series(palette)) return(unname(cpb_cols(2)))
   swatches <- unname(cpb_palette_colours(palette))
-  ordered <- swatches[cpb_series_positions(length(swatches), n_primary + 1)]
+  # kansrijk is stored in the order the series take
+  ordered <- if (palette == "kansrijk") {
+    swatches
+  } else {
+    swatches[cpb_series_positions(length(swatches), n_primary + 1)]
+  }
   if (is.null(used)) {
     primary <- if (is.null(index)) ordered else swatches[index]
     used <- primary[seq_len(min(n_primary, length(primary)))]
@@ -1590,7 +1598,8 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #' @param palette CPB palette to use for `fill`; one of
 #'   `"qualitative"` (default), `"discr"`, `"sequential"`
 #'   (pink ramp), `\"blues\"` (blue ramp) or `\"extended\"`
-#'   (20 categorical colours).
+#'   (22 categorical colours) or `"kansrijk"`
+#'   (8 colours).
 #' @param colour_index Which house colours the series get. Either a vector
 #'   of palette positions, `c(2, 5, 6)`, or of colour names,
 #'   `c("siren", "cold_turkey")`, forwarded to
@@ -1598,7 +1607,7 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   naming a palette:
 #'   `"discrete"` for the qualitative house palette (blue, magenta,
 #'   taupe, ...) and `"continuous"` for the sequential ramp; the palette
-#'   names (such as `"extended"`, 20 colours for charts with more than
+#'   names (such as `"extended"`, 22 colours for charts with more than
 #'   nine series) work as keywords too. `NULL`
 #'   (default) uses `palette`, which is `"discrete"` for every wrapper
 #'   except [cpb_map()]. A keyword and a non-matching `palette` are a
@@ -2305,7 +2314,8 @@ cpb_area <- function(data, x, y, fill,
 #' @param palette CPB palette to use for `colour`; one of
 #'   `"qualitative"` (default), `"discr"`, `"sequential"`
 #'   (pink ramp), `\"blues\"` (blue ramp) or `\"extended\"`
-#'   (20 categorical colours).
+#'   (22 categorical colours) or `"kansrijk"`
+#'   (8 colours).
 #' @param x_lim Optional length-2 vector zooming the `x` axis to a
 #'   range, without dropping data -- applied as a coordinate-system
 #'   zoom ([ggplot2::coord_cartesian()] `xlim`). `NULL` (default) shows
@@ -3373,7 +3383,8 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
 #' @param palette CPB palette used for a *discrete* `colour` column;
 #'   one of `"qualitative"` (default), `"discr"`, `"sequential"`
 #'   (pink ramp), `\"blues\"` (blue ramp) or `\"extended\"`
-#'   (20 categorical colours).
+#'   (22 categorical colours) or `"kansrijk"`
+#'   (8 colours).
 #' @param x_lim Optional length-2 vector zooming the `x` axis to a
 #'   range, without dropping data. Also recomputes the flush breaks
 #'   for that window, rather than the full data's (which would mostly
@@ -3866,7 +3877,8 @@ cpb_hist <- function(data, x, fill = NULL,
 #' @param palette CPB palette to use for `colour`; one of
 #'   `"qualitative"` (default), `"discr"`, `"sequential"`
 #'   (pink ramp), `\"blues\"` (blue ramp) or `\"extended\"`
-#'   (20 categorical colours).
+#'   (22 categorical colours) or `"kansrijk"`
+#'   (8 colours).
 #' @param x_lim Optional length-2 vector zooming the category (`x`)
 #'   axis to a range, without dropping data -- applied as a
 #'   coordinate-system zoom ([ggplot2::coord_cartesian()] /

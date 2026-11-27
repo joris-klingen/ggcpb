@@ -6,23 +6,26 @@
 \usage{
 cpb_cols(
   ...,
-  palette = c("qualitative", "discr", "sequential", "extended"),
+  palette = c("qualitative", "discr", "sequential", "extended", "kansrijk"),
   reverse = FALSE
 )
 }
 \arguments{
 \item{...}{One or more integer positions into \code{palette}, or colour
-names such as \code{"siren"} (for \code{"qualitative"} and \code{"extended"}). If
+names such as \code{"siren"} (for \code{"qualitative"}, \code{"extended"} and
+\code{"kansrijk"}). If
 empty, the full palette is returned in its original order.}
 
 \item{palette}{One of \code{"qualitative"} (the primary 9-colour discrete
 palette), \code{"discr"} (the alternate blue/pink-led 7-colour discrete
 palette), \code{"sequential"} (the 6-colour light-to-dark pink ramp), or
 \code{"blues"} (the 6-colour light-to-dark blue ramp for classed fills),
-or \code{"extended"} (20 categorical colours: the nine of
+\code{"extended"} (22 categorical colours: the nine of
 \code{"qualitative"} first, in the same positions as in \code{\link[=cpb_cols]{cpb_cols()}},
-then eleven more). Use \code{"extended"} for testing only, not
-for publication: it gives a warning.
+then thirteen more), or \code{"kansrijk"} (the 8 colours of the palette
+"kansrijk" of nicerplot, in its order). Use \code{"extended"} for testing
+only, not for publication: it gives a warning. The default is
+\code{"qualitative"}.
 Ramps are interpolated to any number of levels.}
 
 \item{reverse}{If \code{TRUE}, reverse the palette before indexing.}

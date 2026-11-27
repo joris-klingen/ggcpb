@@ -163,7 +163,8 @@ the thin strokes of the published CPB distributional figures.}
 \item{palette}{CPB palette to use for \code{fill}; one of
 \code{"qualitative"} (default), \code{"discr"}, \code{"sequential"}
 (pink ramp), \verb{\\"blues\\"} (blue ramp) or \verb{\\"extended\\"}
-(20 categorical colours).}
+(22 categorical colours) or \code{"kansrijk"}
+(8 colours).}
 
 \item{colour_index}{Which house colours the series get, as for
 \code{\link[=cpb_col]{cpb_col()}}. For the \code{"james"} and \code{"modern"} styles, which have no
