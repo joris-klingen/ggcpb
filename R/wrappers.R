@@ -2131,7 +2131,8 @@ cpb_col <- function(data, x, y, fill = NULL,
 #'   it is rendered as the plot *subtitle* -- a left-aligned italic
 #'   caption above the panel -- unless an explicit `subtitle` is also
 #'   given, in which case it falls back to a rotated y-axis title.
-#' @param ... Further arguments passed to [ggplot2::geom_area()].
+#' @param ... Further arguments passed to [ggplot2::geom_area()]. With
+#'   `position = "fill"` every value becomes its share of the total.
 #' @return A `ggplot` object.
 #' @examples
 #' library(ggplot2)
@@ -2219,9 +2220,13 @@ cpb_area <- function(data, x, y, fill,
   # a stack starts with the first series, at the bottom
   area_args <- list(show.legend = c(fill = TRUE, colour = FALSE),
                     key_glyph = "rect", ...)
-  if (is.null(area_args$position)) {
+  if (is.null(area_args$position)) area_args$position <- "stack"
+  if (identical(area_args$position, "stack")) {
     area_args$position <- ggplot2::position_stack(reverse = TRUE)
+  } else if (identical(area_args$position, "fill")) {
+    area_args$position <- ggplot2::position_fill(reverse = TRUE)
   }
+  is_filled <- inherits(area_args$position, "PositionFill")
   p <- p + do.call(ggplot2::geom_area, area_args)
   # geom_area() stacks, so the axis spans the stacked areas as drawn
   axis_values <- cpb_drawn_extent(p, facet, facet_ncol, facet_scales)
@@ -2234,8 +2239,12 @@ cpb_area <- function(data, x, y, fill,
   p <- p + cpb_forecast_label(forecast_x, rlang::eval_tidy(x, data),
                               forecast_label, style = style)
 
-  scale_args <- cpb_value_scale(axis_values)
+  scale_args <- cpb_value_scale(axis_values,
+                                pct_scale = if (is_filled) 100 else 1)
   value_limits_visual <- range(scale_args$breaks)
+  # as in cpb_col(): scale limits would apply to the values before they become
+  # shares, and drop every value higher than 1
+  if (is_filled) scale_args$limits <- NULL
 
   if (has_sec) {
     sec_colour <- cpb_sec_colour(
@@ -3073,17 +3082,18 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
   }
 
   # horizontal dodge: the first series at the top. The group sets the order
-  # of position_dodge(), position_dodge2() needs `reverse`.
+  # of the dodge.
   if (has_fill && orientation == "horizontal") {
     by_series <- rlang::quo(interaction(!!x, cpb_rev_levels(!!fill)))
     mapping_errorbar$group <- by_series
     mapping_box$group <- by_series
   }
+  # With `fill` the boxes stand next to each other, and the whiskers have to
+  # move with them. The extra tenth leaves a small gap between the boxes. A
+  # position of the caller's own applies to both, through `...`.
   box_dodge <- list()
-  if (has_fill && orientation == "horizontal" && is.null(list(...)$position)) {
-    box_dodge <- list(position = ggplot2::position_dodge2(
-      reverse = TRUE, preserve = "single"
-    ))
+  if (has_fill && is.null(list(...)$position)) {
+    box_dodge <- list(position = ggplot2::position_dodge(width = width * 1.1))
   }
 
   # A vector fill_colour gives every box its own colour (e.g. one
@@ -3197,9 +3207,10 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
       # would silently override that mapping
       box_args$fill <- style_fill_col
     }
+    whiskers <- list(mapping = mapping_errorbar, width = width / 2,
+                     linewidth = linewidth, ...)
     p <- p +
-      ggplot2::geom_errorbar(mapping = mapping_errorbar, width = width / 2,
-                             linewidth = linewidth, ...) +
+      do.call(ggplot2::geom_errorbar, c(whiskers, box_dodge)) +
       do.call(ggplot2::geom_boxplot, c(box_args, box_dodge))
   } else {
     # "james" (the legacy CPB box) and "modern" (its designer

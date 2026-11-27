@@ -1,5 +1,7 @@
 # ggcpb 0.3.1
 
+* `cpb_box()` with `fill` moves the whiskers along with their box. Before, they stayed in the middle of the category, unless you passed a `position` yourself. This also holds for `params.csv`.
+* `cpb_area()` with `position = "fill"` dropped every value higher than 1, as `cpb_col()` did. It now shows shares, with percentages on the axis when `pct_axis = TRUE`.
 * `cpb_col()` with `position = "fill"` showed only the bars with a value of 1 or less, and dropped the others with a warning of ggplot2. Every value now becomes its share of the total of its category.
 * **Breaking:** the order in a figure follows nicerplot. A horizontal chart (`cpb_col()`, `cpb_box()`, `cpb_boxplot_extended()` and `cpb_dot()`) has the first category at the top and, in a dodge, the first series at the top. A stack (`cpb_col()`, `cpb_area()` and `cpb_hist()`) starts with the first series, at the bottom or at the left. Before, it was the other way round. The legend always follows the order of the series. If your data or factor levels were turned around to get this order, turn them back. A horizontal chart with `x_lim` or `forecast_x` keeps its old category direction.
 * New palette `"kansrijk"`, the 8 colours of the palette "kansrijk" in nicerplot, in its order. Choose it with `palette = "kansrijk"` or `colour_index = "kansrijk"`, also in `params.csv`. It is not the default. The palette `"extended"` now has 22 colours: `flirt` and `wewak` are added at positions 21 and 22.

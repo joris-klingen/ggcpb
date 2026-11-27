@@ -843,8 +843,8 @@ cpb_col(dec, x = jaar, y = bijdrage, fill = component,
 
 ## Boxes with a fill per year
 
-Map `fill` and pass a `position_dodge()` for two boxes per category. This
-works with the default style `ggcpb` only.
+Map `fill` for two boxes per category. This works with the default style
+`ggcpb` only.
 
 ```{r box-dodged, echo = TRUE, out.width = "50%"}
 kk2 <- expand_grid(kk, jaar = factor(c(2026, 2027))) |>
@@ -856,7 +856,7 @@ kk2 <- expand_grid(kk, jaar = factor(c(2026, 2027))) |>
 
 cpb_box(kk2, x = groep,
         p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
-        fill = jaar, position = position_dodge(width = 0.6),
+        fill = jaar,
         title = "Koopkracht per jaar, 2026 en 2027",
         ylab = "% koopkrachtmutatie")
 ```
