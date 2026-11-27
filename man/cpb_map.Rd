@@ -11,7 +11,7 @@ cpb_map(
   level = c("gemeente", "corop", "provincie"),
   border_colour = NULL,
   border_linewidth = 0.15,
-  palette = "sequential",
+  palette = NULL,
   colour_index = NULL,
   reverse = FALSE,
   na_fill = NULL,
@@ -51,15 +51,17 @@ thin seam that keeps adjacent regions legible without outlines.}
 \item{palette}{CPB palette for a \emph{discrete} \code{value} column; one of
 \code{"qualitative"}, \code{"discr"}, \code{"sequential"} (pink ramp), or
 \code{"blues"} (blue ramp -- the usual choice for classed maps), or
-\code{"extended"} (22 categorical colours), or \code{"kansrijk"} (8 colours).}
+\code{"extended"} (22 categorical colours), or \code{"kansrijk"} (8 colours).
+The default \code{NULL} chooses: \code{"sequential"} for ordered classes (an
+ordered factor, as \code{\link[=cpb_cut]{cpb_cut()}} makes) and \code{"qualitative"} for other
+categories, as in the other figures.}
 
 \item{colour_index}{Which house colours the series get. Either a vector
 of palette positions -- \code{c(2, 5, 6)}, forwarded to
 \code{\link[=scale_fill_cpb_manual]{scale_fill_cpb_manual()}} -- or a keyword naming a palette:
 \code{"discrete"} for the qualitative house palette (blue, magenta,
 taupe, ...) and \code{"continuous"} for the sequential ramp. \code{NULL}
-(default) uses \code{palette}, which is \code{"discrete"} for every wrapper
-except \code{\link[=cpb_map]{cpb_map()}}. A keyword and a non-matching \code{palette} are a
+(default) uses \code{palette}. A keyword and a non-matching \code{palette} are a
 conflict and raise an error, since both set the same thing.}
 
 \item{reverse}{For a numeric \code{value} column: reverse the sequential
