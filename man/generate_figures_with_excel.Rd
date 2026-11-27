@@ -21,7 +21,8 @@ builds the figures with \code{\link[=figures_from_csv]{figures_from_csv()}} (dat
 from \code{dir/data}), and saves each as a PNG in \code{dir/generated}, named after
 its dataset. A PNG that already exists is replaced. Datasets or figures
 that fail, also when a figure only fails while it is drawn, are skipped,
-listed at the end, and written to \code{params_log.txt}. The parameters
+listed at the end, and written to \code{params_log.txt}. A warning while a
+figure is saved is listed once and written there too. The parameters
 \code{page}, \code{height} (in cm), \code{preset}, \code{dpi} and \code{lock} in \code{params.csv} are
 passed to \code{\link[=save_cpb]{save_cpb()}}.
 }

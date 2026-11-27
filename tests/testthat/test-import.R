@@ -665,3 +665,20 @@ test_that("an unknown parameter is named once in the log", {
   log <- readLines(file.path(dir, "params_log.txt"))
   expect_equal(sum(grepl("bestaatniet", log)), 1)
 })
+
+test_that("a warning while saving is listed once and goes in the log", {
+  skip_on_cran()
+  # eleven series: the nine colours repeat, which warns while drawing
+  data <- c("jaar,groep,waarde",
+            sprintf("%d,s%02d,%d", rep(2020:2021, 11), rep(1:11, each = 2),
+                    1:22))
+  dir <- local_kit(c(
+    "plot_type,line", "id,veel", "x,jaar", "y,waarde", "colour,groep"
+  ), datasets = character(0))
+  writeLines(data, file.path(dir, "data", "data.csv"))
+  out <- utils::capture.output(generate_figures_with_excel(dir))
+  expect_equal(sum(grepl("recycling", out)), 1)
+  log <- readLines(file.path(dir, "params_log.txt"))
+  expect_true("Warnings while saving the figures:" %in% log)
+  expect_equal(sum(grepl("recycling", log)), 1)
+})

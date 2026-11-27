@@ -1,5 +1,6 @@
 # ggcpb 0.3.1
 
+* A warning while `generate_figures_with_excel()` saves a figure now also goes in `params_log.txt`, under "Warnings while saving the figures". It is listed once. Before, it was only shown in the window of the `.bat` file, twice for the warning about repeated colours.
 * **Breaking:** the series on the second axis (`sec_y`) counts as one more series and takes the next colour, as in nicerplot. Before, it was always magenta in `cpb_col()`, `cpb_area()`, `cpb_box()` and `cpb_dot()`, so it could have the colour of a column. With one series it is still magenta. With the ramps and `"discr"` it stays magenta, and `sec_colour` overrules the choice.
 * **Breaking:** one series in `cpb_dot()` is blue, as in nicerplot and the other figure types. Before, it was magenta. Use `symbol_colour = cpb_cols("rose")` for the old colour.
 * **Breaking:** the series colours follow the order of nicerplot, in every figure type. Fewer than four series are blue, magenta and taupe, as before. Four or more series are blue, light blue, magenta, light pink, taupe, beige, wine red, dark blue and dark brown. A figure with four or more series and no `colour_index` gets other colours. Adding a fourth series also changes the colours of the second and third. The palette `"extended"` follows.
