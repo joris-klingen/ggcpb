@@ -559,7 +559,7 @@ show_palette <- function(palette, note = "") {
   plot.new()
   below <- if (named) -2.2 else -0.7
   plot.window(xlim = c(0.4, 22.6), ylim = c(below, 1.6))
-  text(0.6, 1.35, paste0("palette: \"", palette, "\"", note), adj = 0,
+  text(0.6, 1.35, paste0(palette, note), adj = 0,
        cex = 0.8, font = 2)
   rect(x - 0.4, 0, x + 0.4, 1, col = cols, border = NA)
   if (named) {
@@ -579,8 +579,7 @@ show_palette("kansrijk")
 ```
 
 ```{r palette-sequential, echo = FALSE, dev.args = white, fig.width = 15.5 / 2.54, fig.height = 0.9, out.width = "100%"}
-show_palette("sequential",
-             " (default for maps with numbers or ordered classes)")
+show_palette("sequential")
 ```
 
 ```{r palette-blues, echo = FALSE, dev.args = white, fig.width = 15.5 / 2.54, fig.height = 0.9, out.width = "100%"}
@@ -762,8 +761,9 @@ warning.
 
 ## Numbers on a map
 
-A numeric `value` gets the sequential gradient and a colour bar. The unit
-goes in `subtitle`. A map has no value axis, so `ylab` does not exist.
+A numeric `value` gets the sequential gradient and a colour bar. The palette
+`"sequential"` is the default for maps with numbers or ordered classes. The
+unit goes in `subtitle`. A map has no value axis, so `ylab` does not exist.
 `reverse` turns the gradient around and `na_fill` fills the regions without
 a value.
 
