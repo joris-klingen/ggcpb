@@ -24,6 +24,7 @@ column_examples <- c(
   group   = "sector",
   facet   = "region",
   sec_y   = "unemployment",
+  line_y  = "total",
   label   = "name",
   lower   = "lower_bound",
   upper   = "upper_bound",
@@ -56,6 +57,7 @@ literal_examples <- c(
   symbol_colour    = "#e6006e",
   sec_colour       = "#e6006e",
   sec_legend_label = "name of the second series",
+  line_legend_label = "name of the line",
   sec_ylab         = "unit of the secondary axis",
   sec_limits       = "0;100",
   sec_linewidth    = "0.55",
@@ -133,6 +135,11 @@ descriptions <- c(
   ),
   orientation = "Draws the figure upright (vertical) or turned (horizontal).",
   sec_y = "The column drawn on a secondary axis.",
+  line_y = paste0(
+    "The column drawn as a line on the same axis as the columns, such as a ",
+    "total. It takes the next colour."
+  ),
+  line_legend_label = "The name of the line of line_y in the legend.",
   sec_type = "How the second series is drawn.",
   sec_limits = "The lowest and highest value of the secondary axis.",
   sec_legend_label = "The name of the second series in the legend.",
@@ -231,9 +238,11 @@ descriptions <- c(
   ),
   colour = "The column that gives lines or points their colour.",
   line_colour = paste0(
-    "One colour for the whole line. It is used when `colour` is not ",
-    "set."
+    "One colour for the whole line. In line it is used when `colour` is not ",
+    "set. In col it is the colour of line_y, and blank takes the next ",
+    "colour of the series."
   ),
+
   linewidth = "The width of the line.",
   points = "TRUE adds points to the line.",
   symbol_size = "The size of the points.",

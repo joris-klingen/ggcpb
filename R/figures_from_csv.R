@@ -8,7 +8,8 @@
 # which args of each wrapper are column refs (not literal values),
 # keyed by plot_type (the cpb_ name without its prefix)
 cpb_import_col_args <- list(
-  col     = c("x", "y", "fill", "group", "facet", "sec_y"),
+  col     = c("x", "y", "fill", "group", "facet", "sec_y",
+              "line_y"),
   area    = c("x", "y", "fill", "facet", "sec_y"),
   line    = c("x", "y", "colour", "ymin", "ymax", "facet", "sec_y"),
   box     = c("x", "p5", "p25", "p50", "p75", "p95", "mean", "fill", "group",

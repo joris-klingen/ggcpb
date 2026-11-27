@@ -2831,3 +2831,65 @@ test_that("cpb_donut: the first series starts at 12 o'clock, clockwise", {
   }
   expect_equal(txt$y, (w$ymin + w$ymax) / 2)
 })
+
+line_data <- data.frame(x = rep(c("x1", "x2"), 3), y = c(3, 4, 2, 5, 5, 1),
+                        g = rep(c("A", "B", "C"), each = 2),
+                        total = rep(c(10, 12), 3))
+line_layer <- function(p) {
+  i <- which(vapply(p$layers, function(l) inherits(l$geom, "GeomLine"), TRUE))
+  ggplot2::layer_data(p, i)
+}
+
+test_that("cpb_col line_y: the line counts as a series on the same axis", {
+  p <- cpb_col(line_data, x = x, y = y, fill = g, line_y = total,
+               position = "stack")
+  hex <- unname(cpb_cols(6, 5, 2, 1))
+  bars <- ggplot2::layer_data(p, 1)
+  expect_setequal(bars$fill, hex[1:3])
+  line <- line_layer(p)
+  expect_equal(unique(line$colour), hex[4])
+  expect_equal(line$y, c(10, 12))
+  # one value axis, wide enough for the line, and plain legend names
+  b <- ggplot2::ggplot_build(p)
+  expect_gte(max(b$layout$panel_params[[1]]$y.range), 12)
+  expect_s3_class(b$layout$panel_scales_y[[1]]$secondary.axis, "waiver")
+  expect_equal(ggplot2::get_guide_data(p, "fill")$.label, c("A", "B", "C"))
+  expect_equal(ggplot2::get_guide_data(p, "colour")$.label, "total")
+})
+
+test_that("cpb_col line_y: one column series, own name and colour", {
+  d <- line_data[line_data$g == "A", ]
+  p <- cpb_col(d, x = x, y = y, line_y = total, line_legend_label = "som")
+  expect_equal(unique(ggplot2::layer_data(p, 1)$fill), unname(cpb_cols(6)))
+  expect_equal(unique(line_layer(p)$colour), unname(cpb_cols(2)))
+  expect_equal(ggplot2::get_guide_data(p, "colour")$.label, "som")
+  p <- cpb_col(d, x = x, y = y, line_y = total, line_colour = "#000000",
+               orientation = "horizontal")
+  expect_equal(unique(line_layer(p)$colour), "#000000")
+})
+
+test_that("cpb_col line_y: clear errors", {
+  f <- function(...) {
+    cpb_col(line_data, x = x, y = y, fill = g, line_y = total, ...)
+  }
+  expect_error(f(sec_y = total), "cannot be combined")
+  expect_error(f(position = "fill"), "shares")
+  expect_error(f(group = g), "cannot be combined")
+  d <- transform(line_data, total = seq_along(total))
+  expect_error(cpb_col(d, x = x, y = y, fill = g, line_y = total),
+               "one value per `x`")
+})
+
+test_that("line_y works in params.csv", {
+  dir <- withr::local_tempdir()
+  dir.create(file.path(dir, "data"))
+  writeLines(c("jaar,groep,waarde,totaal", "2020,A,2,5", "2020,B,3,5",
+               "2021,A,4,9", "2021,B,5,9"),
+             file.path(dir, "data", "data.csv"))
+  writeLines(c("plot_type,col", "x,jaar", "y,waarde", "fill,groep",
+               "line_y,totaal", "position,stack"),
+             file.path(dir, "params.csv"))
+  utils::capture.output(p <- figures_from_csv(file.path(dir, "params.csv")))
+  expect_equal(line_layer(p)$y, c(5, 9))
+  expect_equal(unique(line_layer(p)$colour), unname(cpb_cols(8)))
+})

@@ -1879,7 +1879,7 @@ The kind of regions on the map.
 line_<wbr>colour
 </td>
 <td style="text-align:left;">
-line
+col, line
 </td>
 <td style="text-align:left;">
 none
@@ -1888,8 +1888,44 @@ none
 #005faf
 </td>
 <td style="text-align:left;">
-One colour for the whole line. It is used when <code>colour</code> is
-not set.
+One colour for the whole line. In line it is used when
+<code>colour</code> is not set. In col it is the colour of line_<wbr>y,
+and blank takes the next colour of the series.
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+line_<wbr>legend_<wbr>label
+</td>
+<td style="text-align:left;">
+col
+</td>
+<td style="text-align:left;">
+none
+</td>
+<td style="text-align:left;">
+name of the line
+</td>
+<td style="text-align:left;">
+The name of the line of line_<wbr>y in the legend.
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+line_<wbr>y
+</td>
+<td style="text-align:left;">
+col
+</td>
+<td style="text-align:left;">
+none
+</td>
+<td style="text-align:left;">
+total
+</td>
+<td style="text-align:left;">
+The column drawn as a line on the same axis as the columns, such as a
+total. It takes the next colour.
 </td>
 </tr>
 <tr>
