@@ -1916,14 +1916,19 @@ cpb_col <- function(data, x, y, fill = NULL,
                 !!!width_arg, ...)
   }
 
-  # the axis spans the bars as drawn: a stack reaches its total
+  # the axis spans the bars as drawn: a stack reaches its total, a filled
+  # stack reaches 1 (and -1 with negative values)
   axis_values <- switch(position,
-    fill  = c(0, 1),
+    fill  = ,
     stack = cpb_drawn_extent(p, facet, facet_ncol, facet_scales),
     dodge = c(rlang::eval_tidy(y, data), 0)
   )
   scale_args <- cpb_value_scale(axis_values,
                                 pct_scale = if (position == "fill") 100 else 1)
+  # ggplot2 applies scale limits to the values before it turns them into
+  # shares, which drops every bar higher than 1. The axis of a filled stack
+  # follows from the shares as drawn.
+  if (position == "fill") scale_args$limits <- NULL
   if (has_group && isTRUE(value_crop)) {
     stop("`value_crop` cannot be combined with `group`.", call. = FALSE)
   }
