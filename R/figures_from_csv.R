@@ -798,7 +798,8 @@ figures_from_csv <- function(params_csv, sep = ",", ..., simplify = TRUE) {
 #' from `dir/data`), and saves each as a PNG in `dir/generated`, named after
 #' its dataset. A PNG that already exists is replaced. Datasets or figures
 #' that fail, also when a figure only fails while it is drawn, are skipped,
-#' listed at the end, and written to `params_log.txt`. The parameters
+#' listed at the end, and written to `params_log.txt`. A warning while a
+#' figure is saved is listed once and written there too. The parameters
 #' `page`, `height` (in cm), `preset`, `dpi` and `lock` in `params.csv` are
 #' passed to [save_cpb()].
 #'
@@ -831,20 +832,26 @@ generate_figures_with_excel <- function(dir = ".",
   # It is skipped, listed at the end, and added to the log.
   saved <- rep(FALSE, length(figs))
   not_saved <- character(0)
+  save_warns <- character(0)
   for (i in seq_along(figs)) {
     save <- utils::modifyList(list(page = page),
                               as.list(attr(figs[[i]], "cpb_import_save")))
+    fig_warns <- character(0)
     result <- withCallingHandlers(
       tryCatch({
         do.call(save_cpb, c(list(paths[[i]], figs[[i]]), save))
         TRUE
       }, error = function(e) conditionMessage(e)),
       warning = function(w) {
-        warns <<- c(warns, paste0("\"", names(figs)[i], "\": ",
-                                  conditionMessage(w)))
+        fig_warns <<- c(fig_warns, paste0("\"", names(figs)[i], "\": ",
+                                          conditionMessage(w)))
         invokeRestart("muffleWarning")
       }
     )
+    # drawing a figure can give the same warning more than once
+    fig_warns <- unique(fig_warns)
+    warns <- c(warns, fig_warns)
+    save_warns <- c(save_warns, fig_warns)
     if (isTRUE(result)) {
       saved[i] <- TRUE
     } else {
@@ -854,9 +861,16 @@ generate_figures_with_excel <- function(dir = ".",
       not_saved <- c(not_saved, msg)
     }
   }
-  if (length(not_saved)) {
+  # what happens while saving goes under the log of figures_from_csv()
+  log_lines <- c(
+    if (length(save_warns)) {
+      c("", "Warnings while saving the figures:", paste0("  - ", save_warns))
+    },
+    if (length(not_saved)) c("", not_saved)
+  )
+  if (length(log_lines)) {
     log_path <- paste0(tools::file_path_sans_ext(params_csv), "_log.txt")
-    cat("", not_saved, sep = "\n", file = log_path, append = TRUE)
+    cat(log_lines, sep = "\n", file = log_path, append = TRUE)
   }
 
   cat("\nDone. ", sum(saved),

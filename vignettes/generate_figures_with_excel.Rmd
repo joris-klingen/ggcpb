@@ -75,7 +75,7 @@ The general workflow to create figures with ggcpb is as follows:
    its dataset. Running the script again produces updated figures. 
    Images with the same name are replaced. A dataset or figure that 
    fails is skipped and listed at the end, and in `params_log.txt`. 
-   The other figures are still saved.
+   The other figures are still saved. Warnings are listed there too.
 
 *Please note*. The `generate_plot.bat`, `generate_plot.R` and `params.csv` must all be 
 in the same folder. Within this folder, there must be a subfolder `data`,
