@@ -24,6 +24,7 @@ column_examples <- c(
   group   = "sector",
   facet   = "region",
   sec_y   = "unemployment",
+  line_y  = "total",
   label   = "name",
   lower   = "lower_bound",
   upper   = "upper_bound",
@@ -56,6 +57,8 @@ literal_examples <- c(
   symbol_colour    = "#e6006e",
   sec_colour       = "#e6006e",
   sec_legend_label = "name of the second series",
+  line_y_legend_label = "name of the line",
+  line_y_colour    = "#e6006e",
   sec_ylab         = "unit of the secondary axis",
   sec_limits       = "0;100",
   sec_linewidth    = "0.55",
@@ -133,6 +136,15 @@ descriptions <- c(
   ),
   orientation = "Draws the figure upright (vertical) or turned (horizontal).",
   sec_y = "The column drawn on a secondary axis.",
+  line_y = paste0(
+    "The column drawn as a line on the same axis as the columns, such as a ",
+    "total. It takes the next colour."
+  ),
+  line_y_legend_label = "The name of the line of line_y in the legend.",
+  line_y_colour = paste0(
+    "The colour of the line of line_y. Blank takes the next colour of the ",
+    "series."
+  ),
   sec_type = "How the second series is drawn.",
   sec_limits = "The lowest and highest value of the secondary axis.",
   sec_legend_label = "The name of the second series in the legend.",
@@ -234,6 +246,8 @@ descriptions <- c(
     "One colour for the whole line. It is used when `colour` is not ",
     "set."
   ),
+
+
   linewidth = "The width of the line.",
   points = "TRUE adds points to the line.",
   symbol_size = "The size of the points.",

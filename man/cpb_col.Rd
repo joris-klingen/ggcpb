@@ -28,6 +28,9 @@ cpb_col(
   sec_scale_auto = TRUE,
   sec_at = NULL,
   sec_axis_labels = NULL,
+  line_y = NULL,
+  line_y_legend_label = NULL,
+  line_y_colour = NULL,
   palette = "qualitative",
   colour_index = NULL,
   pct_axis = FALSE,
@@ -181,6 +184,19 @@ anything ggplot2's own axis \code{labels} accepts (a character vector
 matching \code{sec_at}/the auto-computed breaks one-for-one, or a
 labelling function such as \code{\link[scales:label_number]{scales::label_number()}}). \code{NULL}
 (default) uses \code{\link[=label_number_nl]{label_number_nl()}}, like the primary axis.}
+
+\item{line_y}{Optional column (tidy eval) with a series drawn as a line
+against the \strong{same} value axis as the columns, such as the total of a
+decomposition. One value per \code{x} (and per panel). It counts as one more
+series and takes the next colour of the order in \code{\link[=cpb_pal]{cpb_pal()}}. Cannot be
+combined with \code{sec_y}, \code{group} or \code{position = "fill"}. For a line on a
+second axis, use \code{sec_y}.}
+
+\item{line_y_legend_label}{Name of the \code{line_y} series in the legend.
+\code{NULL} (default) uses the column name.}
+
+\item{line_y_colour}{Colour of the \code{line_y} series. \code{NULL} (default) takes
+the next colour.}
 
 \item{palette}{CPB palette to use for \code{fill}; one of
 \code{"qualitative"} (default), \code{"discr"}, \code{"sequential"}

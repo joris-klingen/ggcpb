@@ -1093,6 +1093,31 @@ cpb_dual_axis_labels <- function(sec_lab, style = "dutch") {
   }
 }
 
+# The line of cpb_col(line_y = ): a series on the same value axis as the
+# columns, with a legend key of its own.
+# @noRd
+cpb_add_line_y <- function(p, data, x, line_y, facet, lab, colour) {
+  line_df <- as.data.frame(data)
+  line_df[["cpb__line"]] <- rlang::eval_tidy(line_y, data)
+  by <- data.frame(x = rlang::eval_tidy(x, data))
+  if (!rlang::quo_is_null(facet)) by$facet <- rlang::eval_tidy(facet, data)
+  once <- !duplicated(data.frame(by, line = line_df[["cpb__line"]]))
+  if (anyDuplicated(by[once, , drop = FALSE])) {
+    stop("`line_y` needs one value per `x`, but some have several.",
+         call. = FALSE)
+  }
+  line_df <- line_df[once, , drop = FALSE]
+  p +
+    ggplot2::geom_line(
+      data = line_df,
+      mapping = ggplot2::aes(x = !!x, y = .data[["cpb__line"]], colour = lab,
+                             group = 1),
+      linewidth = 0.55, inherit.aes = FALSE
+    ) +
+    ggplot2::scale_colour_manual(values = stats::setNames(colour, lab),
+                                 name = NULL)
+}
+
 # Step 6: once has_sec is TRUE, the primary fill guide and sec_y's own
 # colour guide are two separate ggplot2 guides; stack them into one
 # left-aligned block instead of letting them sit side by side, fill
@@ -1577,6 +1602,16 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   matching `sec_at`/the auto-computed breaks one-for-one, or a
 #'   labelling function such as [scales::label_number()]). `NULL`
 #'   (default) uses [label_number_nl()], like the primary axis.
+#' @param line_y Optional column (tidy eval) with a series drawn as a line
+#'   against the **same** value axis as the columns, such as the total of a
+#'   decomposition. One value per `x` (and per panel). It counts as one more
+#'   series and takes the next colour of the order in [cpb_pal()]. Cannot be
+#'   combined with `sec_y`, `group` or `position = "fill"`. For a line on a
+#'   second axis, use `sec_y`.
+#' @param line_y_legend_label Name of the `line_y` series in the legend.
+#'   `NULL` (default) uses the column name.
+#' @param line_y_colour Colour of the `line_y` series. `NULL` (default) takes
+#'   the next colour.
 #' @param value_limits Optional length-2 numeric vector giving the span
 #'   the value axis must *at least* cover -- typically to force it wider
 #'   than the data needs, e.g. always showing zero, or a fixed range
@@ -1753,6 +1788,9 @@ cpb_col <- function(data, x, y, fill = NULL,
                     sec_scale_auto = TRUE,
                     sec_at = NULL,
                     sec_axis_labels = NULL,
+                    line_y = NULL,
+                    line_y_legend_label = NULL,
+                    line_y_colour = NULL,
                     palette = "qualitative",
                     colour_index = NULL,
                     pct_axis = FALSE,
@@ -1805,6 +1843,8 @@ cpb_col <- function(data, x, y, fill = NULL,
   group <- rlang::enquo(group)
   facet <- rlang::enquo(facet)
   sec_y <- rlang::enquo(sec_y)
+  line_y <- rlang::enquo(line_y)
+  has_line <- !rlang::quo_is_null(line_y)
   has_fill <- !rlang::quo_is_null(fill)
   has_group <- !rlang::quo_is_null(group)
   has_sec <- !rlang::quo_is_null(sec_y)
@@ -1826,6 +1866,22 @@ cpb_col <- function(data, x, y, fill = NULL,
            "share.", call. = FALSE)
     }
   }
+
+  if (has_line) {
+    if (has_sec) {
+      stop("`line_y` and `sec_y` cannot be combined: draw the line on one ",
+           "of the two axes.", call. = FALSE)
+    }
+    if (has_group) {
+      stop("`line_y` and `group` cannot be combined.", call. = FALSE)
+    }
+    if (position == "fill") {
+      stop("`line_y` cannot be combined with position = \"fill\": the axis ",
+           "shows shares.", call. = FALSE)
+    }
+  }
+  # a second series, on either axis, needs a legend key next to the bars'
+  has_extra <- has_sec || has_line
 
   if (has_group) {
     # a two-level category axis: categories in gapped group blocks on
@@ -1865,7 +1921,7 @@ cpb_col <- function(data, x, y, fill = NULL,
 
   if (has_fill) {
     mapping <- ggplot2::aes(x = !!x, y = !!y, fill = !!fill)
-  } else if (has_sec) {
+  } else if (has_extra) {
     mapping <- ggplot2::aes(x = !!x, y = !!y, fill = primary_lab)
   } else {
     mapping <- ggplot2::aes(x = !!x, y = !!y)
@@ -1886,7 +1942,7 @@ cpb_col <- function(data, x, y, fill = NULL,
   # the forecast window sits underneath the bars
   p <- p + cpb_forecast_rect(forecast_x, rlang::eval_tidy(x, data))
 
-  p <- p + if (has_fill || has_sec) {
+  p <- p + if (has_fill || has_extra) {
     # fill is aes-mapped in both cases (a real column, or the dummy
     # constant label above), so no literal fill= parameter here.
     # show.legend = c(fill = TRUE, ...) forces a key even for a
@@ -1923,6 +1979,9 @@ cpb_col <- function(data, x, y, fill = NULL,
     stack = cpb_drawn_extent(p, facet, facet_ncol, facet_scales),
     dodge = c(rlang::eval_tidy(y, data), 0)
   )
+  if (has_line) {
+    axis_values <- c(axis_values, rlang::eval_tidy(line_y, data))
+  }
   scale_args <- cpb_value_scale(axis_values,
                                 pct_scale = if (position == "fill") 100 else 1)
   # ggplot2 applies scale limits to the values before it turns them into
@@ -1949,6 +2008,24 @@ cpb_col <- function(data, x, y, fill = NULL,
     scale_args <- sec$scale_args
   }
 
+  # the line counts as one more series: it takes the next colour
+  if (has_line) {
+    line_lab <- if (is.null(line_y_legend_label)) {
+      rlang::as_label(line_y)
+    } else {
+      line_y_legend_label
+    }
+    line_y_colour <- cpb_sec_colour(
+      line_y_colour, palette, index = index,
+      n_primary = if (has_fill) {
+        cpb_n_series(rlang::eval_tidy(fill, data))
+      } else {
+        1
+      },
+      used = if (!has_fill) single_fill
+    )
+  }
+
   # The zero line sits on the value axis (the y aesthetic even under
   # coord_flip()) and is drawn on top of the bars.
   if (isTRUE(zeroline)) {
@@ -1957,6 +2034,11 @@ cpb_col <- function(data, x, y, fill = NULL,
   }
   p <- p + cpb_forecast_label(forecast_x, rlang::eval_tidy(x, data),
                               forecast_label, style = style)
+
+  # drawn after the zero line, so the line stays on top
+  if (has_line) {
+    p <- cpb_add_line_y(p, data, x, line_y, facet, line_lab, line_y_colour)
+  }
 
   bar_width <- width
   if (is.null(bar_width)) {
@@ -2045,14 +2127,14 @@ cpb_col <- function(data, x, y, fill = NULL,
     p <- p + cpb_discrete_scale(
       "fill", index, palette,
       labels = cpb_linkeras_labels(has_sec, style = style),
-      n_extra = as.integer(has_sec)
+      n_extra = as.integer(has_extra)
     )
     p <- cpb_add_legend_guide(p, "fill", reverse_legend, legend_ncol,
                               legend_nrow)
-  } else if (has_sec) {
+  } else if (has_extra) {
     p <- p + ggplot2::scale_fill_manual(
       values = stats::setNames(single_fill, primary_lab), name = NULL,
-      labels = cpb_linkeras_labels(TRUE, style = style)
+      labels = cpb_linkeras_labels(has_sec, style = style)
     )
     p <- cpb_add_legend_guide(p, "fill", reverse_legend, legend_ncol,
                               legend_nrow)
@@ -2079,7 +2161,7 @@ cpb_col <- function(data, x, y, fill = NULL,
   p <- cpb_wrapper_layout(p)
 
   if (top_down) p <- cpb_top_down(p)
-  cpb_add_sec_guides(p, has_sec, reverse_legend, legend_ncol, legend_nrow)
+  cpb_add_sec_guides(p, has_extra, reverse_legend, legend_ncol, legend_nrow)
 }
 
 # stacked area ----
