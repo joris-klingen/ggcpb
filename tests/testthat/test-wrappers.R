@@ -2627,3 +2627,73 @@ test_that("cpb_line: bands keep the colour of their line with sec_y", {
   expect_equal(unique(b$data[[1]]$fill), unname(cpb_cols(6, 5, 2)))
   expect_equal(unique(b$data[[2]]$colour), unname(cpb_cols(6, 5, 2)))
 })
+
+# The colour of the second axis in a built figure: the colour of the layer
+# that holds one series next to the primary ones.
+sec_hex <- function(p) {
+  b <- ggplot2::ggplot_build(p)
+  b$plot$scales$get_scales("colour")$map(
+    utils::tail(b$plot$scales$get_scales("colour")$get_limits(), 1)
+  )
+}
+sec_data <- data.frame(x = factor(rep(1:3, 4)), y = 1:12,
+                       s = rep(c(2, 3, 4), 4),
+                       g = rep(c("a", "b", "c", "d"), each = 3))
+n_groups <- function(n) droplevels(sec_data[sec_data$g %in% letters[1:n], ])
+hex <- function(i) unname(cpb_cols(i))
+
+test_that("the second axis counts as a series and takes the next colour", {
+  d <- n_groups(2)
+  # two column series and one line: three series, blue, magenta, taupe
+  p <- cpb_col(d, x = x, y = y, fill = g, sec_y = s)
+  expect_equal(unique(ggplot2::ggplot_build(p)$data[[1]]$fill), hex(c(6, 2)))
+  expect_equal(sec_hex(p), hex(8))
+  # three and one: four series, the order of four or more
+  d <- n_groups(3)
+  for (p in list(cpb_col(d, x = x, y = y, fill = g, sec_y = s),
+                 cpb_area(d, x = as.integer(x), y = y, fill = g, sec_y = s))) {
+    expect_equal(unique(ggplot2::ggplot_build(p)$data[[1]]$fill),
+                 hex(c(6, 5, 2)))
+    expect_equal(sec_hex(p), hex(1))
+  }
+})
+
+test_that("one series and a second axis: blue and magenta", {
+  d <- n_groups(1)
+  expect_equal(sec_hex(cpb_col(d, x = x, y = y, sec_y = s)), hex(2))
+  p <- cpb_dot(d, x = x, y = y, lower = y, upper = y, sec_y = s,
+               orientation = "vertical")
+  expect_equal(sec_hex(p), hex(2))
+  # a primary colour of your own is not used twice
+  expect_equal(
+    sec_hex(cpb_col(d, x = x, y = y, sec_y = s, fill_colour = hex(2))),
+    hex(6)
+  )
+})
+
+test_that("the second axis avoids the colours of colour_index", {
+  d <- n_groups(2)
+  p <- cpb_col(d, x = x, y = y, fill = g, sec_y = s, colour_index = c(6, 8))
+  expect_equal(sec_hex(p), hex(2))
+  p <- cpb_col(d, x = x, y = y, fill = g, sec_y = s, colour_index = c(6, 2))
+  expect_equal(sec_hex(p), hex(8))
+  p <- cpb_col(d, x = x, y = y, fill = g, sec_y = s, sec_colour = "#000000")
+  expect_equal(sec_hex(p), "#000000")
+})
+
+test_that("cpb_dot: one series is blue, as in nicerplot", {
+  p <- cpb_dot(n_groups(1), x = x, y = y, lower = y, upper = y)
+  expect_equal(unique(ggplot2::ggplot_build(p)$data[[2]]$colour), hex(6))
+})
+
+test_that("cpb_line: the second axis is the last series", {
+  d <- n_groups(3)
+  # its name sorts before the series, it still comes last
+  p <- cpb_line(d, x = x, y = y, colour = g, sec_y = s,
+                sec_legend_label = "A", sec_type = "col")
+  sc <- ggplot2::ggplot_build(p)$plot$scales$get_scales("colour")
+  expect_equal(sc$get_limits(), c("a", "b", "c", "A"))
+  expect_equal(sec_hex(p), hex(1))
+  b <- ggplot2::ggplot_build(p)
+  expect_equal(unique(b$data[[2]]$fill), hex(1))
+})
