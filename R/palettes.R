@@ -196,6 +196,23 @@ cpb_cols <- function(...,
   out
 }
 
+# A position beyond the palette would leave its series without a colour,
+# with no message from ggplot2. So it is an error.
+cpb_check_positions <- function(positions, palette, arg) {
+  n <- length(cpb_palette_colours(palette))
+  beyond <- positions[positions > n]
+  if (!length(beyond)) return(invisible(positions))
+  extended <- length(cpb_palette_colours("extended"))
+  stop("`", arg, "` ", paste(beyond, collapse = ", "), " is out of range: ",
+       "the palette \"", palette, "\" has ", n, " colours. Use positions 1 ",
+       "to ", n, ".",
+       if (palette == "qualitative" && all(beyond <= extended)) {
+         paste0(" palette = \"extended\" has ", extended, " colours, for ",
+                "testing only.")
+       },
+       call. = FALSE)
+}
+
 # Colour/fill index resolution ----
 
 # The colour names of a palette, in the order of its positions. The nine
@@ -290,6 +307,7 @@ cpb_resolve_index <- function(value, palette, palette_supplied,
       stop("`", arg, "` must be positive whole numbers giving palette ",
            "positions, e.g. c(2, 5, 6).", call. = FALSE)
     }
+    cpb_check_positions(value, palette, arg)
     return(list(index = as.integer(value), palette = palette))
   }
 

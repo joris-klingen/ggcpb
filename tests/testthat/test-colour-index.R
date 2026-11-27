@@ -128,3 +128,23 @@ test_that("names with a palette that has none say so", {
             colour_index = c("siren", "brown", "dorado"))
   ))
 })
+
+test_that("a position beyond the palette is an error", {
+  f <- function(...) cpb_line(d3, x = x, y = y, colour = g, ...)
+  expect_error(f(colour_index = c(1, 2, 12)),
+               "`colour_index` 12 is out of range: .*9 colours")
+  expect_error(f(colour_index = c(1, 2, 12)), "palette = \"extended\"")
+  expect_error(f(colour_index = c(1, 7, 8), palette = "blues"),
+               "7, 8 is out of range: .*\"blues\" has 6 colours")
+  expect_error(f(colour_index = c(1, 2, 30)), "9 colours")
+  expect_error(scale_fill_cpb_manual(index = c(1, 10)),
+               "`index` 10 is out of range")
+  expect_error(scale_colour_cpb_manual(index = 8, palette = "discr"),
+               "out of range")
+  md <- data.frame(prov = "Groningen", v = "a")
+  expect_error(cpb_map(md, region = prov, value = v, level = "provincie",
+                       colour_index = 10), "out of range")
+  # the last position of every palette is fine
+  expect_no_error(f(colour_index = c(1, 2, 9)))
+  expect_no_error(f(colour_index = c(1, 2, 6), palette = "sequential"))
+})

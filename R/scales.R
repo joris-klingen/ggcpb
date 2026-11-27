@@ -129,7 +129,10 @@ scale_fill_cpb_manual <- function(
   palette <- match.arg(palette)
   cpb_warn_extended(palette)
   cols <- cpb_palette_colours(palette)
-  if (!is.null(index)) cols <- cols[index]
+  if (!is.null(index)) {
+    cpb_check_positions(index, palette, "index")
+    cols <- cols[index]
+  }
   ggplot2::scale_fill_manual(values = unname(cols), na.value = na.value, ...)
 }
 
@@ -144,7 +147,10 @@ scale_colour_cpb_manual <- function(
   palette <- match.arg(palette)
   cpb_warn_extended(palette)
   cols <- cpb_palette_colours(palette)
-  if (!is.null(index)) cols <- cols[index]
+  if (!is.null(index)) {
+    cpb_check_positions(index, palette, "index")
+    cols <- cols[index]
+  }
   ggplot2::scale_colour_manual(values = unname(cols), na.value = na.value, ...)
 }
 
