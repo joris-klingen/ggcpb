@@ -478,8 +478,8 @@ repro("cpb_line", "colour-default", "6.1", "code-colour-default")
 ## Colour palettes {#colour-palettes}
 
 A palette is a set of colours. Choose one with the parameter `palette`. The
-default is `"qualitative"`, except for maps. A map has the default
-`"sequential"`. The figure shows the colours of every palette. The number
+default is `"qualitative"`. A map with numbers or with ordered classes has
+the default `"sequential"`. The figure shows the colours of every palette. The number
 under a colour is its position. Some palettes also give their colours a name.
 
 ```{r palette-helper, include = FALSE}
@@ -533,7 +533,8 @@ show_palette("discr")
 ```
 
 ```{r palette-sequential, echo = FALSE, dev.args = white, fig.width = 15.5 / 2.54, fig.height = 0.9, out.width = "100%"}
-show_palette("sequential", " (default for maps)")
+show_palette("sequential",
+             " (default for maps with numbers or ordered classes)")
 ```
 
 ```{r palette-blues, echo = FALSE, dev.args = white, fig.width = 15.5 / 2.54, fig.height = 0.9, out.width = "100%"}

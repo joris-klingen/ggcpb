@@ -2322,7 +2322,7 @@ test_that("cpb_hist has value axis arguments for the histogram axis", {
 test_that("cpb_map's classed legend can be reversed and laid out", {
   d <- data.frame(r = unique(cpb_nl_geo("provincie")$name))
   d$k <- factor(rep_len(c("laag", "midden", "hoog"), nrow(d)),
-                levels = c("laag", "midden", "hoog"))
+                levels = c("laag", "midden", "hoog"), ordered = TRUE)
   guide <- function(...) {
     p <- cpb_map(d, region = r, value = k, level = "provincie", ...)
     ggplot2::ggplot_build(p)$plot$guides$params[[1]]

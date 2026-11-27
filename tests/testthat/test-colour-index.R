@@ -74,10 +74,9 @@ test_that("the wrappers have no index or color_index argument", {
   expect_false(any(has("color_index")))
 })
 
-test_that("cpb_map keeps its sequential default", {
-  # a choropleth defaults to the ramp, not the discrete palette, so the
-  # new argument must not force "discrete" on every wrapper
-  expect_equal(eval(formals(cpb_map)$palette), "sequential")
+test_that("cpb_map chooses its palette from the values", {
+  # the ramp or the house colours, so no fixed default
+  expect_null(eval(formals(cpb_map)$palette))
   expect_null(eval(formals(cpb_map)$colour_index))
 })
 
@@ -110,9 +109,10 @@ test_that("colour_index takes colour names, as cpb_cols() does", {
 test_that("names with a palette that has none say so", {
   md <- data.frame(prov = c("Groningen", "Fryslân", "Drenthe"),
                    v = c("a", "b", "c"))
-  # the default palette of cpb_map() is a ramp without colour names
+  # a ramp has no colour names
   expect_error(
     cpb_map(md, region = prov, value = v, level = "provincie",
+            palette = "sequential",
             colour_index = c("siren", "brown")),
     "palette 'sequential' has no colour names"
   )

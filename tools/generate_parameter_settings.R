@@ -159,7 +159,8 @@ descriptions <- c(
   palette = paste0(
     "The colour set used for the categories. `kansrijk` has the colours ",
     "of that palette in nicerplot. `extended` is for testing only, not ",
-    "for publication."
+    "for publication. In map a blank chooses: sequential for the classes ",
+    "of `cut`, qualitative for other categories."
   ),
   colour_index = paste0(
     "Which house colours to use, by number or by name. The first is for ",

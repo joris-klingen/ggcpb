@@ -69,13 +69,15 @@ cpb_nl_geo <- function(level = c("gemeente", "corop", "provincie")) {
 #'   `"qualitative"`, `"discr"`, `"sequential"` (pink ramp), or
 #'   `"blues"` (blue ramp -- the usual choice for classed maps), or
 #'   `"extended"` (22 categorical colours), or `"kansrijk"` (8 colours).
+#'   The default `NULL` chooses: `"sequential"` for ordered classes (an
+#'   ordered factor, as [cpb_cut()] makes) and `"qualitative"` for other
+#'   categories, as in the other figures.
 #' @param colour_index Which house colours the series get. Either a vector
 #'   of palette positions -- `c(2, 5, 6)`, forwarded to
 #'   [scale_fill_cpb_manual()] -- or a keyword naming a palette:
 #'   `"discrete"` for the qualitative house palette (blue, magenta,
 #'   taupe, ...) and `"continuous"` for the sequential ramp. `NULL`
-#'   (default) uses `palette`, which is `"discrete"` for every wrapper
-#'   except [cpb_map()]. A keyword and a non-matching `palette` are a
+#'   (default) uses `palette`. A keyword and a non-matching `palette` are a
 #'   conflict and raise an error, since both set the same thing.
 #' @param reverse For a numeric `value` column: reverse the sequential
 #'   gradient (passed to [scale_fill_cpb_c()]).
@@ -116,7 +118,7 @@ cpb_map <- function(data, region, value,
                     level = c("gemeente", "corop", "provincie"),
                     border_colour = NULL,
                     border_linewidth = 0.15,
-                    palette = "sequential",
+                    palette = NULL,
                     colour_index = NULL,
                     reverse = FALSE,
                     na_fill = NULL,
@@ -130,18 +132,28 @@ cpb_map <- function(data, region, value,
                     legend_title = NULL,
                     style = getOption("ggcpb.style", "dutch"),
                     ...) {
-  .cpb_idx <- cpb_resolve_index(colour_index, palette, !missing(palette),
+  region <- rlang::enquo(region)
+  value <- rlang::enquo(value)
+  vals <- rlang::eval_tidy(value, data)
+  # Numbers and ordered classes, such as those of cpb_cut(), need a ramp.
+  # Other categories get the house colours, as in the other figures.
+  palette_supplied <- !is.null(palette)
+  if (!palette_supplied) {
+    palette <- if (is.numeric(vals) || is.ordered(vals)) {
+      "sequential"
+    } else {
+      "qualitative"
+    }
+  }
+  .cpb_idx <- cpb_resolve_index(colour_index, palette, palette_supplied,
                                 "colour_index")
   index <- .cpb_idx$index
   palette <- .cpb_idx$palette
   style <- match.arg(style, c("dutch", "english"))
   level <- match.arg(level)
-  region <- rlang::enquo(region)
-  value <- rlang::enquo(value)
 
   geo <- cpb_nl_geo(level)
   keys <- as.character(rlang::eval_tidy(region, data))
-  vals <- rlang::eval_tidy(value, data)
 
   # Classes on a colour ramp read from high at the top to low at the bottom
   # in a vertical legend, like a colourbar. Other legends keep the order of

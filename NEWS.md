@@ -1,5 +1,6 @@
 # ggcpb 0.3.1
 
+* **Breaking:** a map with categories gets the house colours, as the other figures do: two classes are blue and magenta. Before, every map had the pink ramp. Numbers and ordered classes, such as those of `cpb_cut()` and of `cut` in `params.csv`, keep the ramp. Set `palette = "sequential"` for the ramp with other classes. The default of `palette` in `cpb_map()` is now `NULL`, which chooses.
 * **Breaking:** in `cpb_donut()` the first series starts at 12 o'clock and the others follow clockwise, in the order of the legend. Before, they ran the other way round.
 * `cpb_box()` with `fill` moves the whiskers along with their box. Before, they stayed in the middle of the category, unless you passed a `position` yourself. This also holds for `params.csv`.
 * `cpb_area()` with `position = "fill"` dropped every value higher than 1, as `cpb_col()` did. It now shows shares, with percentages on the axis when `pct_axis = TRUE`.
