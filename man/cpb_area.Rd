@@ -300,7 +300,8 @@ Taken from \code{getOption("ggcpb.style")}, so an English report can set
 \code{options(ggcpb.style = "english")} once rather than passing \code{style} to
 every figure and risking a stray Dutch decimal comma.}
 
-\item{...}{Further arguments passed to \code{\link[ggplot2:geom_area]{ggplot2::geom_area()}}.}
+\item{...}{Further arguments passed to \code{\link[ggplot2:geom_area]{ggplot2::geom_area()}}. With
+\code{position = "fill"} every value becomes its share of the total.}
 }
 \value{
 A \code{ggplot} object.

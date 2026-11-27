@@ -2755,3 +2755,61 @@ test_that("cpb_col position fill keeps every bar of raw values", {
   y_range <- ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y.range
   expect_equal(y_range, c(0, 1))
 })
+
+test_that("cpb_box: whiskers move with their box when fill is mapped", {
+  d <- data.frame(x = rep(c("x1", "x2"), 2), g = rep(c("A", "B"), each = 2),
+                  lo = 1:4, mid = 2:5, hi = 3:6)
+  for (o in c("vertical", "horizontal")) {
+    p <- cpb_box(d, x = x, p5 = lo, p25 = lo, p50 = mid, p75 = hi, p95 = hi,
+                 fill = g, orientation = o)
+    layer <- function(geom) {
+      i <- which(vapply(p$layers, function(l) inherits(l$geom, geom), TRUE))
+      d <- ggplot2::layer_data(p, i[[1]])
+      as.numeric(sort(d$x))
+    }
+    boxes <- layer("GeomBoxplot")
+    expect_equal(layer("GeomErrorbar"), boxes, info = o)
+    expect_length(unique(boxes), 4)
+    # within a category the first series comes first: left in a vertical
+    # chart, at the top (the higher position) in a horizontal one
+    i <- which(vapply(p$layers, function(l) inherits(l$geom, "GeomBoxplot"),
+                      TRUE))
+    b <- ggplot2::layer_data(p, i)
+    pair <- b[round(b$x) == 1, ]
+    first <- pair$fill[order(pair$x, decreasing = o == "horizontal")][1]
+    expect_equal(first, unname(cpb_cols(6)), info = o)
+  }
+})
+
+test_that("cpb_box: a position of your own moves boxes and whiskers", {
+  d <- data.frame(x = rep(c("x1", "x2"), 2), g = rep(c("A", "B"), each = 2),
+                  lo = 1:4, mid = 2:5, hi = 3:6)
+  p <- cpb_box(d, x = x, p5 = lo, p25 = lo, p50 = mid, p75 = hi, p95 = hi,
+               fill = g, position = ggplot2::position_dodge(width = 0.8))
+  xs <- lapply(seq_along(p$layers), function(i) {
+    d <- ggplot2::layer_data(p, i)
+    if ("x" %in% names(d)) as.numeric(sort(d$x))
+  })
+  xs <- Filter(Negate(is.null), xs)
+  expect_equal(xs[[1]], c(0.8, 1.2, 1.8, 2.2))
+  expect_equal(xs[[2]], xs[[1]])
+})
+
+test_that("cpb_area position fill keeps every value, first series at base", {
+  d <- data.frame(n = rep(1:2, 3), y = c(3, 4, 2, 5, 5, 1),
+                  g = rep(c("A", "B", "C"), each = 2))
+  expect_no_warning({
+    p <- cpb_area(d, x = n, y = y, fill = g, position = "fill",
+                  pct_axis = TRUE)
+    b <- ggplot2::ggplot_build(p)
+  })
+  area <- which(vapply(p$layers, function(l) inherits(l$geom, "GeomArea"),
+                       TRUE))
+  a <- ggplot2::layer_data(p, area)
+  at1 <- a[a$x == 1, ]
+  expect_equal(at1$ymax[order(at1$ymin)], c(0.3, 0.5, 1))
+  expect_equal(at1$fill[order(at1$ymin)], unname(cpb_cols(6, 2, 8)))
+  expect_equal(b$layout$panel_params[[1]]$y.range, c(0, 1))
+  expect_equal(b$layout$panel_params[[1]]$y$get_labels()[c(1, 6)],
+               c("0%", "100%"))
+})
