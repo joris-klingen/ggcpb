@@ -2813,3 +2813,21 @@ test_that("cpb_area position fill keeps every value, first series at base", {
   expect_equal(b$layout$panel_params[[1]]$y$get_labels()[c(1, 6)],
                c("0%", "100%"))
 })
+
+test_that("cpb_donut: the first series starts at 12 o'clock, clockwise", {
+  d <- data.frame(g = factor(c("A", "B", "C", "D")), y = 4:1)
+  p <- cpb_donut(d, fill = g, y = y)
+  w <- ggplot2::layer_data(p, 1)
+  # coord_polar() starts at the top and turns clockwise with a rising y
+  expect_equal(p$coordinates$start, 0)
+  expect_equal(p$coordinates$direction, 1)
+  expect_equal(w$fill[order(w$ymin)], unname(cpb_cols(6, 5, 2, 1)))
+  expect_equal(min(w$ymin), 0)
+  # every label sits in the middle of its own wedge
+  txt <- NULL
+  for (i in seq_along(p$layers)) {
+    l <- ggplot2::layer_data(p, i)
+    if ("label" %in% names(l)) txt <- l
+  }
+  expect_equal(txt$y, (w$ymin + w$ymax) / 2)
+})
