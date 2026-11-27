@@ -13,7 +13,6 @@
 #' functions to set it instead.
 #'
 #' @param palette One of `"qualitative"` (the primary 9-colour discrete
-#'   palette), `"discr"` (the alternate blue/pink-led 7-colour discrete
 #'   palette), `"sequential"` (the 6-colour light-to-dark pink ramp), or
 #'   `"blues"` (the 6-colour light-to-dark blue ramp for classed fills),
 #'   `"extended"` (22 categorical colours: the nine of
@@ -36,7 +35,7 @@
 #' @param reverse If `TRUE`, reverse the palette order before drawing
 #'   colours from it.
 #' @return A function `function(n)` returning a character vector of
-#'   `n` hex colours. For `"qualitative"` and `"discr"`, colours are
+#'   `n` hex colours. For `"qualitative"`, colours are
 #'   recycled (with a warning) if `n` exceeds the palette length. For
 #'   `"sequential"`, the `n` darkest swatches (see Details), interpolated
 #'   along the full ramp beyond six. For `"blues"`, `n` colours are
@@ -46,8 +45,8 @@
 #' cpb_pal("sequential")(5)
 #' cpb_pal("qualitative", reverse = TRUE)(3)
 #' @export
-cpb_pal <- function(palette = c("qualitative", "discr", "sequential",
-                                "blues", "extended", "kansrijk"),
+cpb_pal <- function(palette = c("qualitative", "sequential", "blues",
+                                "extended", "kansrijk"),
                     reverse = FALSE) {
   palette <- match.arg(palette)
   cpb_warn_extended(palette)
@@ -143,12 +142,12 @@ cpb_warn_extended <- function(palette) {
 #'   (or colour name) they were drawn from.
 #' @examples
 #' cpb_cols(6, 2)
-#' cpb_cols(1:3, palette = "discr")
+#' cpb_cols(1:3, palette = "kansrijk")
 #' cpb_cols("apple", "sun", palette = "extended")
 #' @export
 cpb_cols <- function(...,
-                     palette = c("qualitative", "discr", "sequential",
-                                 "extended", "kansrijk"),
+                     palette = c("qualitative", "sequential", "extended",
+                                 "kansrijk"),
                      reverse = FALSE) {
   palette <- match.arg(palette)
   cpb_warn_extended(palette)
@@ -196,11 +195,28 @@ cpb_cols <- function(...,
   out
 }
 
+# A position beyond the palette would leave its series without a colour,
+# with no message from ggplot2. So it is an error.
+cpb_check_positions <- function(positions, palette, arg) {
+  n <- length(cpb_palette_colours(palette))
+  beyond <- positions[positions > n]
+  if (!length(beyond)) return(invisible(positions))
+  extended <- length(cpb_palette_colours("extended"))
+  stop("`", arg, "` ", paste(beyond, collapse = ", "), " is out of range: ",
+       "the palette \"", palette, "\" has ", n, " colours. Use positions 1 ",
+       "to ", n, ".",
+       if (palette == "qualitative" && all(beyond <= extended)) {
+         paste0(" palette = \"extended\" has ", extended, " colours, for ",
+                "testing only.")
+       },
+       call. = FALSE)
+}
+
 # Colour/fill index resolution ----
 
 # The colour names of a palette, in the order of its positions. The nine
 # colours of the qualitative palette have the first nine names of the
-# extended palette. The ramps and "discr" have no names (NULL).
+# extended palette. The ramps have no names (NULL).
 cpb_palette_names <- function(palette) {
   nms <- names(cpb_colors_extended)
   nms <- nms[nms != "na"]
@@ -220,7 +236,6 @@ cpb_index_keywords <- c(
   continuous  = "sequential",
   qualitative = "qualitative",
   sequential  = "sequential",
-  discr       = "discr",
   blues       = "blues",
   extended    = "extended",
   kansrijk    = "kansrijk"
@@ -290,6 +305,7 @@ cpb_resolve_index <- function(value, palette, palette_supplied,
       stop("`", arg, "` must be positive whole numbers giving palette ",
            "positions, e.g. c(2, 5, 6).", call. = FALSE)
     }
+    cpb_check_positions(value, palette, arg)
     return(list(index = as.integer(value), palette = palette))
   }
 

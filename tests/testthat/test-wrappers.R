@@ -2727,7 +2727,7 @@ test_that("cpb_line: the second axis is the last series", {
 
 test_that("the second axis takes the next colour of every palette", {
   d <- n_groups(2)
-  for (pal in c("discr", "sequential", "blues", "kansrijk")) {
+  for (pal in c("sequential", "blues", "kansrijk")) {
     p <- cpb_col(d, x = x, y = y, fill = g, sec_y = s, palette = pal)
     three <- toupper(cpb_pal(pal)(3))
     fills <- unique(ggplot2::ggplot_build(p)$data[[1]]$fill)

@@ -1660,7 +1660,7 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   month too, with at most 4 calendar breaks in between. Default
 #'   `FALSE`. With `x_lim` both ends are always labelled.
 #' @param palette CPB palette to use for `fill`; one of
-#'   `"qualitative"` (default), `"discr"`, `"sequential"`
+#'   `"qualitative"` (default), `"sequential"`
 #'   (pink ramp), `\"blues\"` (blue ramp) or `\"extended\"`
 #'   (22 categorical colours) or `"kansrijk"`
 #'   (8 colours).
@@ -2448,7 +2448,7 @@ cpb_area <- function(data, x, y, fill,
 #' @param sec_linewidth Line width; only used when `sec_type = "line"`.
 #'   Defaults to `0.55`.
 #' @param palette CPB palette to use for `colour`; one of
-#'   `"qualitative"` (default), `"discr"`, `"sequential"`
+#'   `"qualitative"` (default), `"sequential"`
 #'   (pink ramp), `\"blues\"` (blue ramp) or `\"extended\"`
 #'   (22 categorical colours) or `"kansrijk"`
 #'   (8 colours).
@@ -3539,7 +3539,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
 #'   primary blue (`cpb_cols(6)`, `"#005faf"`).
 #' @param symbol_size Symbol size; defaults to `0.8`.
 #' @param palette CPB palette used for a *discrete* `colour` column;
-#'   one of `"qualitative"` (default), `"discr"`, `"sequential"`
+#'   one of `"qualitative"` (default), `"sequential"`
 #'   (pink ramp), `\"blues\"` (blue ramp) or `\"extended\"`
 #'   (22 categorical colours) or `"kansrijk"`
 #'   (8 colours).
@@ -4040,7 +4040,7 @@ cpb_hist <- function(data, x, fill = NULL,
 #'   drawn narrow enough not to visually compete with the point/interval
 #'   marks. Defaults to `0.3`.
 #' @param palette CPB palette to use for `colour`; one of
-#'   `"qualitative"` (default), `"discr"`, `"sequential"`
+#'   `"qualitative"` (default), `"sequential"`
 #'   (pink ramp), `\"blues\"` (blue ramp) or `\"extended\"`
 #'   (22 categorical colours) or `"kansrijk"`
 #'   (8 colours).

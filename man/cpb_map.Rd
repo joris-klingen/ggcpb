@@ -49,7 +49,7 @@ fill neighbouring classes already differ, so this is enough). Pass
 thin seam that keeps adjacent regions legible without outlines.}
 
 \item{palette}{CPB palette for a \emph{discrete} \code{value} column; one of
-\code{"qualitative"}, \code{"discr"}, \code{"sequential"} (pink ramp), or
+\code{"qualitative"}, \code{"sequential"} (pink ramp), or
 \code{"blues"} (blue ramp -- the usual choice for classed maps), or
 \code{"extended"} (22 categorical colours), or \code{"kansrijk"} (8 colours).
 The default \code{NULL} chooses: \code{"sequential"} for ordered classes (an

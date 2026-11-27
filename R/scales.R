@@ -22,7 +22,7 @@
 #'   geom_bar() +
 #'   scale_fill_cpb_d()
 #' @export
-scale_fill_cpb_d <- function(palette = c("qualitative", "discr", "sequential",
+scale_fill_cpb_d <- function(palette = c("qualitative", "sequential",
                                          "blues", "extended", "kansrijk"),
                              reverse = FALSE,
                              na.value = cpb_na,
@@ -39,7 +39,7 @@ scale_fill_cpb_d <- function(palette = c("qualitative", "discr", "sequential",
 #' @rdname scale_fill_cpb_d
 #' @export
 scale_colour_cpb_d <- function(
-  palette = c("qualitative", "discr", "sequential", "blues", "extended",
+  palette = c("qualitative", "sequential", "blues", "extended",
               "kansrijk"),
   reverse = FALSE,
   na.value = cpb_na,
@@ -122,14 +122,17 @@ scale_color_cpb_c <- scale_colour_cpb_c
 #' @export
 scale_fill_cpb_manual <- function(
   index = NULL,
-  palette = c("qualitative", "discr", "sequential", "blues", "extended",
+  palette = c("qualitative", "sequential", "blues", "extended",
               "kansrijk"),
   na.value = cpb_na,
   ...) {
   palette <- match.arg(palette)
   cpb_warn_extended(palette)
   cols <- cpb_palette_colours(palette)
-  if (!is.null(index)) cols <- cols[index]
+  if (!is.null(index)) {
+    cpb_check_positions(index, palette, "index")
+    cols <- cols[index]
+  }
   ggplot2::scale_fill_manual(values = unname(cols), na.value = na.value, ...)
 }
 
@@ -137,14 +140,17 @@ scale_fill_cpb_manual <- function(
 #' @export
 scale_colour_cpb_manual <- function(
   index = NULL,
-  palette = c("qualitative", "discr", "sequential", "blues", "extended",
+  palette = c("qualitative", "sequential", "blues", "extended",
               "kansrijk"),
   na.value = cpb_na,
   ...) {
   palette <- match.arg(palette)
   cpb_warn_extended(palette)
   cols <- cpb_palette_colours(palette)
-  if (!is.null(index)) cols <- cols[index]
+  if (!is.null(index)) {
+    cpb_check_positions(index, palette, "index")
+    cols <- cols[index]
+  }
   ggplot2::scale_colour_manual(values = unname(cols), na.value = na.value, ...)
 }
 

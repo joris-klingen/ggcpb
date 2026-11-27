@@ -63,7 +63,7 @@ primary blue (\code{cpb_cols(6)}, \code{"#005faf"}).}
 \item{symbol_size}{Symbol size; defaults to \code{0.8}.}
 
 \item{palette}{CPB palette used for a \emph{discrete} \code{colour} column;
-one of \code{"qualitative"} (default), \code{"discr"}, \code{"sequential"}
+one of \code{"qualitative"} (default), \code{"sequential"}
 (pink ramp), \verb{\\"blues\\"} (blue ramp) or \verb{\\"extended\\"}
 (22 categorical colours) or \code{"kansrijk"}
 (8 colours).}

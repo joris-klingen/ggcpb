@@ -8,7 +8,7 @@ cpb_tokens()
 }
 \value{
 A named list (classed \code{"cpb_tokens"}) with elements
-\code{colors}, \code{colors_discr}, \code{colors_scale}, \code{colors_blues},
+\code{colors}, \code{colors_scale}, \code{colors_blues},
 \code{colors_extended}, \code{colors_kansrijk} (character vectors of data
 colours), \code{bg}, \code{grid}, \code{na}, \code{table_header}, \code{table_total} (single
 hex strings).

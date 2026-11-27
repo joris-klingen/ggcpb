@@ -149,7 +149,7 @@ labelling function such as \code{\link[scales:label_number]{scales::label_number
 (default) uses \code{\link[=label_number_nl]{label_number_nl()}}, like the primary axis.}
 
 \item{palette}{CPB palette to use for \code{fill}; one of
-\code{"qualitative"} (default), \code{"discr"}, \code{"sequential"}
+\code{"qualitative"} (default), \code{"sequential"}
 (pink ramp), \verb{\\"blues\\"} (blue ramp) or \verb{\\"extended\\"}
 (22 categorical colours) or \code{"kansrijk"}
 (8 colours).}

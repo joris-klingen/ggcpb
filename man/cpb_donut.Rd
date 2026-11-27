@@ -114,7 +114,7 @@ to \code{\link[=save_cpb]{save_cpb()}} as its \code{panel_size} (which can still
 at save time).}
 
 \item{palette}{CPB palette to use for \code{fill}; one of
-\code{"qualitative"} (default), \code{"discr"}, \code{"sequential"}
+\code{"qualitative"} (default), \code{"sequential"}
 (pink ramp), \verb{\\"blues\\"} (blue ramp) or \verb{\\"extended\\"}
 (22 categorical colours) or \code{"kansrijk"}
 (8 colours).}

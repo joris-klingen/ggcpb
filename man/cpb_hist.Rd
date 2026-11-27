@@ -68,7 +68,7 @@ look for histograms.}
 defaults to \code{"stack"}.}
 
 \item{palette}{CPB palette to use for \code{fill}; one of
-\code{"qualitative"} (default), \code{"discr"}, \code{"sequential"}
+\code{"qualitative"} (default), \code{"sequential"}
 (pink ramp), \verb{\\"blues\\"} (blue ramp) or \verb{\\"extended\\"}
 (22 categorical colours) or \code{"kansrijk"}
 (8 colours).}

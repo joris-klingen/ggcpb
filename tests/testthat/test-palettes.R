@@ -27,15 +27,6 @@ test_that("swatch access stays positional despite the cycling order", {
   expect_equal(unname(cpb_cols(2)), "#e6006e")
 })
 
-test_that("cpb_pal returns the exact discr palette values", {
-  discr <- cpb_pal("discr")(7)
-  expect_equal(discr, c(
-    "#eb0073", "#005795", "#fad1e8", "#b7e4ff",
-    "#820050", "#97cafb", "#00a5ff"
-  ))
-  expect_false("lightgrey" %in% discr)
-})
-
 test_that("cpb_pal reverses the palette when requested", {
   qual <- cpb_pal("qualitative")(3)
   qual_rev <- cpb_pal("qualitative", reverse = TRUE)(3)
@@ -75,8 +66,8 @@ test_that("cpb_cols pulls swatches by position from the qualitative palette", {
 })
 
 test_that("cpb_cols supports other palettes", {
-  out <- cpb_cols(1:3, palette = "discr")
-  expect_equal(unname(out), c("#eb0073", "#005795", "#fad1e8"))
+  out <- cpb_cols(1:3, palette = "sequential")
+  expect_equal(unname(out), c("#fff1f8", "#fad1e8", "#f08bb8"))
 })
 
 test_that("cpb_cols errors on an out-of-range index", {
@@ -109,7 +100,7 @@ test_that("cpb_cols() finds extended colours by name", {
 test_that("more levels than a palette has: recycling warns", {
   expect_warning(cpb_pal("qualitative")(10), 'palette = "extended"',
                  fixed = TRUE)
-  expect_warning(cpb_pal("discr")(8), 'palette = "extended"', fixed = TRUE)
+  expect_warning(cpb_pal("kansrijk")(9), 'palette = "extended"', fixed = TRUE)
   # extended itself has nothing larger to suggest
   ws <- character(0)
   withCallingHandlers(
@@ -220,4 +211,9 @@ test_that("kansrijk works in a figure, by name and with a second axis", {
   # the second axis takes the next colour
   sc <- built(palette = "kansrijk", sec_y = s)$plot$scales
   expect_equal(unname(sc$get_scales("colour")$map("s")), kans[3])
+})
+
+test_that("the palette discr is gone", {
+  expect_error(cpb_pal("discr"), "should be one of")
+  expect_error(cpb_cols(1, palette = "discr"), "should be one of")
 })
