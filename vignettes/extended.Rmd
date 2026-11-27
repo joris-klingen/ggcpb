@@ -484,6 +484,9 @@ default is `"qualitative"`, except for maps. A map has the default
 under a colour is its position. Some palettes also give their colours a name.
 
 ```{r palette-helper, include = FALSE}
+# the palettes have no background colour, unlike the figures
+white <- list(background = "white")
+
 # The colours of one palette, with the name of the palette above them and
 # the name and the position of each colour below them. Every figure has the
 # room of the longest palette, so the colours have the same size everywhere.
@@ -502,7 +505,7 @@ show_palette <- function(palette, note = "") {
     paste0(all_names[seq_along(cols)], " [", seq_along(cols), "]")
   }
   x <- seq_along(cols)
-  op <- par(mar = c(0, 0, 0, 0), bg = cpb_tokens()$bg)
+  op <- par(mar = c(0, 0, 0, 0), bg = "white")
   on.exit(par(op))
   plot.new()
   below <- if (named) -2.2 else -0.7
@@ -518,27 +521,27 @@ show_palette <- function(palette, note = "") {
 }
 ```
 
-```{r palette-qualitative, echo = FALSE, fig.width = 15.5 / 2.54, fig.height = 1.6, out.width = "100%"}
+```{r palette-qualitative, echo = FALSE, dev.args = white, fig.width = 15.5 / 2.54, fig.height = 1.6, out.width = "100%"}
 show_palette("qualitative", " (default)")
 ```
 
-```{r palette-kansrijk, echo = FALSE, fig.width = 15.5 / 2.54, fig.height = 1.6, out.width = "100%"}
+```{r palette-kansrijk, echo = FALSE, dev.args = white, fig.width = 15.5 / 2.54, fig.height = 1.6, out.width = "100%"}
 show_palette("kansrijk")
 ```
 
-```{r palette-discr, echo = FALSE, fig.width = 15.5 / 2.54, fig.height = 0.9, out.width = "100%"}
+```{r palette-discr, echo = FALSE, dev.args = white, fig.width = 15.5 / 2.54, fig.height = 0.9, out.width = "100%"}
 show_palette("discr")
 ```
 
-```{r palette-sequential, echo = FALSE, fig.width = 15.5 / 2.54, fig.height = 0.9, out.width = "100%"}
+```{r palette-sequential, echo = FALSE, dev.args = white, fig.width = 15.5 / 2.54, fig.height = 0.9, out.width = "100%"}
 show_palette("sequential", " (default for maps)")
 ```
 
-```{r palette-blues, echo = FALSE, fig.width = 15.5 / 2.54, fig.height = 0.9, out.width = "100%"}
+```{r palette-blues, echo = FALSE, dev.args = white, fig.width = 15.5 / 2.54, fig.height = 0.9, out.width = "100%"}
 show_palette("blues")
 ```
 
-```{r palette-extended, echo = FALSE, fig.width = 15.5 / 2.54, fig.height = 1.6, out.width = "100%"}
+```{r palette-extended, echo = FALSE, dev.args = white, fig.width = 15.5 / 2.54, fig.height = 1.6, out.width = "100%"}
 show_palette("extended", " (for testing only, not for publication)")
 ```
 
@@ -552,8 +555,9 @@ figure in [Colour palettes](#colour-palettes) shows the positions. The
 position of a colour does not change when the default order changes.
 
 The palettes with names also take a name. For example,
-`colour_index = "mauvelous"` gives a single series the first colour of the
-default palette.
+`colour_index = c("mauvelous", "endeavour", "rose")` gives three series these
+colours. A figure with a single series does not use `colour_index`. The
+section [One colour](#one-colour) shows how to choose its colour.
 
 Choose the positions yourself to keep a series on its colour, for example
 after you reorder the levels. Do the same when you rebuild a published
