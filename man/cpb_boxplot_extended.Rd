@@ -256,8 +256,8 @@ right-aligned above the panel to mirror the left-hand unit that
 
 \item{sec_colour}{Colour for \code{sec_y}; defaults to \code{NULL}. Then \code{sec_y}
 counts as one more series and takes the next colour of the order in
-\code{\link[=cpb_pal]{cpb_pal()}}, so it differs from the boxes. With the ramps and
-\code{"discr"} it is the CPB pink (\code{cpb_cols(2)}, \code{"#e6006e"}).}
+\code{\link[=cpb_pal]{cpb_pal()}} or of the chosen \code{palette}, so it differs from
+the boxes.}
 
 \item{sec_linewidth}{Line width; only used when \code{sec_type = "line"}.
 Defaults to \code{0.55}.}

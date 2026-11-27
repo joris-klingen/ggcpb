@@ -648,27 +648,22 @@ cpb_single_colour <- function(value, index = 6) {
 # The number of series in a column that is mapped to fill or colour.
 cpb_n_series <- function(values) length(unique(values[!is.na(values)]))
 
-# TRUE for the palettes of nicerplot, whose colours the series take one by
-# one, see cpb_pal().
-cpb_by_series <- function(palette) {
-  palette %in% c("qualitative", "extended", "kansrijk")
-}
-
 # The colour of the series on the second axis. An explicit sec_colour wins.
-# Otherwise it counts as one more series and takes the next colour: the first
-# colour in the series order that the primary series do not use. `used` holds
-# the primary colours when they do not come from the palette. The ramps and
-# "discr" have no series order, there it is magenta.
+# Otherwise it counts as one more series and takes the next colour of the
+# palette, as in nicerplot: the first colour, in the order the series take
+# them, that the primary series do not use. `used` holds the primary colours
+# when they do not come from the palette.
 cpb_sec_colour <- function(sec_colour, palette, n_primary = 1, index = NULL,
                            used = NULL) {
   if (!is.null(sec_colour)) return(sec_colour)
-  if (!cpb_by_series(palette)) return(unname(cpb_cols(2)))
   swatches <- unname(cpb_palette_colours(palette))
-  # kansrijk is stored in the order the series take
-  ordered <- if (palette == "kansrijk") {
-    swatches
+  n <- n_primary + 1
+  ordered <- if (palette %in% c("qualitative", "extended")) {
+    # not through cpb_pal(), which would warn a second time for "extended"
+    swatches[cpb_series_positions(length(swatches), n)]
   } else {
-    swatches[cpb_series_positions(length(swatches), n_primary + 1)]
+    # a ramp gives n colours of its own for n series
+    unique(c(suppressWarnings(cpb_pal(palette)(n)), swatches))
   }
   if (is.null(used)) {
     primary <- if (is.null(index)) ordered else swatches[index]
@@ -1510,8 +1505,8 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   `ylab` puts in the subtitle. `NULL` (default) draws none.
 #' @param sec_colour Colour for `sec_y`; defaults to `NULL`. Then `sec_y`
 #'   counts as one more series and takes the next colour of the order in
-#'   [cpb_pal()], so it differs from the columns. With the ramps and
-#'   `"discr"` it is the CPB pink (`cpb_cols(2)`, `"#e6006e"`).
+#'   [cpb_pal()] or of the chosen `palette`, so it differs from
+#'   the columns.
 #' @param sec_linewidth Line width; only used when `sec_type = "line"`.
 #'   Defaults to `0.55`, as in [cpb_line()].
 #' @param sec_points If `TRUE`, add a marker at every point of the
@@ -2005,7 +2000,7 @@ cpb_col <- function(data, x, y, fill = NULL,
     p <- p + cpb_discrete_scale(
       "fill", index, palette,
       labels = cpb_linkeras_labels(has_sec, style = style),
-      n_extra = as.integer(has_sec && cpb_by_series(palette))
+      n_extra = as.integer(has_sec)
     )
     p <- cpb_add_legend_guide(p, "fill", reverse_legend, legend_ncol,
                               legend_nrow)
@@ -2069,8 +2064,8 @@ cpb_col <- function(data, x, y, fill = NULL,
 #' @inheritParams cpb_col
 #' @param sec_colour Colour for `sec_y`; defaults to `NULL`. Then `sec_y`
 #'   counts as one more series and takes the next colour of the order in
-#'   [cpb_pal()], so it differs from the areas. With the ramps and
-#'   `"discr"` it is the CPB pink (`cpb_cols(2)`, `"#e6006e"`).
+#'   [cpb_pal()] or of the chosen `palette`, so it differs from
+#'   the areas.
 #' @param x_lim Optional length-2 vector zooming the `x` axis to a
 #'   range, without dropping data -- applied as a coordinate-system
 #'   zoom ([ggplot2::coord_cartesian()] `xlim`). `NULL` (default) shows
@@ -2242,7 +2237,7 @@ cpb_area <- function(data, x, y, fill,
   p <- p + cpb_discrete_scale(
     "fill", index, palette,
     labels = cpb_linkeras_labels(has_sec, style = style),
-    n_extra = as.integer(has_sec && cpb_by_series(palette))
+    n_extra = as.integer(has_sec)
   )
 
   p <- cpb_add_legend_guide(p, "fill", reverse_legend, legend_ncol, legend_nrow)
@@ -2812,8 +2807,8 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'   the primary (p5-p95) range, so the two axes always start together.
 #' @param sec_colour Colour for `sec_y`; defaults to `NULL`. Then `sec_y`
 #'   counts as one more series and takes the next colour of the order in
-#'   [cpb_pal()], so it differs from the boxes. With the ramps and
-#'   `"discr"` it is the CPB pink (`cpb_cols(2)`, `"#e6006e"`).
+#'   [cpb_pal()] or of the chosen `palette`, so it differs from
+#'   the boxes.
 #' @param sec_linewidth Line width; only used when `sec_type = "line"`.
 #'   Defaults to `0.55`.
 #' @param reverse_legend If `TRUE`, reverse the fill legend order via
@@ -3324,7 +3319,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     p <- p + cpb_discrete_scale(
       "fill", index, palette,
       labels = cpb_linkeras_labels(has_sec, style = style),
-      n_extra = as.integer(has_sec && cpb_by_series(palette))
+      n_extra = as.integer(has_sec)
     )
     p <- cpb_add_legend_guide(p, "fill", reverse_legend, legend_ncol,
                               legend_nrow)
