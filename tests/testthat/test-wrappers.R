@@ -2859,11 +2859,11 @@ test_that("cpb_col line_y: the line counts as a series on the same axis", {
 
 test_that("cpb_col line_y: one column series, own name and colour", {
   d <- line_data[line_data$g == "A", ]
-  p <- cpb_col(d, x = x, y = y, line_y = total, line_legend_label = "som")
+  p <- cpb_col(d, x = x, y = y, line_y = total, line_y_legend_label = "som")
   expect_equal(unique(ggplot2::layer_data(p, 1)$fill), unname(cpb_cols(6)))
   expect_equal(unique(line_layer(p)$colour), unname(cpb_cols(2)))
   expect_equal(ggplot2::get_guide_data(p, "colour")$.label, "som")
-  p <- cpb_col(d, x = x, y = y, line_y = total, line_colour = "#000000",
+  p <- cpb_col(d, x = x, y = y, line_y = total, line_y_colour = "#000000",
                orientation = "horizontal")
   expect_equal(unique(line_layer(p)$colour), "#000000")
 })

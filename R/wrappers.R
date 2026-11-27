@@ -1608,9 +1608,9 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   series and takes the next colour of the order in [cpb_pal()]. Cannot be
 #'   combined with `sec_y`, `group` or `position = "fill"`. For a line on a
 #'   second axis, use `sec_y`.
-#' @param line_legend_label Name of the `line_y` series in the legend.
+#' @param line_y_legend_label Name of the `line_y` series in the legend.
 #'   `NULL` (default) uses the column name.
-#' @param line_colour Colour of the `line_y` series. `NULL` (default) takes
+#' @param line_y_colour Colour of the `line_y` series. `NULL` (default) takes
 #'   the next colour.
 #' @param value_limits Optional length-2 numeric vector giving the span
 #'   the value axis must *at least* cover -- typically to force it wider
@@ -1789,8 +1789,8 @@ cpb_col <- function(data, x, y, fill = NULL,
                     sec_at = NULL,
                     sec_axis_labels = NULL,
                     line_y = NULL,
-                    line_legend_label = NULL,
-                    line_colour = NULL,
+                    line_y_legend_label = NULL,
+                    line_y_colour = NULL,
                     palette = "qualitative",
                     colour_index = NULL,
                     pct_axis = FALSE,
@@ -2010,13 +2010,13 @@ cpb_col <- function(data, x, y, fill = NULL,
 
   # the line counts as one more series: it takes the next colour
   if (has_line) {
-    line_lab <- if (is.null(line_legend_label)) {
+    line_lab <- if (is.null(line_y_legend_label)) {
       rlang::as_label(line_y)
     } else {
-      line_legend_label
+      line_y_legend_label
     }
-    line_colour <- cpb_sec_colour(
-      line_colour, palette, index = index,
+    line_y_colour <- cpb_sec_colour(
+      line_y_colour, palette, index = index,
       n_primary = if (has_fill) {
         cpb_n_series(rlang::eval_tidy(fill, data))
       } else {
@@ -2037,7 +2037,7 @@ cpb_col <- function(data, x, y, fill = NULL,
 
   # drawn after the zero line, so the line stays on top
   if (has_line) {
-    p <- cpb_add_line_y(p, data, x, line_y, facet, line_lab, line_colour)
+    p <- cpb_add_line_y(p, data, x, line_y, facet, line_lab, line_y_colour)
   }
 
   bar_width <- width

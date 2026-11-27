@@ -829,7 +829,7 @@ dec <- expand_grid(
   mutate(totaal = sum(bijdrage), .by = jaar)
 
 cpb_col(dec, x = jaar, y = bijdrage, fill = component,
-        line_y = totaal, line_legend_label = "arbeidsproductiviteit",
+        line_y = totaal, line_y_legend_label = "arbeidsproductiviteit",
         position = "stack", width = 0.75,
         title = "Opbouw productiviteitsgroei", ylab = "%")
 ```

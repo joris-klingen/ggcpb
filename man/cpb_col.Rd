@@ -29,8 +29,8 @@ cpb_col(
   sec_at = NULL,
   sec_axis_labels = NULL,
   line_y = NULL,
-  line_legend_label = NULL,
-  line_colour = NULL,
+  line_y_legend_label = NULL,
+  line_y_colour = NULL,
   palette = "qualitative",
   colour_index = NULL,
   pct_axis = FALSE,
@@ -192,10 +192,10 @@ series and takes the next colour of the order in \code{\link[=cpb_pal]{cpb_pal()
 combined with \code{sec_y}, \code{group} or \code{position = "fill"}. For a line on a
 second axis, use \code{sec_y}.}
 
-\item{line_legend_label}{Name of the \code{line_y} series in the legend.
+\item{line_y_legend_label}{Name of the \code{line_y} series in the legend.
 \code{NULL} (default) uses the column name.}
 
-\item{line_colour}{Colour of the \code{line_y} series. \code{NULL} (default) takes
+\item{line_y_colour}{Colour of the \code{line_y} series. \code{NULL} (default) takes
 the next colour.}
 
 \item{palette}{CPB palette to use for \code{fill}; one of
