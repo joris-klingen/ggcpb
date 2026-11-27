@@ -648,26 +648,63 @@ cpb_single_colour <- function(value, index = 6) {
 # The number of series in a column that is mapped to fill or colour.
 cpb_n_series <- function(values) length(unique(values[!is.na(values)]))
 
-# TRUE for the palettes whose order follows nicerplot, see cpb_pal().
-cpb_by_series <- function(palette) palette %in% c("qualitative", "extended")
-
 # The colour of the series on the second axis. An explicit sec_colour wins.
-# Otherwise it counts as one more series and takes the next colour: the first
-# colour in the series order that the primary series do not use. `used` holds
-# the primary colours when they do not come from the palette. The ramps and
-# "discr" have no series order, there it is magenta.
+# Otherwise it counts as one more series and takes the next colour of the
+# palette, as in nicerplot: the first colour, in the order the series take
+# them, that the primary series do not use. `used` holds the primary colours
+# when they do not come from the palette.
 cpb_sec_colour <- function(sec_colour, palette, n_primary = 1, index = NULL,
                            used = NULL) {
   if (!is.null(sec_colour)) return(sec_colour)
-  if (!cpb_by_series(palette)) return(unname(cpb_cols(2)))
   swatches <- unname(cpb_palette_colours(palette))
-  ordered <- swatches[cpb_series_positions(length(swatches), n_primary + 1)]
+  n <- n_primary + 1
+  ordered <- if (palette %in% c("qualitative", "extended")) {
+    # not through cpb_pal(), which would warn a second time for "extended"
+    swatches[cpb_series_positions(length(swatches), n)]
+  } else {
+    # a ramp gives n colours of its own for n series
+    unique(c(suppressWarnings(cpb_pal(palette)(n)), swatches))
+  }
   if (is.null(used)) {
     primary <- if (is.null(index)) ordered else swatches[index]
     used <- primary[seq_len(min(n_primary, length(primary)))]
   }
   free <- ordered[!toupper(ordered) %in% toupper(used)]
   if (length(free)) free[[1]] else ordered[[1]]
+}
+
+# The order of a figure, as in nicerplot. A horizontal chart reads from the
+# top down: the first category is at the top and, in a dodge, so is the first
+# series. A stack starts with the first series, at the bottom or at the left.
+
+# Reversed levels, to give the series of a dodge the opposite order.
+cpb_rev_levels <- function(values) {
+  f <- factor(values)
+  factor(f, levels = rev(levels(f)))
+}
+
+# A numeric or date category axis becomes a discrete one, so it can run from
+# the top down.
+cpb_discrete_x <- function(data, x) {
+  values <- rlang::eval_tidy(x, data)
+  if (is.numeric(values) || cpb_is_datetime(values)) {
+    data <- as.data.frame(data)
+    data[[rlang::as_name(x)]] <- factor(values)
+  }
+  data
+}
+
+# Turns the discrete category axis of a horizontal chart upside down. It
+# changes the scale the plot already has, so its labels and spacing stay.
+cpb_top_down <- function(p) {
+  scale <- p$scales$get_scales("x")
+  if (is.null(scale)) return(p + ggplot2::scale_x_discrete(limits = rev))
+  new <- scale$clone()
+  new$limits <- rev
+  p$scales <- p$scales$clone()
+  p$scales$scales <- Filter(function(s) !"x" %in% s$aesthetics,
+                            p$scales$scales)
+  p + new
 }
 
 # The house style bolds the zero line only when zero actually falls
@@ -1502,8 +1539,8 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   `ylab` puts in the subtitle. `NULL` (default) draws none.
 #' @param sec_colour Colour for `sec_y`; defaults to `NULL`. Then `sec_y`
 #'   counts as one more series and takes the next colour of the order in
-#'   [cpb_pal()], so it differs from the columns. With the ramps and
-#'   `"discr"` it is the CPB pink (`cpb_cols(2)`, `"#e6006e"`).
+#'   [cpb_pal()] or of the chosen `palette`, so it differs from
+#'   the columns.
 #' @param sec_linewidth Line width; only used when `sec_type = "line"`.
 #'   Defaults to `0.55`, as in [cpb_line()].
 #' @param sec_points If `TRUE`, add a marker at every point of the
@@ -1590,7 +1627,8 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #' @param palette CPB palette to use for `fill`; one of
 #'   `"qualitative"` (default), `"discr"`, `"sequential"`
 #'   (pink ramp), `\"blues\"` (blue ramp) or `\"extended\"`
-#'   (20 categorical colours).
+#'   (22 categorical colours) or `"kansrijk"`
+#'   (8 colours).
 #' @param colour_index Which house colours the series get. Either a vector
 #'   of palette positions, `c(2, 5, 6)`, or of colour names,
 #'   `c("siren", "cold_turkey")`, forwarded to
@@ -1598,7 +1636,7 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   naming a palette:
 #'   `"discrete"` for the qualitative house palette (blue, magenta,
 #'   taupe, ...) and `"continuous"` for the sequential ramp; the palette
-#'   names (such as `"extended"`, 20 colours for charts with more than
+#'   names (such as `"extended"`, 22 colours for charts with more than
 #'   nine series) work as keywords too. `NULL`
 #'   (default) uses `palette`, which is `"discrete"` for every wrapper
 #'   except [cpb_map()]. A keyword and a non-matching `palette` are a
@@ -1630,13 +1668,8 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #' @param forecast_label Label for the forecast window; defaults to
 #'   `"raming"`. Use `NULL` (or `""`) for no label.
 #' @param reverse_legend If `TRUE`, reverse the fill legend order via
-#'   `guide_legend(reverse = TRUE)`. If `FALSE`, the legend keeps the order
-#'   of the series. The default `NULL` chooses: the legend is reversed for
-#'   horizontal stacked bars (`orientation = "horizontal"` with
-#'   `position = "stack"` or `"fill"`), where the series run from the last
-#'   to the first, and keeps the order of the series for every other
-#'   figure. Set `TRUE` or `FALSE` to overrule this. Horizontal dodged bars
-#'   that list their levels in reverse need `TRUE`.
+#'   `guide_legend(reverse = TRUE)`. The default `FALSE` keeps the order of
+#'   the series, as in nicerplot.
 #' @param legend_ncol Number of columns to lay the legend keys out in,
 #'   passed to `guide_legend(ncol = )`. `NULL` (default) keeps
 #'   the house 3 keys per column, filled column by column. A set
@@ -1733,7 +1766,7 @@ cpb_col <- function(data, x, y, fill = NULL,
                     x_ticks_ends = FALSE,
                     forecast_x = NULL,
                     forecast_label = "raming",
-                    reverse_legend = NULL,
+                    reverse_legend = FALSE,
                     legend_ncol = NULL,
                     legend_nrow = NULL,
                     facet = NULL,
@@ -1762,12 +1795,6 @@ cpb_col <- function(data, x, y, fill = NULL,
   palette <- .cpb_idx$palette
   position <- match.arg(position)
   orientation <- match.arg(orientation)
-  # A horizontal stack reads from the last series to the first, so its legend
-  # is reversed to match. An explicit reverse_legend always wins.
-  if (is.null(reverse_legend)) {
-    reverse_legend <- orientation == "horizontal" &&
-      position %in% c("stack", "fill")
-  }
   # passing width = NULL on would make ggplot2 warn about an empty aesthetic
   width_arg <- if (is.null(width)) list() else list(width = width)
   sec_type <- match.arg(sec_type)
@@ -1822,6 +1849,12 @@ cpb_col <- function(data, x, y, fill = NULL,
     x <- rlang::quo(.data[["cpb__x"]])
   }
 
+  # horizontal: the first category at the top. An x_lim or a forecast window
+  # counts along the axis from the bottom, so they keep that direction.
+  top_down <- orientation == "horizontal" && is.null(x_lim) &&
+    is.null(forecast_x) && rlang::quo_is_symbol(x)
+  if (top_down) data <- cpb_discrete_x(data, x)
+
   # a secondary axis means two series share the panel: the primary bars
   # need their own legend key too, not just the secondary one, so
   # without a real fill mapping they get a one-level dummy fill (a
@@ -1837,6 +1870,17 @@ cpb_col <- function(data, x, y, fill = NULL,
   } else {
     mapping <- ggplot2::aes(x = !!x, y = !!y)
   }
+  # horizontal dodge: the first series at the top
+  if (has_fill && orientation == "horizontal" && position == "dodge") {
+    mapping$group <- rlang::quo(cpb_rev_levels(!!fill))
+  }
+  # a stack starts with the first series
+  bar_position <- switch(position,
+    dodge = "dodge",
+    stack = ggplot2::position_stack(reverse = TRUE),
+    fill = ggplot2::position_fill(reverse = TRUE)
+  )
+
   p <- ggplot2::ggplot(data, mapping)
 
   # the forecast window sits underneath the bars
@@ -1861,14 +1905,14 @@ cpb_col <- function(data, x, y, fill = NULL,
     # line/point/col key (see the "sec_y helpers" block near the top
     # of this file). Naming fill = TRUE, colour = FALSE keeps the key
     # in the one guide it actually belongs to.
-    rlang::exec(ggplot2::geom_col, position = position,
+    rlang::exec(ggplot2::geom_col, position = bar_position,
                 show.legend = c(fill = TRUE, colour = FALSE),
                 key_glyph = "rect", !!!width_arg, ...)
   } else {
     # No fill mapping and no secondary axis: draw one flat house-style
     # colour (CPB primary blue by default) rather than ggplot2's grey,
     # with no legend -- a single-series bar chart needs none.
-    rlang::exec(ggplot2::geom_col, position = position, fill = single_fill,
+    rlang::exec(ggplot2::geom_col, position = bar_position, fill = single_fill,
                 !!!width_arg, ...)
   }
 
@@ -1980,8 +2024,8 @@ cpb_col <- function(data, x, y, fill = NULL,
 
   if (isTRUE(value_labels)) {
     label_position <- switch(position,
-      stack = ggplot2::position_stack(vjust = 0.5),
-      fill  = ggplot2::position_fill(vjust = 0.5),
+      stack = ggplot2::position_stack(vjust = 0.5, reverse = TRUE),
+      fill  = ggplot2::position_fill(vjust = 0.5, reverse = TRUE),
       dodge = ggplot2::position_dodge2(width = 0.9)
     )
     p <- p + ggplot2::geom_text(
@@ -1996,7 +2040,7 @@ cpb_col <- function(data, x, y, fill = NULL,
     p <- p + cpb_discrete_scale(
       "fill", index, palette,
       labels = cpb_linkeras_labels(has_sec, style = style),
-      n_extra = as.integer(has_sec && cpb_by_series(palette))
+      n_extra = as.integer(has_sec)
     )
     p <- cpb_add_legend_guide(p, "fill", reverse_legend, legend_ncol,
                               legend_nrow)
@@ -2029,6 +2073,7 @@ cpb_col <- function(data, x, y, fill = NULL,
     cpb_wrapper_theme()
   p <- cpb_wrapper_layout(p)
 
+  if (top_down) p <- cpb_top_down(p)
   cpb_add_sec_guides(p, has_sec, reverse_legend, legend_ncol, legend_nrow)
 }
 
@@ -2060,8 +2105,8 @@ cpb_col <- function(data, x, y, fill = NULL,
 #' @inheritParams cpb_col
 #' @param sec_colour Colour for `sec_y`; defaults to `NULL`. Then `sec_y`
 #'   counts as one more series and takes the next colour of the order in
-#'   [cpb_pal()], so it differs from the areas. With the ramps and
-#'   `"discr"` it is the CPB pink (`cpb_cols(2)`, `"#e6006e"`).
+#'   [cpb_pal()] or of the chosen `palette`, so it differs from
+#'   the areas.
 #' @param x_lim Optional length-2 vector zooming the `x` axis to a
 #'   range, without dropping data -- applied as a coordinate-system
 #'   zoom ([ggplot2::coord_cartesian()] `xlim`). `NULL` (default) shows
@@ -2166,9 +2211,13 @@ cpb_area <- function(data, x, y, fill,
   # (a bare show.legend = TRUE draws a layer's key into every active
   # guide, not just ones it maps something to -- see the "sec_y
   # helpers" block near the top of this file).
-  p <- p + ggplot2::geom_area(
-                              show.legend = c(fill = TRUE, colour = FALSE),
-                              key_glyph = "rect", ...)
+  # a stack starts with the first series, at the bottom
+  area_args <- list(show.legend = c(fill = TRUE, colour = FALSE),
+                    key_glyph = "rect", ...)
+  if (is.null(area_args$position)) {
+    area_args$position <- ggplot2::position_stack(reverse = TRUE)
+  }
+  p <- p + do.call(ggplot2::geom_area, area_args)
   # geom_area() stacks, so the axis spans the stacked areas as drawn
   axis_values <- cpb_drawn_extent(p, facet, facet_ncol, facet_scales)
 
@@ -2233,7 +2282,7 @@ cpb_area <- function(data, x, y, fill,
   p <- p + cpb_discrete_scale(
     "fill", index, palette,
     labels = cpb_linkeras_labels(has_sec, style = style),
-    n_extra = as.integer(has_sec && cpb_by_series(palette))
+    n_extra = as.integer(has_sec)
   )
 
   p <- cpb_add_legend_guide(p, "fill", reverse_legend, legend_ncol, legend_nrow)
@@ -2305,7 +2354,8 @@ cpb_area <- function(data, x, y, fill,
 #' @param palette CPB palette to use for `colour`; one of
 #'   `"qualitative"` (default), `"discr"`, `"sequential"`
 #'   (pink ramp), `\"blues\"` (blue ramp) or `\"extended\"`
-#'   (20 categorical colours).
+#'   (22 categorical colours) or `"kansrijk"`
+#'   (8 colours).
 #' @param x_lim Optional length-2 vector zooming the `x` axis to a
 #'   range, without dropping data -- applied as a coordinate-system
 #'   zoom ([ggplot2::coord_cartesian()] `xlim`). `NULL` (default) shows
@@ -2802,8 +2852,8 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'   the primary (p5-p95) range, so the two axes always start together.
 #' @param sec_colour Colour for `sec_y`; defaults to `NULL`. Then `sec_y`
 #'   counts as one more series and takes the next colour of the order in
-#'   [cpb_pal()], so it differs from the boxes. With the ramps and
-#'   `"discr"` it is the CPB pink (`cpb_cols(2)`, `"#e6006e"`).
+#'   [cpb_pal()] or of the chosen `palette`, so it differs from
+#'   the boxes.
 #' @param sec_linewidth Line width; only used when `sec_type = "line"`.
 #'   Defaults to `0.55`.
 #' @param reverse_legend If `TRUE`, reverse the fill legend order via
@@ -2947,6 +2997,11 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
   # (see the "always show a legend for both series" comment below)
   primary_lab <- rlang::as_label(p50)
 
+  # horizontal: the first category at the top (a group layout does so itself)
+  top_down <- orientation == "horizontal" && is.null(x_lim) && !has_group &&
+    rlang::quo_is_symbol(x)
+  if (top_down) data <- cpb_discrete_x(data, x)
+
   slots <- NULL
   if (has_group) {
     # vertical grouping: every group gets a bold heading row above its
@@ -3010,6 +3065,20 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
       x = !!x, ymin = !!p25, lower = !!p25, middle = !!p50, upper = !!p75,
       ymax = !!p75, group = !!x
     )
+  }
+
+  # horizontal dodge: the first series at the top. The group sets the order
+  # of position_dodge(), position_dodge2() needs `reverse`.
+  if (has_fill && orientation == "horizontal") {
+    by_series <- rlang::quo(interaction(!!x, cpb_rev_levels(!!fill)))
+    mapping_errorbar$group <- by_series
+    mapping_box$group <- by_series
+  }
+  box_dodge <- list()
+  if (has_fill && orientation == "horizontal" && is.null(list(...)$position)) {
+    box_dodge <- list(position = ggplot2::position_dodge2(
+      reverse = TRUE, preserve = "single"
+    ))
   }
 
   # A vector fill_colour gives every box its own colour (e.g. one
@@ -3126,7 +3195,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     p <- p +
       ggplot2::geom_errorbar(mapping = mapping_errorbar, width = width / 2,
                              linewidth = linewidth, ...) +
-      do.call(ggplot2::geom_boxplot, box_args)
+      do.call(ggplot2::geom_boxplot, c(box_args, box_dodge))
   } else {
     # "james" (the legacy CPB box) and "modern" (its designer
     # variant) share one construction: a borderless filled box over
@@ -3314,7 +3383,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     p <- p + cpb_discrete_scale(
       "fill", index, palette,
       labels = cpb_linkeras_labels(has_sec, style = style),
-      n_extra = as.integer(has_sec && cpb_by_series(palette))
+      n_extra = as.integer(has_sec)
     )
     p <- cpb_add_legend_guide(p, "fill", reverse_legend, legend_ncol,
                               legend_nrow)
@@ -3348,6 +3417,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     cpb_wrapper_theme()
   p <- cpb_wrapper_layout(p)
 
+  if (top_down) p <- cpb_top_down(p)
   cpb_add_sec_guides(p, has_sec, reverse_legend, legend_ncol, legend_nrow)
 }
 
@@ -3373,7 +3443,8 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
 #' @param palette CPB palette used for a *discrete* `colour` column;
 #'   one of `"qualitative"` (default), `"discr"`, `"sequential"`
 #'   (pink ramp), `\"blues\"` (blue ramp) or `\"extended\"`
-#'   (20 categorical colours).
+#'   (22 categorical colours) or `"kansrijk"`
+#'   (8 colours).
 #' @param x_lim Optional length-2 vector zooming the `x` axis to a
 #'   range, without dropping data. Also recomputes the flush breaks
 #'   for that window, rather than the full data's (which would mostly
@@ -3694,6 +3765,13 @@ cpb_hist <- function(data, x, fill = NULL,
   binwidth <- bin_args$binwidth
   bins <- bin_args$bins
 
+  # a stack starts with the first series, at the bottom
+  if (identical(position, "stack")) {
+    position <- ggplot2::position_stack(reverse = TRUE)
+  } else if (identical(position, "fill")) {
+    position <- ggplot2::position_fill(reverse = TRUE)
+  }
+
   p <- p + if (has_fill) {
     ggplot2::geom_histogram(binwidth = binwidth, bins = bins,
                             position = position,
@@ -3866,7 +3944,8 @@ cpb_hist <- function(data, x, fill = NULL,
 #' @param palette CPB palette to use for `colour`; one of
 #'   `"qualitative"` (default), `"discr"`, `"sequential"`
 #'   (pink ramp), `\"blues\"` (blue ramp) or `\"extended\"`
-#'   (20 categorical colours).
+#'   (22 categorical colours) or `"kansrijk"`
+#'   (8 colours).
 #' @param x_lim Optional length-2 vector zooming the category (`x`)
 #'   axis to a range, without dropping data -- applied as a
 #'   coordinate-system zoom ([ggplot2::coord_cartesian()] /
@@ -3995,6 +4074,11 @@ cpb_dot <- function(data, x, y, lower, upper,
 
   single_colour <- cpb_single_colour(symbol_colour, 6)
   primary_lab <- if (is.null(ylab)) rlang::as_label(y) else ylab
+
+  # horizontal: the first category at the top (a group layout does so itself)
+  top_down <- orientation == "horizontal" && is.null(x_lim) && !has_group &&
+    rlang::quo_is_symbol(x)
+  if (top_down) data <- cpb_discrete_x(data, x)
 
   slots <- NULL
   if (has_group) {
@@ -4147,6 +4231,7 @@ cpb_dot <- function(data, x, y, lower, upper,
   # stack the primary fill key and sec_y's colour key into one block --
   # applied after the theme so its legend.box override survives, as in
   # the box plot
+  if (top_down) p <- cpb_top_down(p)
   cpb_add_sec_guides(p, has_sec && !has_colour, reverse_legend,
                      legend_ncol, legend_nrow)
 }

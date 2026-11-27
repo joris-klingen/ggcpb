@@ -65,7 +65,8 @@ primary blue (\code{cpb_cols(6)}, \code{"#005faf"}).}
 \item{palette}{CPB palette used for a \emph{discrete} \code{colour} column;
 one of \code{"qualitative"} (default), \code{"discr"}, \code{"sequential"}
 (pink ramp), \verb{\\"blues\\"} (blue ramp) or \verb{\\"extended\\"}
-(20 categorical colours).}
+(22 categorical colours) or \code{"kansrijk"}
+(8 colours).}
 
 \item{colour_index}{Which house colours the series get. Either a vector
 of palette positions, \code{c(2, 5, 6)}, or of colour names,
@@ -74,7 +75,7 @@ of palette positions, \code{c(2, 5, 6)}, or of colour names,
 naming a palette:
 \code{"discrete"} for the qualitative house palette (blue, magenta,
 taupe, ...) and \code{"continuous"} for the sequential ramp; the palette
-names (such as \code{"extended"}, 20 colours for charts with more than
+names (such as \code{"extended"}, 22 colours for charts with more than
 nine series) work as keywords too. \code{NULL}
 (default) uses \code{palette}, which is \code{"discrete"} for every wrapper
 except \code{\link[=cpb_map]{cpb_map()}}. A keyword and a non-matching \code{palette} are a

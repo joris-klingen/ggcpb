@@ -41,7 +41,7 @@ cpb_col(
   x_ticks_ends = FALSE,
   forecast_x = NULL,
   forecast_label = "raming",
-  reverse_legend = NULL,
+  reverse_legend = FALSE,
   legend_ncol = NULL,
   legend_nrow = NULL,
   facet = NULL,
@@ -135,8 +135,8 @@ right-aligned above the panel to mirror the left-hand unit that
 
 \item{sec_colour}{Colour for \code{sec_y}; defaults to \code{NULL}. Then \code{sec_y}
 counts as one more series and takes the next colour of the order in
-\code{\link[=cpb_pal]{cpb_pal()}}, so it differs from the columns. With the ramps and
-\code{"discr"} it is the CPB pink (\code{cpb_cols(2)}, \code{"#e6006e"}).}
+\code{\link[=cpb_pal]{cpb_pal()}} or of the chosen \code{palette}, so it differs from
+the columns.}
 
 \item{sec_linewidth}{Line width; only used when \code{sec_type = "line"}.
 Defaults to \code{0.55}, as in \code{\link[=cpb_line]{cpb_line()}}.}
@@ -185,7 +185,8 @@ labelling function such as \code{\link[scales:label_number]{scales::label_number
 \item{palette}{CPB palette to use for \code{fill}; one of
 \code{"qualitative"} (default), \code{"discr"}, \code{"sequential"}
 (pink ramp), \verb{\\"blues\\"} (blue ramp) or \verb{\\"extended\\"}
-(20 categorical colours).}
+(22 categorical colours) or \code{"kansrijk"}
+(8 colours).}
 
 \item{colour_index}{Which house colours the series get. Either a vector
 of palette positions, \code{c(2, 5, 6)}, or of colour names,
@@ -194,7 +195,7 @@ of palette positions, \code{c(2, 5, 6)}, or of colour names,
 naming a palette:
 \code{"discrete"} for the qualitative house palette (blue, magenta,
 taupe, ...) and \code{"continuous"} for the sequential ramp; the palette
-names (such as \code{"extended"}, 20 colours for charts with more than
+names (such as \code{"extended"}, 22 colours for charts with more than
 nine series) work as keywords too. \code{NULL}
 (default) uses \code{palette}, which is \code{"discrete"} for every wrapper
 except \code{\link[=cpb_map]{cpb_map()}}. A keyword and a non-matching \code{palette} are a
@@ -285,13 +286,8 @@ two bars (e.g. \code{2025.5}) so no bar is cut.}
 \code{"raming"}. Use \code{NULL} (or \code{""}) for no label.}
 
 \item{reverse_legend}{If \code{TRUE}, reverse the fill legend order via
-\code{guide_legend(reverse = TRUE)}. If \code{FALSE}, the legend keeps the order
-of the series. The default \code{NULL} chooses: the legend is reversed for
-horizontal stacked bars (\code{orientation = "horizontal"} with
-\code{position = "stack"} or \code{"fill"}), where the series run from the last
-to the first, and keeps the order of the series for every other
-figure. Set \code{TRUE} or \code{FALSE} to overrule this. Horizontal dodged bars
-that list their levels in reverse need \code{TRUE}.}
+\code{guide_legend(reverse = TRUE)}. The default \code{FALSE} keeps the order of
+the series, as in nicerplot.}
 
 \item{legend_ncol}{Number of columns to lay the legend keys out in,
 passed to \code{guide_legend(ncol = )}. \code{NULL} (default) keeps

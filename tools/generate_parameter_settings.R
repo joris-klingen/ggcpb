@@ -157,8 +157,9 @@ descriptions <- c(
     "many labels as ticks (see sec_at)."
   ),
   palette = paste0(
-    "The colour set used for the categories. `extended` is for testing ",
-    "only, not for publication."
+    "The colour set used for the categories. `kansrijk` has the colours ",
+    "of that palette in nicerplot. `extended` is for testing only, not ",
+    "for publication."
   ),
   colour_index = paste0(
     "Which house colours to use, by number or by name. The first is for ",
@@ -190,10 +191,9 @@ descriptions <- c(
   ),
   forecast_label = "The word shown in the forecast area.",
   reverse_legend = paste0(
-    "TRUE reverses the legend order and FALSE keeps it. In col a blank ",
-    "chooses: horizontal stacked bars get a reversed legend, so it follows ",
-    "the bars. In map a blank chooses: classes on sequential or blues in a ",
-    "vertical legend run from high at the top to low at the bottom."
+    "TRUE reverses the legend order and FALSE keeps it. In map a blank ",
+    "chooses: classes on sequential or blues in a vertical legend run from ",
+    "high at the top to low at the bottom."
   ),
   legend_ncol = "The number of columns of the legend.",
   legend_nrow = "The number of rows of the legend.",
@@ -311,7 +311,8 @@ choices <- list(
   page = c("half", "full", "small"),
   preset = c("report", "presentation", "map"),
   cut_labels = c("number", "euro", "pct"),
-  palette = c("qualitative", "discr", "sequential", "blues", "extended"),
+  palette = c("qualitative", "discr", "sequential", "blues", "extended",
+              "kansrijk"),
   legend = c("bottom", "right", "left", "top", "none"),
   facet_scales = c("fixed", "free", "free_x", "free_y"),
   style = c("dutch", "english"),

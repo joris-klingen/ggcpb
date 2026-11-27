@@ -7,21 +7,21 @@
 \title{CPB discrete fill/colour scales}
 \usage{
 scale_fill_cpb_d(
-  palette = c("qualitative", "discr", "sequential", "blues", "extended"),
+  palette = c("qualitative", "discr", "sequential", "blues", "extended", "kansrijk"),
   reverse = FALSE,
   na.value = cpb_na,
   ...
 )
 
 scale_colour_cpb_d(
-  palette = c("qualitative", "discr", "sequential", "blues", "extended"),
+  palette = c("qualitative", "discr", "sequential", "blues", "extended", "kansrijk"),
   reverse = FALSE,
   na.value = cpb_na,
   ...
 )
 
 scale_color_cpb_d(
-  palette = c("qualitative", "discr", "sequential", "blues", "extended"),
+  palette = c("qualitative", "discr", "sequential", "blues", "extended", "kansrijk"),
   reverse = FALSE,
   na.value = cpb_na,
   ...
@@ -32,10 +32,12 @@ scale_color_cpb_d(
 palette), \code{"discr"} (the alternate blue/pink-led 7-colour discrete
 palette), \code{"sequential"} (the 6-colour light-to-dark pink ramp), or
 \code{"blues"} (the 6-colour light-to-dark blue ramp for classed fills),
-or \code{"extended"} (20 categorical colours: the nine of
+\code{"extended"} (22 categorical colours: the nine of
 \code{"qualitative"} first, in the same positions as in \code{\link[=cpb_cols]{cpb_cols()}},
-then eleven more). Use \code{"extended"} for testing only, not
-for publication: it gives a warning.
+then thirteen more), or \code{"kansrijk"} (the 8 colours of the palette
+"kansrijk" of nicerplot, in its order). Use \code{"extended"} for testing
+only, not for publication: it gives a warning. The default is
+\code{"qualitative"}.
 Ramps are interpolated to any number of levels.}
 
 \item{reverse}{If \code{TRUE}, reverse the palette order.}

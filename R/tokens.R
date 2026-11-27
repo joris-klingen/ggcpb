@@ -21,9 +21,9 @@ cpb_colors <- c(
 cpb_series_order_few <- c(6, 2, 8)
 cpb_series_order <- c(6, 5, 2, 1, 8, 4, 3, 7, 9)
 
-# extended categorical palette: 20 colours ----
+# extended categorical palette: 22 colours ----
 # The nine house colours in exactly the order of cpb_colors, so position
-# n is the same colour in both palettes, then eleven more, ordered so the
+# n is the same colour in both palettes, then thirteen more, ordered so the
 # next series stay easy to tell apart. Series cycle through the first nine
 # in the same order as in the qualitative palette.
 # Named, so cpb_cols("apple", palette = "extended") works; the NA colour
@@ -36,7 +36,17 @@ cpb_colors_extended <- c(
   sun = "#FBAD1D", apple = "#43B546", scarlet_gum = "#401663",
   orange = "#FA6B09", turquoise = "#16A08C", purple1 = "#5A5895",
   cerulean = "#00aeef", crimson = "#DC143C", green2 = "#A1C720",
-  leather = "#8B5E4F", kaitoke_green = "#00421C",
+  leather = "#8B5E4F", kaitoke_green = "#00421C", flirt = "#B6006D",
+  wewak = "#F099C1",
+  na = "lightgrey"
+)
+
+# kansrijk: 8 colours ----
+# The palette "kansrijk" of nicerplot (james-base-settings.xlsx, sheet
+# "color"), in its order. All of them are in the extended palette too.
+cpb_colors_kansrijk <- c(
+  cpb_colors_extended[c("cerulean", "flirt", "sun", "scarlet_gum", "apple",
+                        "leather", "kaitoke_green", "wewak")],
   na = "lightgrey"
 )
 
@@ -75,13 +85,13 @@ cpb_table_total  <- "#f08bb8"
 #' (`"lightgrey"`), not a data colour, so it is dropped here.
 #'
 #' @param palette One of `"qualitative"`, `"discr"`, `"sequential"`,
-#'   `"blues"` or `"extended"`.
+#'   `"blues"`, `"extended"` or `"kansrijk"`.
 #' @return A character vector of hex colours (data colours only); named
-#'   for `"extended"`, unnamed for the others.
+#'   for `"extended"` and `"kansrijk"`, unnamed for the others.
 #' @noRd
 cpb_palette_colours <- function(palette = c("qualitative", "discr",
-                                            "sequential",
-                                            "blues", "extended")) {
+                                            "sequential", "blues",
+                                            "extended", "kansrijk")) {
   palette <- match.arg(palette)
   raw <- switch(
     palette,
@@ -89,7 +99,8 @@ cpb_palette_colours <- function(palette = c("qualitative", "discr",
     discr       = cpb_colors_discr,
     sequential  = cpb_colors_scale,
     blues       = cpb_colors_blues,
-    extended    = cpb_colors_extended
+    extended    = cpb_colors_extended,
+    kansrijk    = cpb_colors_kansrijk
   )
   # drop the trailing NA colour ("lightgrey") -- it is never a data colour
   utils::head(raw, -1L)
@@ -114,8 +125,9 @@ cpb_palette_colours <- function(palette = c("qualitative", "discr",
 #'
 #' @return A named list (classed `"cpb_tokens"`) with elements
 #'   `colors`, `colors_discr`, `colors_scale`, `colors_blues`,
-#'   `colors_extended` (character vectors of data colours), `bg`, `grid`, `na`,
-#'   `table_header`, `table_total` (single hex strings).
+#'   `colors_extended`, `colors_kansrijk` (character vectors of data
+#'   colours), `bg`, `grid`, `na`, `table_header`, `table_total` (single
+#'   hex strings).
 #' @examples
 #' cpb_tokens()$colors
 #' cpb_tokens()$bg
@@ -128,6 +140,7 @@ cpb_tokens <- function() {
       colors_scale = cpb_palette_colours("sequential"),
       colors_blues = cpb_palette_colours("blues"),
       colors_extended = cpb_palette_colours("extended"),
+      colors_kansrijk = cpb_palette_colours("kansrijk"),
       bg           = cpb_bg,
       grid         = cpb_grid,
       na           = cpb_na,

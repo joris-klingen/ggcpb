@@ -23,7 +23,7 @@
 #'   scale_fill_cpb_d()
 #' @export
 scale_fill_cpb_d <- function(palette = c("qualitative", "discr", "sequential",
-                                         "blues", "extended"),
+                                         "blues", "extended", "kansrijk"),
                              reverse = FALSE,
                              na.value = cpb_na,
                              ...) {
@@ -39,7 +39,8 @@ scale_fill_cpb_d <- function(palette = c("qualitative", "discr", "sequential",
 #' @rdname scale_fill_cpb_d
 #' @export
 scale_colour_cpb_d <- function(
-  palette = c("qualitative", "discr", "sequential", "blues", "extended"),
+  palette = c("qualitative", "discr", "sequential", "blues", "extended",
+              "kansrijk"),
   reverse = FALSE,
   na.value = cpb_na,
   ...) {
@@ -121,7 +122,8 @@ scale_color_cpb_c <- scale_colour_cpb_c
 #' @export
 scale_fill_cpb_manual <- function(
   index = NULL,
-  palette = c("qualitative", "discr", "sequential", "blues", "extended"),
+  palette = c("qualitative", "discr", "sequential", "blues", "extended",
+              "kansrijk"),
   na.value = cpb_na,
   ...) {
   palette <- match.arg(palette)
@@ -135,7 +137,8 @@ scale_fill_cpb_manual <- function(
 #' @export
 scale_colour_cpb_manual <- function(
   index = NULL,
-  palette = c("qualitative", "discr", "sequential", "blues", "extended"),
+  palette = c("qualitative", "discr", "sequential", "blues", "extended",
+              "kansrijk"),
   na.value = cpb_na,
   ...) {
   palette <- match.arg(palette)
