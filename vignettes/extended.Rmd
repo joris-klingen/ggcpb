@@ -435,10 +435,11 @@ section shows how to choose them.
 ## Default colours
 
 Map a column to `colour` or `fill` and the series get the house colours. The
-order is the same as in the published figures. It is blue, magenta and
-taupe, followed by the other colours. A line chart and a column chart of the
-same series have the same colours. A single series is blue by default. The section [One colour](#one-colour)
-shows how to choose another colour.
+order depends on the number of series. Fewer than four series are blue,
+magenta and taupe. Four or more series are blue, light blue, magenta, light
+pink, taupe, beige, wine red, dark blue and dark brown. A line chart and a
+column chart of the same series have the same colours. The section
+[One colour](#one-colour) shows how to choose a colour for a single series.
 
 ```{r data-colour-default}
 reeksen <- c("arbeidsproductiviteit", "tfp", "arbeidsvolume")

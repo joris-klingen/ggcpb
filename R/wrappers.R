@@ -243,19 +243,32 @@ cpb_axis_labs <- function(title, subtitle, xlab, ylab, orientation = "vertical",
 # ones.
 cpb_discrete_scale <- function(aesthetic = c("fill", "colour"), index = NULL,
                                palette = "qualitative",
-                               labels = ggplot2::waiver()) {
+                               labels = ggplot2::waiver(), n_extra = 0,
+                               limits = NULL) {
   aesthetic <- match.arg(aesthetic)
+  # n_extra: series that share the colours but not this scale. The order of
+  # the colours depends on the number of series, so they count too.
+  if (is.null(index) && n_extra > 0) {
+    pal <- cpb_pal(palette)
+    return(ggplot2::discrete_scale(
+      aesthetics = aesthetic,
+      palette = function(n) pal(n + n_extra)[seq_len(n)],
+      na.value = cpb_na, labels = labels, limits = limits
+    ))
+  }
   if (aesthetic == "fill") {
     if (!is.null(index)) {
-      scale_fill_cpb_manual(index = index, palette = palette, labels = labels)
+      scale_fill_cpb_manual(index = index, palette = palette, labels = labels,
+                            limits = limits)
     } else {
-      scale_fill_cpb_d(palette = palette, labels = labels)
+      scale_fill_cpb_d(palette = palette, labels = labels, limits = limits)
     }
   } else {
     if (!is.null(index)) {
-      scale_colour_cpb_manual(index = index, palette = palette, labels = labels)
+      scale_colour_cpb_manual(index = index, palette = palette,
+                              labels = labels, limits = limits)
     } else {
-      scale_colour_cpb_d(palette = palette, labels = labels)
+      scale_colour_cpb_d(palette = palette, labels = labels, limits = limits)
     }
   }
 }
@@ -630,6 +643,31 @@ cpb_apply_coord <- function(p, orientation, x_lim, value_limits,
 # source of truth for the "no mapping" default across every wrapper.
 cpb_single_colour <- function(value, index = 6) {
   if (is.null(value)) unname(cpb_cols(index)) else value
+}
+
+# The number of series in a column that is mapped to fill or colour.
+cpb_n_series <- function(values) length(unique(values[!is.na(values)]))
+
+# TRUE for the palettes whose order follows nicerplot, see cpb_pal().
+cpb_by_series <- function(palette) palette %in% c("qualitative", "extended")
+
+# The colour of the series on the second axis. An explicit sec_colour wins.
+# Otherwise it counts as one more series and takes the next colour: the first
+# colour in the series order that the primary series do not use. `used` holds
+# the primary colours when they do not come from the palette. The ramps and
+# "discr" have no series order, there it is magenta.
+cpb_sec_colour <- function(sec_colour, palette, n_primary = 1, index = NULL,
+                           used = NULL) {
+  if (!is.null(sec_colour)) return(sec_colour)
+  if (!cpb_by_series(palette)) return(unname(cpb_cols(2)))
+  swatches <- unname(cpb_palette_colours(palette))
+  ordered <- swatches[cpb_series_positions(length(swatches), n_primary + 1)]
+  if (is.null(used)) {
+    primary <- if (is.null(index)) ordered else swatches[index]
+    used <- primary[seq_len(min(n_primary, length(primary)))]
+  }
+  free <- ordered[!toupper(ordered) %in% toupper(used)]
+  if (length(free)) free[[1]] else ordered[[1]]
 }
 
 # The house style bolds the zero line only when zero actually falls
@@ -1462,9 +1500,10 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #' @param sec_ylab Unit caption for the secondary axis, drawn
 #'   right-aligned above the panel to mirror the left-hand unit that
 #'   `ylab` puts in the subtitle. `NULL` (default) draws none.
-#' @param sec_colour Colour for `sec_y`; defaults to `NULL`, which
-#'   resolves to the CPB pink (`cpb_cols(2)`, `"#e6006e"`) that sets it
-#'   apart from the blue-led column fills.
+#' @param sec_colour Colour for `sec_y`; defaults to `NULL`. Then `sec_y`
+#'   counts as one more series and takes the next colour of the order in
+#'   [cpb_pal()], so it differs from the columns. With the ramps and
+#'   `"discr"` it is the CPB pink (`cpb_cols(2)`, `"#e6006e"`).
 #' @param sec_linewidth Line width; only used when `sec_type = "line"`.
 #'   Defaults to `0.55`, as in [cpb_line()].
 #' @param sec_points If `TRUE`, add a marker at every point of the
@@ -1847,6 +1886,15 @@ cpb_col <- function(data, x, y, fill = NULL,
   value_limits_visual <- range(scale_args$breaks)
 
   if (has_sec) {
+    sec_colour <- cpb_sec_colour(
+      sec_colour, palette, index = index,
+      n_primary = if (has_fill) {
+        cpb_n_series(rlang::eval_tidy(fill, data))
+      } else {
+        1
+      },
+      used = if (!has_fill) single_fill
+    )
     sec <- cpb_add_sec_y(p, scale_args)
     p <- sec$p
     scale_args <- sec$scale_args
@@ -1945,9 +1993,11 @@ cpb_col <- function(data, x, y, fill = NULL,
   }
 
   if (has_fill) {
-    p <- p + cpb_discrete_scale("fill", index, palette,
-                                labels = cpb_linkeras_labels(has_sec,
-                                                             style = style))
+    p <- p + cpb_discrete_scale(
+      "fill", index, palette,
+      labels = cpb_linkeras_labels(has_sec, style = style),
+      n_extra = as.integer(has_sec && cpb_by_series(palette))
+    )
     p <- cpb_add_legend_guide(p, "fill", reverse_legend, legend_ncol,
                               legend_nrow)
   } else if (has_sec) {
@@ -2008,9 +2058,10 @@ cpb_col <- function(data, x, y, fill = NULL,
 #'   three read off the same secondary axis and share one legend key
 #'   with the primary fill.
 #' @inheritParams cpb_col
-#' @param sec_colour Colour for `sec_y`; defaults to `NULL`, which
-#'   resolves to the CPB pink (`cpb_cols(2)`, `"#e6006e"`) that sets it
-#'   apart from the blue-led area fills.
+#' @param sec_colour Colour for `sec_y`; defaults to `NULL`. Then `sec_y`
+#'   counts as one more series and takes the next colour of the order in
+#'   [cpb_pal()], so it differs from the areas. With the ramps and
+#'   `"discr"` it is the CPB pink (`cpb_cols(2)`, `"#e6006e"`).
 #' @param x_lim Optional length-2 vector zooming the `x` axis to a
 #'   range, without dropping data -- applied as a coordinate-system
 #'   zoom ([ggplot2::coord_cartesian()] `xlim`). `NULL` (default) shows
@@ -2133,6 +2184,10 @@ cpb_area <- function(data, x, y, fill,
   value_limits_visual <- range(scale_args$breaks)
 
   if (has_sec) {
+    sec_colour <- cpb_sec_colour(
+      sec_colour, palette, index = index,
+      n_primary = cpb_n_series(rlang::eval_tidy(fill, data))
+    )
     sec <- cpb_add_sec_y(p, scale_args)
     p <- sec$p
     scale_args <- sec$scale_args
@@ -2175,9 +2230,11 @@ cpb_area <- function(data, x, y, fill,
 
   p <- cpb_add_sec_ylab(p, has_sec, sec_ylab)
 
-  p <- p + cpb_discrete_scale("fill", index, palette,
-                              labels = cpb_linkeras_labels(has_sec,
-                                                           style = style))
+  p <- p + cpb_discrete_scale(
+    "fill", index, palette,
+    labels = cpb_linkeras_labels(has_sec, style = style),
+    n_extra = as.integer(has_sec && cpb_by_series(palette))
+  )
 
   p <- cpb_add_legend_guide(p, "fill", reverse_legend, legend_ncol, legend_nrow)
 
@@ -2239,8 +2296,10 @@ cpb_area <- function(data, x, y, fill,
 #'   `line_colour`, and only `sec_y` gets a legend key.
 #' @param sec_type How `sec_y` is drawn: `"line"` (default), `"point"`
 #'   (markers only, no connecting line), or `"col"` (thin bars).
-#' @param sec_colour Colour for `sec_y`; defaults to `NULL`, which
-#'   resolves to the CPB pink (`cpb_cols(2)`, `"#e6006e"`).
+#' @param sec_colour Colour for `sec_y`; defaults to `NULL`. Then `sec_y`
+#'   counts as one more series and takes the next colour of the order in
+#'   [cpb_pal()], so it differs from the lines. This
+#'   argument sets the fill of the columns of `sec_type = "col"`.
 #' @param sec_linewidth Line width; only used when `sec_type = "line"`.
 #'   Defaults to `0.55`.
 #' @param palette CPB palette to use for `colour`; one of
@@ -2450,7 +2509,9 @@ cpb_line <- function(data, x, y, colour = NULL,
         ggplot2::aes(ymin = !!ymin, ymax = !!ymax, fill = !!colour),
         alpha = 0.25, colour = NA
       ) +
-        cpb_discrete_scale("fill", index, palette) +
+        # a second axis adds a series to the lines, not to the bands
+        cpb_discrete_scale("fill", index, palette,
+                           n_extra = as.integer(has_sec)) +
         ggplot2::guides(fill = "none")
     } else {
       p <- p + ggplot2::geom_ribbon(
@@ -2494,9 +2555,22 @@ cpb_line <- function(data, x, y, colour = NULL,
     sec_aes <- ggplot2::aes(x = !!x, y = .data[["cpb__sec"]],
                             colour = .data[["cpb__seclab"]])
     if (sec_type == "col") {
+      # the fill of the columns is the colour of their key: the next one
+      if (is.null(sec_colour)) {
+        n_all <- 1 + if (has_colour) {
+          cpb_n_series(rlang::eval_tidy(colour, data))
+        } else {
+          1
+        }
+        sec_colour <- if (is.null(index)) {
+          suppressWarnings(cpb_pal(palette)(n_all))[[n_all]]
+        } else {
+          unname(cpb_palette_colours(palette))[index[n_all]]
+        }
+      }
       p <- p + ggplot2::geom_col(
         data = sec_df, sec_aes,
-        fill = cpb_single_colour(sec_colour, 2), width = sec_col_width,
+        fill = sec_colour, width = sec_col_width,
         show.legend = TRUE
       )
     } else if (sec_type == "point") {
@@ -2589,8 +2663,12 @@ cpb_line <- function(data, x, y, colour = NULL,
     } else {
       ggplot2::waiver()
     }
+    # the second axis is the last series, also when its name sorts first
+    sec_last <- if (has_sec) {
+      function(x) c(setdiff(x, sec_lab), sec_lab)
+    }
     p <- p + cpb_discrete_scale("colour", index, palette,
-                                labels = sec_labels_fn)
+                                labels = sec_labels_fn, limits = sec_last)
     p <- cpb_add_legend_guide(p, "colour", reverse_legend, legend_ncol,
                               legend_nrow)
   }
@@ -2722,8 +2800,10 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'   secondary axis spans. `NULL` (default) uses zero to the maximum of
 #'   `sec_y`. `sec_y` is placed by mapping this range linearly onto
 #'   the primary (p5-p95) range, so the two axes always start together.
-#' @param sec_colour Colour for `sec_y`; defaults to `NULL`, which
-#'   resolves to the CPB pink (`cpb_cols(2)`, `"#e6006e"`).
+#' @param sec_colour Colour for `sec_y`; defaults to `NULL`. Then `sec_y`
+#'   counts as one more series and takes the next colour of the order in
+#'   [cpb_pal()], so it differs from the boxes. With the ramps and
+#'   `"discr"` it is the CPB pink (`cpb_cols(2)`, `"#e6006e"`).
 #' @param sec_linewidth Line width; only used when `sec_type = "line"`.
 #'   Defaults to `0.55`.
 #' @param reverse_legend If `TRUE`, reverse the fill legend order via
@@ -3147,6 +3227,24 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
   value_limits_visual <- range(scale_args$breaks)
 
   if (has_sec) {
+    # the colours the boxes themselves use, when they have no fill column
+    box_colours <- if (!has_fill) {
+      # the "modern" style also draws its median in blue
+      if (box_style == "modern") {
+        c(cpb_single_colour(fill_colour, 5), unname(cpb_cols(6)))
+      } else {
+        cpb_single_colour(fill_colour, 6)
+      }
+    }
+    sec_colour <- cpb_sec_colour(
+      sec_colour, palette, index = index,
+      n_primary = if (has_fill) {
+        cpb_n_series(rlang::eval_tidy(fill, data))
+      } else {
+        1
+      },
+      used = box_colours
+    )
     sec <- cpb_add_sec_y(p, scale_args)
     p <- sec$p
     scale_args <- sec$scale_args
@@ -3215,7 +3313,8 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
   if (has_fill) {
     p <- p + cpb_discrete_scale(
       "fill", index, palette,
-      labels = cpb_linkeras_labels(has_sec, style = style)
+      labels = cpb_linkeras_labels(has_sec, style = style),
+      n_extra = as.integer(has_sec && cpb_by_series(palette))
     )
     p <- cpb_add_legend_guide(p, "fill", reverse_legend, legend_ncol,
                               legend_nrow)
@@ -3722,9 +3821,8 @@ cpb_hist <- function(data, x, fill = NULL,
 #'   eval), e.g. to distinguish two model specifications. If omitted,
 #'   everything is drawn in `symbol_colour`.
 #' @param symbol_colour Constant colour used when no `colour` column is
-#'   mapped. Defaults to `NULL`, which resolves to the CPB pink
-#'   (`cpb_cols(2)`, `"#e6006e"`) used in the published coefficient
-#'   figures.
+#'   mapped. Defaults to `NULL`, which resolves to the CPB primary blue
+#'   (`cpb_cols(6)`, `"#005faf"`).
 #' @param group Optional column (tidy eval) assigning each `x` category
 #'   to a group; every group gets its name as a bold heading row above
 #'   its categories, exactly as in [cpb_box()].
@@ -3753,8 +3851,9 @@ cpb_hist <- function(data, x, fill = NULL,
 #'   together.
 #' @inheritParams cpb_col
 #' @inheritParams cpb_line
-#' @param sec_colour Colour for `sec_y`; defaults to `NULL`, which
-#'   resolves to the CPB pink (`cpb_cols(2)`, `"#e6006e"`).
+#' @param sec_colour Colour for `sec_y`; defaults to `NULL`. Then `sec_y`
+#'   counts as one more series and takes the next colour of the order in
+#'   [cpb_pal()], so it differs from the points.
 #' @param sec_linewidth Line width; only used when `sec_type = "line"`.
 #'   Defaults to `0.55`.
 #' @param sec_symbol_size Symbol size; only used when `sec_type = "point"`
@@ -3894,11 +3993,7 @@ cpb_dot <- function(data, x, y, lower, upper,
     }
   }
 
-  # the usual default is CPB pink (index 2), but sec_y already claims
-  # pink for its own line by default (see cpb_single_colour(sec_colour,
-  # 2) below), so the primary points fall back to CPB blue instead --
-  # the same two-colour pairing cpb_line() and cpb_box() use
-  single_colour <- cpb_single_colour(symbol_colour, if (has_sec) 6 else 2)
+  single_colour <- cpb_single_colour(symbol_colour, 6)
   primary_lab <- if (is.null(ylab)) rlang::as_label(y) else ylab
 
   slots <- NULL
@@ -3978,6 +4073,7 @@ cpb_dot <- function(data, x, y, lower, upper,
   }
 
   if (has_sec) {
+    sec_colour <- cpb_sec_colour(sec_colour, palette, used = single_colour)
     sec <- cpb_add_sec_y(p, scale_args)
     p <- sec$p
     scale_args <- sec$scale_args

@@ -39,6 +39,12 @@ excluded from the cycled colours; use \code{na.value} on the scale
 functions to set it instead.
 }
 \details{
+For \code{"qualitative"} and \code{"extended"} the order of the colours
+follows nicerplot and depends on \code{n}. Fewer than four colours are blue,
+magenta and taupe. Four or more are blue, light blue, magenta, light
+pink, taupe, beige, wine red, dark blue and dark brown. A reversed
+palette starts at the end of that list of nine.
+
 For \code{"sequential"}, up to six levels take the darkest
 swatches of the ramp: \code{n} levels get the \code{n} darkest, still ordered
 light to dark, so the palest pink is only used once all six are

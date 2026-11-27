@@ -1,17 +1,21 @@
 # test-palettes.R ----
 
-test_that("cpb_pal cycles the qualitative palette in published order", {
-  qual <- cpb_pal("qualitative")(9)
-  expect_equal(qual, c(
-    "#005faf", "#e6006e", "#96827d", "#193c69", "#820050",
-    "#87d2ff", "#64504b", "#F596AF", "#d7c8c8"
-  ))
-  expect_false("lightgrey" %in% qual)
-
-  # the published figures lead blue, magenta, taupe -- cpb_colors[c(6, 2, 8)]
-  # (references/plots/: fig 1.1 left, 1.3 right, both p10 charts), so a
-  # default chart must reach those without the caller passing `index =`
-  expect_equal(cpb_pal("qualitative")(3), unname(cpb_cols(6, 2, 8)))
+test_that("cpb_pal follows the series order of nicerplot", {
+  # four or more series: the palette "cpb" of nicerplot
+  nine <- c(
+    "#005faf", "#87d2ff", "#e6006e", "#F596AF", "#96827d",
+    "#d7c8c8", "#820050", "#193c69", "#64504b"
+  )
+  qual <- cpb_pal("qualitative")
+  expect_equal(qual(9), nine)
+  expect_equal(qual(4), nine[1:4])
+  expect_equal(qual(6), nine[1:6])
+  expect_false("lightgrey" %in% qual(9))
+  # fewer than four: the palette "cpb_3", blue, magenta, taupe
+  three <- unname(cpb_cols(6, 2, 8))
+  expect_equal(qual(3), three)
+  expect_equal(qual(2), three[1:2])
+  expect_equal(qual(1), three[1])
 })
 
 test_that("swatch access stays positional despite the cycling order", {
@@ -36,6 +40,8 @@ test_that("cpb_pal reverses the palette when requested", {
   qual <- cpb_pal("qualitative")(3)
   qual_rev <- cpb_pal("qualitative", reverse = TRUE)(3)
   expect_equal(qual_rev, rev(cpb_pal("qualitative")(9))[1:3])
+  expect_equal(cpb_pal("qualitative", reverse = TRUE)(5),
+               rev(cpb_pal("qualitative")(9))[1:5])
   expect_false(identical(qual, qual_rev))
 })
 
@@ -84,6 +90,7 @@ test_that("the extended palette has 20 colours, led by the house nine", {
   expect_length(ext, 20)
   expect_equal(anyDuplicated(toupper(ext)), 0L)
   expect_equal(cpb_pal("extended")(9), cpb_pal("qualitative")(9))
+  expect_equal(cpb_pal("extended")(3), cpb_pal("qualitative")(3))
   # the same colours in the same positions as the qualitative palette
   expect_equal(unname(cpb_cols(1:9, palette = "extended")),
                unname(cpb_cols(1:9)))

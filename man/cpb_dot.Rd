@@ -81,9 +81,8 @@ eval), e.g. to distinguish two model specifications. If omitted,
 everything is drawn in \code{symbol_colour}.}
 
 \item{symbol_colour}{Constant colour used when no \code{colour} column is
-mapped. Defaults to \code{NULL}, which resolves to the CPB pink
-(\code{cpb_cols(2)}, \code{"#e6006e"}) used in the published coefficient
-figures.}
+mapped. Defaults to \code{NULL}, which resolves to the CPB primary blue
+(\code{cpb_cols(6)}, \code{"#005faf"}).}
 
 \item{group}{Optional column (tidy eval) assigning each \code{x} category
 to a group; every group gets its name as a bold heading row above
@@ -129,8 +128,9 @@ together.}
 right-aligned above the panel to mirror the left-hand unit that
 \code{ylab} puts in the subtitle. \code{NULL} (default) draws none.}
 
-\item{sec_colour}{Colour for \code{sec_y}; defaults to \code{NULL}, which
-resolves to the CPB pink (\code{cpb_cols(2)}, \code{"#e6006e"}).}
+\item{sec_colour}{Colour for \code{sec_y}; defaults to \code{NULL}. Then \code{sec_y}
+counts as one more series and takes the next colour of the order in
+\code{\link[=cpb_pal]{cpb_pal()}}, so it differs from the points.}
 
 \item{sec_linewidth}{Line width; only used when \code{sec_type = "line"}.
 Defaults to \code{0.55}.}
