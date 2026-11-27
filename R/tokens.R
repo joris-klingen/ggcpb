@@ -50,12 +50,6 @@ cpb_colors_kansrijk <- c(
   na = "lightgrey"
 )
 
-# alternate discrete ordering (blue/pink lead) ----
-cpb_colors_discr <- c(
-  "#eb0073", "#005795", "#fad1e8", "#b7e4ff",
-  "#820050", "#97cafb", "#00a5ff", "lightgrey"
-)
-
 # sequential (light pink -> dark) ----
 cpb_colors_scale <- c(
   "#fff1f8", "#fad1e8", "#f08bb8", "#e93a8d", "#a81256", "#4f0a2a", "lightgrey"
@@ -84,19 +78,18 @@ cpb_table_total  <- "#f08bb8"
 #' The last entry of each raw token vector is always the NA colour
 #' (`"lightgrey"`), not a data colour, so it is dropped here.
 #'
-#' @param palette One of `"qualitative"`, `"discr"`, `"sequential"`,
-#'   `"blues"`, `"extended"` or `"kansrijk"`.
+#' @param palette One of `"qualitative"`, `"sequential"`, `"blues"`,
+#'   `"extended"` or `"kansrijk"`.
 #' @return A character vector of hex colours (data colours only); named
 #'   for `"extended"` and `"kansrijk"`, unnamed for the others.
 #' @noRd
-cpb_palette_colours <- function(palette = c("qualitative", "discr",
-                                            "sequential", "blues",
-                                            "extended", "kansrijk")) {
+cpb_palette_colours <- function(palette = c("qualitative", "sequential",
+                                            "blues", "extended",
+                                            "kansrijk")) {
   palette <- match.arg(palette)
   raw <- switch(
     palette,
     qualitative = cpb_colors,
-    discr       = cpb_colors_discr,
     sequential  = cpb_colors_scale,
     blues       = cpb_colors_blues,
     extended    = cpb_colors_extended,
@@ -124,7 +117,7 @@ cpb_palette_colours <- function(palette = c("qualitative", "discr",
 #' spelling (`colour`, `fill_colour`, `grid_colour`, ...).
 #'
 #' @return A named list (classed `"cpb_tokens"`) with elements
-#'   `colors`, `colors_discr`, `colors_scale`, `colors_blues`,
+#'   `colors`, `colors_scale`, `colors_blues`,
 #'   `colors_extended`, `colors_kansrijk` (character vectors of data
 #'   colours), `bg`, `grid`, `na`, `table_header`, `table_total` (single
 #'   hex strings).
@@ -136,7 +129,6 @@ cpb_tokens <- function() {
   structure(
     list(
       colors       = cpb_palette_colours("qualitative"),
-      colors_discr = cpb_palette_colours("discr"),
       colors_scale = cpb_palette_colours("sequential"),
       colors_blues = cpb_palette_colours("blues"),
       colors_extended = cpb_palette_colours("extended"),

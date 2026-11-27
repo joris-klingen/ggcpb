@@ -143,7 +143,7 @@ errorbars in the \code{"ggcpb"} style. Defaults to \code{0.25}, matching
 the thin strokes of the published CPB distributional figures.}
 
 \item{palette}{CPB palette to use for \code{fill}; one of
-\code{"qualitative"} (default), \code{"discr"}, \code{"sequential"}
+\code{"qualitative"} (default), \code{"sequential"}
 (pink ramp), \verb{\\"blues\\"} (blue ramp) or \verb{\\"extended\\"}
 (22 categorical colours) or \code{"kansrijk"}
 (8 colours).}

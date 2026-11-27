@@ -5,13 +5,12 @@
 \title{A CPB colour palette generator}
 \usage{
 cpb_pal(
-  palette = c("qualitative", "discr", "sequential", "blues", "extended", "kansrijk"),
+  palette = c("qualitative", "sequential", "blues", "extended", "kansrijk"),
   reverse = FALSE
 )
 }
 \arguments{
 \item{palette}{One of \code{"qualitative"} (the primary 9-colour discrete
-palette), \code{"discr"} (the alternate blue/pink-led 7-colour discrete
 palette), \code{"sequential"} (the 6-colour light-to-dark pink ramp), or
 \code{"blues"} (the 6-colour light-to-dark blue ramp for classed fills),
 \code{"extended"} (22 categorical colours: the nine of
@@ -27,7 +26,7 @@ colours from it.}
 }
 \value{
 A function \verb{function(n)} returning a character vector of
-\code{n} hex colours. For \code{"qualitative"} and \code{"discr"}, colours are
+\code{n} hex colours. For \code{"qualitative"}, colours are
 recycled (with a warning) if \code{n} exceeds the palette length. For
 \code{"sequential"}, the \code{n} darkest swatches (see Details), interpolated
 along the full ramp beyond six. For \code{"blues"}, \code{n} colours are

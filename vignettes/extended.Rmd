@@ -578,10 +578,6 @@ show_palette("qualitative", " (default)")
 show_palette("kansrijk")
 ```
 
-```{r palette-discr, echo = FALSE, dev.args = white, fig.width = 15.5 / 2.54, fig.height = 0.9, out.width = "100%"}
-show_palette("discr")
-```
-
 ```{r palette-sequential, echo = FALSE, dev.args = white, fig.width = 15.5 / 2.54, fig.height = 0.9, out.width = "100%"}
 show_palette("sequential",
              " (default for maps with numbers or ordered classes)")

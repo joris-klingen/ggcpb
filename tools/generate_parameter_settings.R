@@ -326,7 +326,7 @@ choices <- list(
   page = c("half", "full", "small"),
   preset = c("report", "presentation", "map"),
   cut_labels = c("number", "euro", "pct"),
-  palette = c("qualitative", "discr", "sequential", "blues", "extended",
+  palette = c("qualitative", "sequential", "blues", "extended",
               "kansrijk"),
   legend = c("bottom", "right", "left", "top", "none"),
   facet_scales = c("fixed", "free", "free_x", "free_y"),

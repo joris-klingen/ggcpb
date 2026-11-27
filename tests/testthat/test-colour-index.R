@@ -139,7 +139,7 @@ test_that("a position beyond the palette is an error", {
   expect_error(f(colour_index = c(1, 2, 30)), "9 colours")
   expect_error(scale_fill_cpb_manual(index = c(1, 10)),
                "`index` 10 is out of range")
-  expect_error(scale_colour_cpb_manual(index = 8, palette = "discr"),
+  expect_error(scale_colour_cpb_manual(index = 9, palette = "kansrijk"),
                "out of range")
   md <- data.frame(prov = "Groningen", v = "a")
   expect_error(cpb_map(md, region = prov, value = v, level = "provincie",

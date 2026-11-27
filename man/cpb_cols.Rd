@@ -6,7 +6,7 @@
 \usage{
 cpb_cols(
   ...,
-  palette = c("qualitative", "discr", "sequential", "extended", "kansrijk"),
+  palette = c("qualitative", "sequential", "extended", "kansrijk"),
   reverse = FALSE
 )
 }
@@ -17,7 +17,6 @@ names such as \code{"siren"} (for \code{"qualitative"}, \code{"extended"} and
 empty, the full palette is returned in its original order.}
 
 \item{palette}{One of \code{"qualitative"} (the primary 9-colour discrete
-palette), \code{"discr"} (the alternate blue/pink-led 7-colour discrete
 palette), \code{"sequential"} (the 6-colour light-to-dark pink ramp), or
 \code{"blues"} (the 6-colour light-to-dark blue ramp for classed fills),
 \code{"extended"} (22 categorical colours: the nine of
@@ -44,6 +43,6 @@ object names.
 }
 \examples{
 cpb_cols(6, 2)
-cpb_cols(1:3, palette = "discr")
+cpb_cols(1:3, palette = "kansrijk")
 cpb_cols("apple", "sun", palette = "extended")
 }
