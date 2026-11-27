@@ -11,24 +11,21 @@ cpb_colors <- c(
   "#005faf", "#193c69", "#96827d", "#64504b", "lightgrey"
 )
 
-# The order the published figures actually use for series colours. CPB
-# figures lead with the primary blue, then magenta, then taupe -- see
-# references/plots/ (fig 1.1 left, 1.3 right, and the two p10 charts,
-# which use exactly cpb_colors[c(6, 2, 8)]). The swatch vector above
-# stays in its own order, because cpb_cols() and the `index =` argument
-# address it by position and CPB source scripts write cpb_colors[c(6, 2)].
-# Only the *cycling* order of the qualitative palette follows this.
-#
-# The first three positions are what the publication demonstrates; the
-# rest keep the remaining swatches roughly strongest-first, so a chart
-# with many series stays legible.
-cpb_series_order <- c(6, 2, 8, 7, 3, 5, 9, 1, 4)
+# The order of the series colours, as in nicerplot (james-base-settings.xlsx,
+# sheet "color"). Fewer than four series take its palette "cpb_3": blue,
+# magenta, taupe. Four or more take its palette "cpb": blue, light blue,
+# magenta, light pink, taupe, beige, wine red, dark blue, dark brown. The
+# swatch vector above stays in its own order, because cpb_cols() and the
+# `index =` argument address it by position and CPB source scripts write
+# cpb_colors[c(6, 2)]. Only the *cycling* order of the palette follows this.
+cpb_series_order_few <- c(6, 2, 8)
+cpb_series_order <- c(6, 5, 2, 1, 8, 4, 3, 7, 9)
 
 # extended categorical palette: 20 colours ----
 # The nine house colours in exactly the order of cpb_colors, so position
 # n is the same colour in both palettes, then eleven more, ordered so the
 # next series stay easy to tell apart. Series cycle through the first nine
-# in the order of cpb_series_order, as in the qualitative palette.
+# in the same order as in the qualitative palette.
 # Named, so cpb_cols("apple", palette = "extended") works; the NA colour
 # is last, as in the other palettes. Used when a chart has more than nine
 # series (palette = "extended").

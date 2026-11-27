@@ -21,7 +21,13 @@
 #'   then eleven more). Use `"extended"` for testing only, not
 #'   for publication: it gives a warning.
 #'   Ramps are interpolated to any number of levels.
-#' @details For `"sequential"`, up to six levels take the darkest
+#' @details For `"qualitative"` and `"extended"` the order of the colours
+#'   follows nicerplot and depends on `n`. Fewer than four colours are blue,
+#'   magenta and taupe. Four or more are blue, light blue, magenta, light
+#'   pink, taupe, beige, wine red, dark blue and dark brown. A reversed
+#'   palette starts at the end of that list of nine.
+#'
+#'   For `"sequential"`, up to six levels take the darkest
 #'   swatches of the ramp: `n` levels get the `n` darkest, still ordered
 #'   light to dark, so the palest pink is only used once all six are
 #'   needed. More than six levels are interpolated along the full ramp.
@@ -44,19 +50,6 @@ cpb_pal <- function(palette = c("qualitative", "discr", "sequential",
   palette <- match.arg(palette)
   cpb_warn_extended(palette)
   cols <- cpb_palette_colours(palette)
-  # the qualitative swatches are stored in their own (CPB source-script)
-  # order; series cycle through them in the order the published figures
-  # use, which leads with the primary blue rather than the pale pink.
-  # cpb_cols() below deliberately keeps the raw order, because it and
-  # the `index =` argument address swatches by position.
-  if (identical(palette, "qualitative")) {
-    cols <- cols[cpb_series_order[cpb_series_order <= length(cols)]]
-  }
-  # the extended palette cycles through its first nine the same way
-  if (identical(palette, "extended")) {
-    rest <- seq_along(cols)[-seq_along(cpb_series_order)]
-    cols <- cols[c(cpb_series_order, rest)]
-  }
   if (identical(palette, "sequential")) {
     # the pink ramp's lightest swatches are too pale to stand on their
     # own in a presentation, so a small number of levels is taken from
@@ -73,9 +66,24 @@ cpb_pal <- function(palette = c("qualitative", "discr", "sequential",
       if (isTRUE(reverse)) rev(out) else out
     })
   }
+  # the qualitative and extended swatches are stored in their own (CPB
+  # source-script) order; series cycle through them in the order of
+  # nicerplot, which depends on the number of series. cpb_cols() below
+  # deliberately keeps the raw order, because it and the `index =` argument
+  # address swatches by position.
+  by_series <- palette %in% c("qualitative", "extended")
+  swatches <- cols
   if (isTRUE(reverse)) cols <- rev(cols)
 
   function(n) {
+    if (by_series) {
+      # a reversed palette always starts at the end of the order of nine
+      cols <- if (isTRUE(reverse)) {
+        rev(swatches[cpb_series_positions(length(swatches))])
+      } else {
+        swatches[cpb_series_positions(length(swatches), n)]
+      }
+    }
     if (identical(palette, "blues")) {
       grDevices::colorRampPalette(cols)(n)
     } else {
@@ -93,6 +101,14 @@ cpb_pal <- function(palette = c("qualitative", "discr", "sequential",
       unname(cols[seq_len(n)])
     }
   }
+}
+
+# The palette positions in the order the series take them. Fewer than four
+# series have their own order. Positions beyond the nine house colours (the
+# extended palette) come after them.
+cpb_series_positions <- function(n_colours, n_series = n_colours) {
+  first <- if (n_series < 4) cpb_series_order_few else cpb_series_order
+  c(first, setdiff(seq_len(n_colours), first))
 }
 
 # The extended palette is for testing, not for publication. The warning is

@@ -243,8 +243,18 @@ cpb_axis_labs <- function(title, subtitle, xlab, ylab, orientation = "vertical",
 # ones.
 cpb_discrete_scale <- function(aesthetic = c("fill", "colour"), index = NULL,
                                palette = "qualitative",
-                               labels = ggplot2::waiver()) {
+                               labels = ggplot2::waiver(), n_extra = 0) {
   aesthetic <- match.arg(aesthetic)
+  # n_extra: series that share the colours but not this scale. The order of
+  # the colours depends on the number of series, so they count too.
+  if (is.null(index) && n_extra > 0) {
+    pal <- cpb_pal(palette)
+    return(ggplot2::discrete_scale(
+      aesthetics = aesthetic,
+      palette = function(n) pal(n + n_extra)[seq_len(n)],
+      na.value = cpb_na, labels = labels
+    ))
+  }
   if (aesthetic == "fill") {
     if (!is.null(index)) {
       scale_fill_cpb_manual(index = index, palette = palette, labels = labels)
@@ -2450,7 +2460,9 @@ cpb_line <- function(data, x, y, colour = NULL,
         ggplot2::aes(ymin = !!ymin, ymax = !!ymax, fill = !!colour),
         alpha = 0.25, colour = NA
       ) +
-        cpb_discrete_scale("fill", index, palette) +
+        # a second axis adds a series to the lines, not to the bands
+        cpb_discrete_scale("fill", index, palette,
+                           n_extra = as.integer(has_sec)) +
         ggplot2::guides(fill = "none")
     } else {
       p <- p + ggplot2::geom_ribbon(

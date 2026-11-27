@@ -2616,3 +2616,14 @@ test_that("an explicit reverse_legend overrules the choice", {
   expect_true(cpb_col(d, x = x, y = v, fill = g, position = "stack",
                       reverse_legend = TRUE)$guides$guides$fill$params$reverse)
 })
+
+test_that("cpb_line: bands keep the colour of their line with sec_y", {
+  d <- data.frame(x = rep(1:3, 3), y = 1:9, s = rep(c(2, 3, 4), 3),
+                  g = rep(c("a", "b", "c"), each = 3))
+  b <- ggplot2::ggplot_build(
+    cpb_line(d, x = x, y = y, colour = g, ymin = y, ymax = y, sec_y = s)
+  )
+  # four series with the second axis: the order of four or more
+  expect_equal(unique(b$data[[1]]$fill), unname(cpb_cols(6, 5, 2)))
+  expect_equal(unique(b$data[[2]]$colour), unname(cpb_cols(6, 5, 2)))
+})
