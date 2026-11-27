@@ -2735,3 +2735,23 @@ test_that("the second axis takes the next colour of every palette", {
     expect_equal(toupper(sec_hex(p)), three[3], info = pal)
   }
 })
+
+test_that("cpb_col position fill keeps every bar of raw values", {
+  d <- data.frame(x = rep(c("x1", "x2"), 3), y = c(3, 4, 2, 5, 5, 1),
+                  g = rep(c("A", "B", "C"), each = 2))
+  for (o in c("vertical", "horizontal")) {
+    p <- cpb_col(d, x = x, y = y, fill = g, position = "fill", orientation = o)
+    expect_no_warning(b <- ggplot2::layer_data(p))
+    expect_false(anyNA(b$ymax), info = o)
+    # each bar is its share of the total of its category, and adds up to 1
+    expect_equal(as.numeric(tapply(b$ymax - b$ymin, b$x, sum)), c(1, 1))
+    expect_equal(sort(b$ymax - b$ymin),
+                 sort(c(3 / 10, 2 / 10, 5 / 10, 4 / 10, 5 / 10, 1 / 10)))
+  }
+  # a value axis of your own still holds
+  p <- cpb_col(d, x = x, y = y, fill = g, position = "fill",
+               value_limits = c(0, 1), pct_axis = TRUE)
+  expect_false(anyNA(ggplot2::layer_data(p)$ymax))
+  y_range <- ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y.range
+  expect_equal(y_range, c(0, 1))
+})
