@@ -453,15 +453,17 @@ cpb_legend_grid <- function(items, rows, x, y,
 # The fixed figure bottom. The plot area ends a fixed distance above the
 # figure's bottom edge, whatever sits below it: 1.25 cm without a
 # legend, otherwise as set by the legend spacing (cpb_legend_spacings,
-# picked by `legend_grid$spacing`): by default 1.6 cm, or 1.8 cm for a
-# legend of 3 rows. The x-title is centred 0.6 cm below the plot area
-# and right-aligned 0.45 cm from the figure's right edge. The legend is
-# laid out on the legend grid (cpb_legend_grid()), its first row centred
-# 0.8 cm below the plot area by default. A caption is drawn as a
+# picked by `legend_grid$spacing`): by default 2.3 cm ("compact": 1.6
+# cm, or 1.8 cm for a legend of 3 rows). The x-title is centred 0.6 cm
+# below the plot area and right-aligned 0.45 cm from the figure's right
+# edge. The legend is laid out on the legend grid (cpb_legend_grid()),
+# its first row centred 1.3 cm above the bottom edge by default (0.8 cm
+# below the plot area with "compact"). A caption is drawn as a
 # footnote, bottom right. X tick labels taller than one line (wrapped
 # or rotated) push the x-title down, and the legend as far as needed to
-# keep it 0.18 cm below them; the plot area moves up by the same. `legend` is the wrapper's legend argument: "bottom", "none",
-# or "filled-empty" (the legend's space kept, but empty). Facet strips
+# keep it 0.18 cm below them; the plot area moves up by the same.
+# `legend` is the wrapper's legend argument: "bottom", "none", or
+# "filled-empty" (the legend's space kept, but empty). Facet strips
 # below the plot area push all of it down by their own height. NULL for
 # any other legend position, which keeps ggplot2's own layout.
 # @return The gtable, with the legend's width as attribute

@@ -189,8 +189,8 @@ descriptions <- c(
   legend_ncol = "The number of columns of the legend.",
   legend_nrow = "The number of rows of the legend.",
   legend_spacing = paste0(
-    "The room for a bottom legend: standard (as nicerplot, 2.3 cm below the plot ",
-    "area) or compact (1.6 cm, 1.8 cm for 3 legend rows). A number ",
+    "The room for a bottom legend: standard (as nicerplot, 2.3 cm below ",
+    "the plot area) or compact (1.6 cm, 1.8 cm for 3 legend rows). A number ",
     "from 0 to 3 keeps the compact room of that many legend rows, with ",
     "or without a legend, so figures side by side with the same number ",
     "line up."
