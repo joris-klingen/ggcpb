@@ -68,7 +68,7 @@ cpb_nl_geo <- function(level = c("gemeente", "corop", "provincie")) {
 #' @param palette CPB palette for a *discrete* `value` column; one of
 #'   `"qualitative"`, `"sequential"` (pink ramp), or
 #'   `"blues"` (blue ramp -- the usual choice for classed maps), or
-#'   `"extended"` (22 categorical colours), or `"kansrijk"` (8 colours).
+#'   `"extended"` (20 categorical colours), or `"kansrijk"` (8 colours).
 #'   The default `NULL` chooses: `"sequential"` for ordered classes (an
 #'   ordered factor, as [cpb_cut()] makes) and `"qualitative"` for other
 #'   categories, as in the other figures.

@@ -1662,7 +1662,7 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #' @param palette CPB palette to use for `fill`; one of
 #'   `"qualitative"` (default), `"sequential"`
 #'   (pink ramp), `\"blues\"` (blue ramp) or `\"extended\"`
-#'   (22 categorical colours) or `"kansrijk"`
+#'   (20 categorical colours) or `"kansrijk"`
 #'   (8 colours).
 #' @param colour_index Which house colours the series get. Either a vector
 #'   of palette positions, `c(2, 5, 6)`, or of colour names,
@@ -1671,7 +1671,7 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   naming a palette:
 #'   `"discrete"` for the qualitative house palette (blue, magenta,
 #'   taupe, ...) and `"continuous"` for the sequential ramp; the palette
-#'   names (such as `"extended"`, 22 colours for charts with more than
+#'   names (such as `"extended"`, 20 colours for charts with more than
 #'   nine series) work as keywords too. `NULL`
 #'   (default) uses `palette`, which is `"discrete"` for every wrapper
 #'   except [cpb_map()]. A keyword and a non-matching `palette` are a
@@ -2450,7 +2450,7 @@ cpb_area <- function(data, x, y, fill,
 #' @param palette CPB palette to use for `colour`; one of
 #'   `"qualitative"` (default), `"sequential"`
 #'   (pink ramp), `\"blues\"` (blue ramp) or `\"extended\"`
-#'   (22 categorical colours) or `"kansrijk"`
+#'   (20 categorical colours) or `"kansrijk"`
 #'   (8 colours).
 #' @param x_lim Optional length-2 vector zooming the `x` axis to a
 #'   range, without dropping data -- applied as a coordinate-system
@@ -3541,7 +3541,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
 #' @param palette CPB palette used for a *discrete* `colour` column;
 #'   one of `"qualitative"` (default), `"sequential"`
 #'   (pink ramp), `\"blues\"` (blue ramp) or `\"extended\"`
-#'   (22 categorical colours) or `"kansrijk"`
+#'   (20 categorical colours) or `"kansrijk"`
 #'   (8 colours).
 #' @param x_lim Optional length-2 vector zooming the `x` axis to a
 #'   range, without dropping data. Also recomputes the flush breaks
@@ -4042,7 +4042,7 @@ cpb_hist <- function(data, x, fill = NULL,
 #' @param palette CPB palette to use for `colour`; one of
 #'   `"qualitative"` (default), `"sequential"`
 #'   (pink ramp), `\"blues\"` (blue ramp) or `\"extended\"`
-#'   (22 categorical colours) or `"kansrijk"`
+#'   (20 categorical colours) or `"kansrijk"`
 #'   (8 colours).
 #' @param x_lim Optional length-2 vector zooming the category (`x`)
 #'   axis to a range, without dropping data -- applied as a

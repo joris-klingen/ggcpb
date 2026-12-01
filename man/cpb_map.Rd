@@ -51,7 +51,7 @@ thin seam that keeps adjacent regions legible without outlines.}
 \item{palette}{CPB palette for a \emph{discrete} \code{value} column; one of
 \code{"qualitative"}, \code{"sequential"} (pink ramp), or
 \code{"blues"} (blue ramp -- the usual choice for classed maps), or
-\code{"extended"} (22 categorical colours), or \code{"kansrijk"} (8 colours).
+\code{"extended"} (20 categorical colours), or \code{"kansrijk"} (8 colours).
 The default \code{NULL} chooses: \code{"sequential"} for ordered classes (an
 ordered factor, as \code{\link[=cpb_cut]{cpb_cut()}} makes) and \code{"qualitative"} for other
 categories, as in the other figures.}

@@ -75,10 +75,10 @@ test_that("cpb_cols errors on an out-of-range index", {
   expect_error(cpb_cols(0), "out of range")
 })
 
-test_that("the extended palette has 22 colours, led by the house nine", {
+test_that("the extended palette has 20 colours, led by the house nine", {
   withr::local_options(warn = -1) # the extended palette warns, tested below
-  ext <- cpb_pal("extended")(22)
-  expect_length(ext, 22)
+  ext <- cpb_pal("extended")(20)
+  expect_length(ext, 20)
   expect_equal(anyDuplicated(toupper(ext)), 0L)
   expect_equal(cpb_pal("extended")(9), cpb_pal("qualitative")(9))
   expect_equal(cpb_pal("extended")(3), cpb_pal("qualitative")(3))
@@ -139,8 +139,8 @@ test_that("more levels than a palette has: recycling warns", {
 
 test_that("cpb_cols() with no arguments keeps the extended colour names", {
   withr::local_options(warn = -1)
-  expect_equal(names(cpb_cols(palette = "extended"))[c(1, 11, 20, 22)],
-               c("mauvelous", "apple", "kaitoke_green", "wewak"))
+  expect_equal(names(cpb_cols(palette = "extended"))[c(1, 11, 20)],
+               c("mauvelous", "apple", "kaitoke_green"))
   expect_equal(names(cpb_cols(1:2, palette = "extended")), c("1", "2"))
 })
 
@@ -191,9 +191,11 @@ test_that("the kansrijk palette is as expected", {
   expect_equal(cpb_pal("kansrijk")(8), unname(kans))
   expect_warning(cpb_pal("kansrijk")(9), "recycling")
   expect_equal(cpb_cols("sun", palette = "kansrijk"), kans["sun"])
-  # its colours are in the extended palette too
+  # flirt and wewak are only in kansrijk, the others are in extended too
   ext <- suppressWarnings(cpb_cols(palette = "extended"))
-  expect_equal(ext[names(kans)], kans)
+  expect_false(any(c("flirt", "wewak") %in% names(ext)))
+  shared <- setdiff(names(kans), c("flirt", "wewak"))
+  expect_equal(ext[shared], kans[shared])
 })
 
 test_that("kansrijk works in a figure, by name and with a second axis", {

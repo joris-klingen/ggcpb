@@ -163,7 +163,7 @@ the thin strokes of the published CPB distributional figures.}
 \item{palette}{CPB palette to use for \code{fill}; one of
 \code{"qualitative"} (default), \code{"sequential"}
 (pink ramp), \verb{\\"blues\\"} (blue ramp) or \verb{\\"extended\\"}
-(22 categorical colours) or \code{"kansrijk"}
+(20 categorical colours) or \code{"kansrijk"}
 (8 colours).}
 
 \item{colour_index}{Which house colours the series get, as for

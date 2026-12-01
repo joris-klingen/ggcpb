@@ -20,9 +20,9 @@ cpb_colors <- c(
 cpb_series_order_few <- c(6, 2, 8)
 cpb_series_order <- c(6, 5, 2, 1, 8, 4, 3, 7, 9)
 
-# extended categorical palette: 22 colours ----
+# extended categorical palette: 20 colours ----
 # The nine house colours in exactly the order of cpb_colors, so position
-# n is the same colour in both palettes, then thirteen more, ordered so the
+# n is the same colour in both palettes, then eleven more, ordered so the
 # next series stay easy to tell apart. Series cycle through the first nine
 # in the same order as in the qualitative palette.
 # Named, so cpb_cols("apple", palette = "extended") works; the NA colour
@@ -35,16 +35,17 @@ cpb_colors_extended <- c(
   sun = "#FBAD1D", apple = "#43B546", scarlet_gum = "#401663",
   orange = "#FA6B09", turquoise = "#16A08C", purple1 = "#5A5895",
   cerulean = "#00aeef", crimson = "#DC143C", green2 = "#A1C720",
-  leather = "#8B5E4F", kaitoke_green = "#00421C", flirt = "#B6006D",
-  wewak = "#F099C1",
+  leather = "#8B5E4F", kaitoke_green = "#00421C",
   na = "lightgrey"
 )
 
 # kansrijk: 8 colours ----
-# The palette "kansrijk" in its order. All of them are in the extended palette too.
+# The palette "kansrijk" in its order. Six of the colours are also in the
+# extended palette. Flirt and wewak are unique to this palette. 
 cpb_colors_kansrijk <- c(
-  cpb_colors_extended[c("cerulean", "flirt", "sun", "scarlet_gum", "apple",
-                        "leather", "kaitoke_green", "wewak")],
+  cerulean = "#00aeef", flirt = "#B6006D", sun = "#FBAD1D",
+  scarlet_gum = "#401663", apple = "#43B546", leather = "#8B5E4F",
+  kaitoke_green = "#00421C", wewak = "#F099C1",
   na = "lightgrey"
 )
 

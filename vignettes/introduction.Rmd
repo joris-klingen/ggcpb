@@ -631,11 +631,11 @@ This donut uses colours from the qualitative (default) palette. This whole palet
 
 ## Extended colour palette for testing only
 
-The extended palette has 22 colours. It adds 13 colours to the qualitative palette.
+The extended palette has 20 colours. It adds 11 colours to the qualitative palette.
 Only the first nine follow the Rijkshuisstijl. To get these nine, use palette **qualitative**.
 In the extended palette they have the same order as in the qualitative palette.
 You may use these nine colours in a publication.
-You may not use the other thirteen in a publication, unless you use them through the palette **kansrijk**.
+You may not use the other eleven in a publication, unless you use them through the palette **kansrijk**.
 Use them to explore or to test a figure.
 The names under the colours are the names in `cpb_cols(palette = "extended")`.
 The number between brackets is the position of the colour.

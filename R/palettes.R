@@ -15,9 +15,9 @@
 #' @param palette One of `"qualitative"` (the primary 9-colour discrete
 #'   palette), `"sequential"` (the 6-colour light-to-dark pink ramp), or
 #'   `"blues"` (the 6-colour light-to-dark blue ramp for classed fills),
-#'   `"extended"` (22 categorical colours: the nine of
+#'   `"extended"` (20 categorical colours: the nine of
 #'   `"qualitative"` first, in the same positions as in [cpb_cols()],
-#'   then thirteen more), or `"kansrijk"` (the 8 colours of the palette
+#'   then eleven more), or `"kansrijk"` (the 8 colours of the palette
 #'   "kansrijk", in its order). Use `"extended"` for testing
 #'   only, not for publication: it gives a warning. The default is
 #'   `"qualitative"`.
@@ -91,7 +91,7 @@ cpb_pal <- function(palette = c("qualitative", "sequential", "blues",
           "cpb_pal(): the '", palette, "' palette only has ", length(cols),
           " colours; recycling to fill ", n, " requested levels.",
           if (!identical(palette, "extended")) {
-            ' Use palette = "extended" (for testing only) for up to 22 colours.'
+            ' Use palette = "extended" (for testing only) for up to 20 colours.'
           },
           call. = FALSE
         )
