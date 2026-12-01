@@ -82,7 +82,7 @@ literal_examples <- c(
   value_axis       = "bottom",
   sec_at           = "0;50;100",
   legend_nrow      = "2",
-  legend_spacing   = "more room",
+  legend_spacing   = "compact",
   x_lim_follow_data = "TRUE",
   panel_size       = "1.8",
   zero_indicator   = "TRUE",
@@ -189,10 +189,11 @@ descriptions <- c(
   legend_ncol = "The number of columns of the legend.",
   legend_nrow = "The number of rows of the legend.",
   legend_spacing = paste0(
-    "The room for a bottom legend: compact (as in the publications) or ",
-    "more room (the plot area 2.3 cm above the bottom edge). A number ",
-    "from 0 to 3 keeps the room of that many legend rows, with or without ",
-    "a legend, so figures side by side with the same number line up."
+    "The room for a bottom legend: nicerplot (2.3 cm below the plot ",
+    "area) or compact (1.6 cm, 1.8 cm for 3 legend rows). A number ",
+    "from 0 to 3 keeps the compact room of that many legend rows, with ",
+    "or without a legend, so figures side by side with the same number ",
+    "line up."
   ),
   facet = paste0(
     "The column that splits the figure into panels. The number of ",

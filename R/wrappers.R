@@ -44,7 +44,7 @@ cpb_wrapper_layout <- function(p, env = parent.frame()) {
               " rows. Further items go into the next column.", call. = FALSE)
     }
     spacing <- cpb_legend_spacing_arg(
-      get0("legend_spacing", envir = env, ifnotfound = "compact")
+      get0("legend_spacing", envir = env, ifnotfound = "nicerplot")
     )
     attr(p, "cpb_legend") <- get("legend", envir = env)
     attr(p, "cpb_legend_grid") <- list(ncol = get0("legend_ncol", envir = env),
@@ -80,7 +80,7 @@ cpb_group_positions <- function(cats, groups, gap = 0.8) {
 
 # The bold group names under a grouped category axis, centred 0.5 cm
 # below the tick marks the category labels hang from. That keeps them
-# clear of the legend, whose first row is centred 0.8 cm below the axis.
+# clear of the legend, whose first row is centred 1 cm below the axis.
 # Category labels wrapped over more lines push the names down by those
 # lines' height.
 # @noRd
@@ -1595,18 +1595,20 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   passed to `guide_legend(nrow = )`. Combine with `legend_ncol` to
 #'   pin both dimensions of the grid at once. `NULL` (default) keeps
 #'   the house 3 rows.
-#' @param legend_spacing Room for a bottom legend. `"compact"` (default)
-#'   follows nicerplot and the published figures: the first legend row
-#'   0.8 cm below the plot area, and the plot area 1.6 cm above the
-#'   figure's bottom edge, or 1.8 cm when the legend needs a third row.
-#'   Prefer at most 2 rows. `"more room"` keeps a fixed 2.3 cm below the
-#'   plot area, the legend starting 1 cm below it, e.g. for tall or
-#'   wrapped category labels. A number from `0` to `3` reserves the
-#'   compact room of that many legend rows, whether the figure has a
-#'   legend or not (`legend = "none"` included), so figures shown side
-#'   by side with the same number get plot areas that line up: e.g. `3`
-#'   for a figure without a legend next to one with a 3-row legend. `0`
-#'   is the room of a figure without a legend (1.25 cm).
+#' @param legend_spacing Room for a bottom legend. `"nicerplot"` (default)
+#'   follows nicerplot's defaults: the plot area 2.3 cm above the
+#'   figure's bottom edge, the first legend row centred 1.3 cm above that
+#'   edge, rows 0.315 cm apart. `"compact"` takes less room, as in the
+#'   publication "Zicht op zzp'ers" (2025): the first legend row 0.8 cm
+#'   below the plot area, and the plot area 1.6 cm above the bottom
+#'   edge, or 1.8 cm when the legend needs a third row. A number from
+#'   `0` to `3` reserves the compact room of that many legend rows,
+#'   whether the figure has a legend or not (`legend = "none"`
+#'   included), so compact figures side by side line up: e.g. `3` for a
+#'   figure without a legend next to one with a 3-row legend. `0` is the
+#'   room of a figure without a legend (1.25 cm). With `"nicerplot"`,
+#'   `legend = "filled-empty"` keeps the legend's room on a figure
+#'   without a legend.
 #' @param facet Optional column (tidy eval) to facet by. Facets follow
 #'   the house convention: the facet title is a bold
 #'   strip *below* each panel, and every panel is a complete
@@ -1698,7 +1700,7 @@ cpb_col <- function(data, x, y, fill = NULL,
                     reverse_legend = FALSE,
                     legend_ncol = NULL,
                     legend_nrow = NULL,
-                    legend_spacing = c("compact", "more room"),
+                    legend_spacing = c("nicerplot", "compact"),
                     facet = NULL,
                     facet_ncol = NULL,
                     facet_scales = "fixed",
@@ -2067,7 +2069,7 @@ cpb_area <- function(data, x, y, fill,
                      reverse_legend = FALSE,
                      legend_ncol = NULL,
                      legend_nrow = NULL,
-                     legend_spacing = c("compact", "more room"),
+                     legend_spacing = c("nicerplot", "compact"),
                      facet = NULL,
                      facet_ncol = NULL,
                      facet_scales = "fixed",
@@ -2320,7 +2322,7 @@ cpb_line <- function(data, x, y, colour = NULL,
                      reverse_legend = FALSE,
                      legend_ncol = NULL,
                      legend_nrow = NULL,
-                     legend_spacing = c("compact", "more room"),
+                     legend_spacing = c("nicerplot", "compact"),
                      facet = NULL,
                      facet_ncol = NULL,
                      facet_scales = "fixed",
@@ -2800,7 +2802,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
                     reverse_legend = FALSE,
                     legend_ncol = NULL,
                     legend_nrow = NULL,
-                    legend_spacing = c("compact", "more room"),
+                    legend_spacing = c("nicerplot", "compact"),
                     zeroline = NULL,
                     minor = FALSE,
                     ticks = TRUE,
@@ -3331,7 +3333,7 @@ cpb_scatter <- function(data, x, y, colour = NULL,
                         reverse_legend = FALSE,
                         legend_ncol = NULL,
                         legend_nrow = NULL,
-                        legend_spacing = c("compact", "more room"),
+                        legend_spacing = c("nicerplot", "compact"),
                         facet = NULL,
                         facet_ncol = NULL,
                         facet_scales = "fixed",
@@ -3554,7 +3556,7 @@ cpb_hist <- function(data, x, fill = NULL,
                      reverse_legend = FALSE,
                      legend_ncol = NULL,
                      legend_nrow = NULL,
-                     legend_spacing = c("compact", "more room"),
+                     legend_spacing = c("nicerplot", "compact"),
                      facet = NULL,
                      facet_ncol = NULL,
                      facet_scales = "fixed",
@@ -3840,7 +3842,7 @@ cpb_dot <- function(data, x, y, lower, upper,
                     reverse_legend = FALSE,
                     legend_ncol = NULL,
                     legend_nrow = NULL,
-                    legend_spacing = c("compact", "more room"),
+                    legend_spacing = c("nicerplot", "compact"),
                     facet = NULL,
                     facet_ncol = NULL,
                     facet_scales = "fixed",
@@ -4185,7 +4187,7 @@ cpb_donut <- function(data, fill, y,
                       reverse_legend = FALSE,
                       legend_ncol = NULL,
                       legend_nrow = NULL,
-                      legend_spacing = c("compact", "more room"),
+                      legend_spacing = c("nicerplot", "compact"),
                       legend = "bottom",
                       flush_legend = TRUE,
                       title = NULL,

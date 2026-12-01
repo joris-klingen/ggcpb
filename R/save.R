@@ -483,7 +483,7 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
   }
   has_legend <- !is.null(items) || identical(legend, "filled-empty")
   spacing <- cpb_legend_spacing_arg(
-    if (is.null(legend_grid$spacing)) "compact" else legend_grid$spacing
+    if (is.null(legend_grid$spacing)) "nicerplot" else legend_grid$spacing
   )
   # a number of rows reserves their compact room, legend or not
   reserve <- if (is.numeric(spacing)) spacing else NULL

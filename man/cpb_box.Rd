@@ -55,7 +55,7 @@ cpb_box(
   reverse_legend = FALSE,
   legend_ncol = NULL,
   legend_nrow = NULL,
-  legend_spacing = c("compact", "more room"),
+  legend_spacing = c("nicerplot", "compact"),
   zeroline = NULL,
   minor = FALSE,
   ticks = TRUE,
@@ -346,18 +346,20 @@ passed to \code{guide_legend(nrow = )}. Combine with \code{legend_ncol} to
 pin both dimensions of the grid at once. \code{NULL} (default) keeps
 the house 3 rows.}
 
-\item{legend_spacing}{Room for a bottom legend. \code{"compact"} (default)
-follows nicerplot and the published figures: the first legend row
-0.8 cm below the plot area, and the plot area 1.6 cm above the
-figure's bottom edge, or 1.8 cm when the legend needs a third row.
-Prefer at most 2 rows. \code{"more room"} keeps a fixed 2.3 cm below the
-plot area, the legend starting 1 cm below it, e.g. for tall or
-wrapped category labels. A number from \code{0} to \code{3} reserves the
-compact room of that many legend rows, whether the figure has a
-legend or not (\code{legend = "none"} included), so figures shown side
-by side with the same number get plot areas that line up: e.g. \code{3}
-for a figure without a legend next to one with a 3-row legend. \code{0}
-is the room of a figure without a legend (1.25 cm).}
+\item{legend_spacing}{Room for a bottom legend. \code{"nicerplot"} (default)
+follows nicerplot's defaults: the plot area 2.3 cm above the
+figure's bottom edge, the first legend row centred 1.3 cm above that
+edge, rows 0.315 cm apart. \code{"compact"} takes less room, as in the
+publication "Zicht op zzp'ers" (2025): the first legend row 0.8 cm
+below the plot area, and the plot area 1.6 cm above the bottom
+edge, or 1.8 cm when the legend needs a third row. A number from
+\code{0} to \code{3} reserves the compact room of that many legend rows,
+whether the figure has a legend or not (\code{legend = "none"}
+included), so compact figures side by side line up: e.g. \code{3} for a
+figure without a legend next to one with a 3-row legend. \code{0} is the
+room of a figure without a legend (1.25 cm). With \code{"nicerplot"},
+\code{legend = "filled-empty"} keeps the legend's room on a figure
+without a legend.}
 
 \item{zeroline}{If \code{TRUE}, draw a solid black line at zero on the
 value axis underneath the boxes. \code{NULL} (default) draws it
