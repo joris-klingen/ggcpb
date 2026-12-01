@@ -86,16 +86,6 @@ without showtext.
 }
 }
 
-\section{Screen and export}{
-
-A figure printed to a screen device -- RStudio's plot pane, or R's
-own window -- is drawn in that device's built-in font, so it shows
-whatever the pane's graphics backend can find. Files written with
-\code{\link[=save_cpb]{save_cpb()}} always get the house font. Set
-\code{options(ggcpb.screen_font = "house")} to draw the house font on
-screen as well (e.g. with RStudio's AGG backend).
-}
-
 \section{The showtext DPI gotcha}{
 
 showtext rasterises text at a DPI it is told about, \emph{not} the one the

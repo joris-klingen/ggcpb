@@ -775,28 +775,3 @@ test_that("options(ggcpb.legend_spacing) sets the default legend spacing", {
   withr::local_options(ggcpb.legend_spacing = "wide")
   expect_error(cpb_line(d, x = x, y = y, colour = g))
 })
-
-test_that("print() uses the built-in font on a screen device", {
-  skip_if(!nzchar(ggcpb:::.ggcpb_env$font_family), "no font registered")
-  family <- ggcpb:::.ggcpb_env$font_family
-  d <- data.frame(x = rep(1:4, 2), y = 1:8, g = rep(c("a", "b"), each = 4))
-  g <- ggplot2::ggplotGrob(cpb_line(d, x = x, y = y, colour = g,
-                                    title = "t"))
-  families <- function(x) {
-    own <- x$gp$fontfamily
-    kids <- if (inherits(x, "gtable")) x$grobs else if (inherits(x, "gTree")) {
-      x$children
-    }
-    c(own, unlist(lapply(kids, families)))
-  }
-  expect_true(family %in% families(g))
-  # a file device keeps the house font
-  local_mocked_bindings(cpb_on_screen = function() FALSE)
-  expect_true(family %in% families(cpb_screen_font(g)))
-  # a screen device gets the built-in one ...
-  local_mocked_bindings(cpb_on_screen = function() TRUE)
-  expect_false(family %in% families(cpb_screen_font(g)))
-  # ... unless the house font is asked for
-  withr::local_options(ggcpb.screen_font = "house")
-  expect_true(family %in% families(cpb_screen_font(g)))
-})

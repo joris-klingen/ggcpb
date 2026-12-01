@@ -299,14 +299,6 @@ cpb_register_family <- function(family, faces, windows_device = TRUE) {
 #' * The modern devices (`ragg::agg_png()`, `svglite`, the RStudio
 #'   `AGG` pane) consult \pkg{systemfonts} and need neither.
 #'
-#' @section Screen and export:
-#' A figure printed to a screen device -- RStudio's plot pane, or R's
-#' own window -- is drawn in that device's built-in font, so it shows
-#' whatever the pane's graphics backend can find. Files written with
-#' [save_cpb()] always get the house font. Set
-#' `options(ggcpb.screen_font = "house")` to draw the house font on
-#' screen as well (e.g. with RStudio's AGG backend).
-#'
 #' @section The showtext DPI gotcha:
 #' showtext rasterises text at a DPI it is told about, *not* the one the
 #' device is using. If the two disagree, text comes out too large or too
