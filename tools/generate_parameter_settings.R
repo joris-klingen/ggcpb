@@ -169,8 +169,8 @@ descriptions <- c(
     "many labels as ticks (see sec_at)."
   ),
   palette = paste0(
-    "The colour set used for the categories. `kansrijk` has the colours ",
-    "of that palette in nicerplot. `extended` is for testing only, not ",
+    "The colour set used for the categories. `kansrijk` is a nominal palette. ",
+    "`extended` is for testing only, not ",
     "for publication. In map a blank chooses: sequential for the classes ",
     "of `cut`, qualitative for other categories."
   ),
@@ -204,9 +204,13 @@ descriptions <- c(
   ),
   forecast_label = "The word shown in the forecast area.",
   reverse_legend = paste0(
-    "TRUE reverses the legend order and FALSE keeps it. In map a blank ",
-    "chooses: classes on sequential or blues in a vertical legend run from ",
-    "high at the top to low at the bottom."
+     "TRUE reverses the order of the legend and FALSE keeps it. By default ",
+    "the legend lists the series in their original order. In cpb_map you ",
+    "can leave it empty. Then cpb_map decides. With the palette sequential ",
+    "or blues and a vertical legend, the classes run from high at the top ",
+    "to low at the bottom. Classes made with cut get the palette ",
+    "sequential by default. Text classes get qualitative unless you set ",
+    "the palette yourself."
   ),
   legend_ncol = "The number of columns of the legend.",
   legend_nrow = "The number of rows of the legend.",

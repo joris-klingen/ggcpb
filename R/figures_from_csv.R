@@ -506,13 +506,10 @@ cpb_import_write_log <- function(params_csv, data_dir, entries,
         },
         if (length(e$warnings)) paste0("  - warning: ", e$warnings)
       )
-      if (!length(issues)) {
-        paste0(head_line, " no issues")
-      } else {
-        c(head_line, issues)
-      }
+      # Figures without issues are not logged. Only the summary counts them.
+      if (length(issues)) c(head_line, issues)
     }
-    c(lines, "")
+    if (length(lines)) c(lines, "")
   }))
 
   n_skipped <- sum(vapply(entries, function(e) e$status == "skipped",

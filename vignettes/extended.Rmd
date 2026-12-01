@@ -282,8 +282,8 @@ first.
 
 ## James style
 
-`james` is the box of the old James plotter. It has no border, and a black
-median that sticks out. The value of the median is printed above it.
+`james` has no border, and a black median that sticks out. 
+The value of the median is printed above it.
 
 ```{r data-box-james}
 groepen <- c("boven 3x modaal", "2 tot 3x modaal", "1,5 tot 2x modaal",
@@ -589,9 +589,6 @@ show_palette("blues")
 ```{r palette-extended, echo = FALSE, dev.args = white, fig.width = 15.5 / 2.54, fig.height = 1.6, out.width = "100%"}
 show_palette("extended", " (for testing only, not for publication)")
 ```
-
-The palette `"kansrijk"` has the colours of the palette with the same name in
-nicerplot.
 
 ## Colours by position
 

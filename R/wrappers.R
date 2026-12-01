@@ -650,7 +650,7 @@ cpb_n_series <- function(values) length(unique(values[!is.na(values)]))
 
 # The colour of the series on the second axis. An explicit sec_colour wins.
 # Otherwise it counts as one more series and takes the next colour of the
-# palette, as in nicerplot: the first colour, in the order the series take
+# palette: the first colour, in the order the series take
 # them, that the primary series do not use. `used` holds the primary colours
 # when they do not come from the palette.
 cpb_sec_colour <- function(sec_colour, palette, n_primary = 1, index = NULL,
@@ -673,8 +673,8 @@ cpb_sec_colour <- function(sec_colour, palette, n_primary = 1, index = NULL,
   if (length(free)) free[[1]] else ordered[[1]]
 }
 
-# The order of a figure, as in nicerplot. A horizontal chart reads from the
-# top down: the first category is at the top and, in a dodge, so is the first
+# A horizontal chart reads from the top down: the first category is
+# at the top and, in a dodge, so is the first
 # series. A stack starts with the first series, at the bottom or at the left.
 
 # Reversed levels, to give the series of a dodge the opposite order.
@@ -1704,7 +1704,7 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   `"raming"`. Use `NULL` (or `""`) for no label.
 #' @param reverse_legend If `TRUE`, reverse the fill legend order via
 #'   `guide_legend(reverse = TRUE)`. The default `FALSE` keeps the order of
-#'   the series, as in nicerplot.
+#'   the series.
 #' @param legend_ncol Number of columns to lay the legend keys out in,
 #'   passed to `guide_legend(ncol = )`. `NULL` (default) keeps
 #'   the house 3 keys per column, filled column by column. A set
@@ -2881,11 +2881,11 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'   * `"ggcpb"` (default): the style already used in CPB
 #'     distributional figures -- capped errorbar whiskers plus an
 #'     outlined box with a median line.
-#'   * `"james"`: the legacy CPB box, a borderless filled box with
+#'   * `"james"`: an alternative box style, a borderless filled box with
 #'     plain (capless) whiskers in the box colour, a black median line
 #'     extending slightly beyond the box, and the median value printed
 #'     above it.
-#'   * `"modern"`: the designer variant of `"james"` -- light-blue box
+#'   * `"modern"`: a variant of `"james"` -- light-blue box
 #'     and whiskers, a thick dark-blue median line, the median value
 #'     in bold above it and the p25/p75 values printed below the box
 #'     ends.

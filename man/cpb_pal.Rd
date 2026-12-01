@@ -16,7 +16,7 @@ palette), \code{"sequential"} (the 6-colour light-to-dark pink ramp), or
 \code{"extended"} (22 categorical colours: the nine of
 \code{"qualitative"} first, in the same positions as in \code{\link[=cpb_cols]{cpb_cols()}},
 then thirteen more), or \code{"kansrijk"} (the 8 colours of the palette
-"kansrijk" of nicerplot, in its order). Use \code{"extended"} for testing
+"kansrijk", in its order). Use \code{"extended"} for testing
 only, not for publication: it gives a warning. The default is
 \code{"qualitative"}.
 Ramps are interpolated to any number of levels.}
@@ -41,7 +41,7 @@ functions to set it instead.
 }
 \details{
 For \code{"qualitative"} and \code{"extended"} the order of the colours
-follows nicerplot and depends on \code{n}. Fewer than four colours are blue,
+depends on \code{n}. Fewer than four colours are blue,
 magenta and taupe. Four or more are blue, light blue, magenta, light
 pink, taupe, beige, wine red, dark blue and dark brown. A reversed
 palette starts at the end of that list of nine.

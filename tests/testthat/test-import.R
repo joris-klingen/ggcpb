@@ -112,7 +112,7 @@ test_that("figures_from_csv always (over)writes a run log next to params_csv", {
 
   expect_true(file.exists(log_path))
   log_text <- paste(readLines(log_path), collapse = "\n")
-  expect_match(log_text, "Figure 1 \"Eerste \\[data.csv\\]\"")
+  expect_no_match(log_text, "Figure 1")
   expect_match(log_text, "skipped \\(create = n\\)")
   expect_match(log_text, "2 figure\\(s\\) read, 1 skipped, 1 built")
 })
@@ -644,10 +644,7 @@ test_that("a warning while a figure is built has the figure number, logged", {
     paste0("Figure 2 \"extended_test \\[data.csv\\]\" \\(plot_type = line\\):",
            "\n  - warning: palette = \"extended\"")
   )
-  expect_match(
-    log,
-    "Figure 1 \"gewoon \\[data.csv\\]\" \\(plot_type = line\\): no issues"
-  )
+  expect_no_match(log, "Figure 1")
   expect_match(log, "1 issue\\.")
 })
 

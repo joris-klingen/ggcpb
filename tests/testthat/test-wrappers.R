@@ -2573,7 +2573,7 @@ test_that("an option sets the legend of every figure at once", {
   expect_equal(p2$theme$legend.position, "bottom")
 })
 
-# the order of a figure, as in nicerplot
+# the order of a figure
 
 abc <- data.frame(x = rep(c("x1", "x2"), each = 3), v = 1:6,
                   g = factor(rep(c("A", "B", "C"), 2)))
@@ -2708,7 +2708,7 @@ test_that("the second axis avoids the colours of colour_index", {
   expect_equal(sec_hex(p), "#000000")
 })
 
-test_that("cpb_dot: one series is blue, as in nicerplot", {
+test_that("cpb_dot: one series is blue", {
   p <- cpb_dot(n_groups(1), x = x, y = y, lower = y, upper = y)
   expect_equal(unique(ggplot2::ggplot_build(p)$data[[2]]$colour), hex(6))
 })

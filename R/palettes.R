@@ -18,12 +18,12 @@
 #'   `"extended"` (22 categorical colours: the nine of
 #'   `"qualitative"` first, in the same positions as in [cpb_cols()],
 #'   then thirteen more), or `"kansrijk"` (the 8 colours of the palette
-#'   "kansrijk" of nicerplot, in its order). Use `"extended"` for testing
+#'   "kansrijk", in its order). Use `"extended"` for testing
 #'   only, not for publication: it gives a warning. The default is
 #'   `"qualitative"`.
 #'   Ramps are interpolated to any number of levels.
 #' @details For `"qualitative"` and `"extended"` the order of the colours
-#'   follows nicerplot and depends on `n`. Fewer than four colours are blue,
+#'   depends on `n`. Fewer than four colours are blue,
 #'   magenta and taupe. Four or more are blue, light blue, magenta, light
 #'   pink, taupe, beige, wine red, dark blue and dark brown. A reversed
 #'   palette starts at the end of that list of nine.
@@ -67,10 +67,8 @@ cpb_pal <- function(palette = c("qualitative", "sequential", "blues",
       if (isTRUE(reverse)) rev(out) else out
     })
   }
-  # the qualitative and extended swatches are stored in their own (CPB
-  # source-script) order; series cycle through them in the order of
-  # nicerplot, which depends on the number of series. cpb_cols() below
-  # deliberately keeps the raw order, because it and the `index =` argument
+  # the qualitative and extended swatches are stored in their own order.
+  # cpb_cols() below deliberately keeps the raw order, because it and the `index =` argument
   # address swatches by position.
   by_series <- palette %in% c("qualitative", "extended")
   swatches <- cols

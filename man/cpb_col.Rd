@@ -303,7 +303,7 @@ two bars (e.g. \code{2025.5}) so no bar is cut.}
 
 \item{reverse_legend}{If \code{TRUE}, reverse the fill legend order via
 \code{guide_legend(reverse = TRUE)}. The default \code{FALSE} keeps the order of
-the series, as in nicerplot.}
+the series.}
 
 \item{legend_ncol}{Number of columns to lay the legend keys out in,
 passed to \code{guide_legend(ncol = )}. \code{NULL} (default) keeps

@@ -118,11 +118,11 @@ widths; defaults to \code{0.7}.}
 \item \code{"ggcpb"} (default): the style already used in CPB
 distributional figures -- capped errorbar whiskers plus an
 outlined box with a median line.
-\item \code{"james"}: the legacy CPB box, a borderless filled box with
+\item \code{"james"}: an alternative box style, a borderless filled box with
 plain (capless) whiskers in the box colour, a black median line
 extending slightly beyond the box, and the median value printed
 above it.
-\item \code{"modern"}: the designer variant of \code{"james"} -- light-blue box
+\item \code{"modern"}: a variant of \code{"james"} -- light-blue box
 and whiskers, a thick dark-blue median line, the median value
 in bold above it and the p25/p75 values printed below the box
 ends.

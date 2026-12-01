@@ -1,7 +1,7 @@
 # test-palettes.R ----
 
-test_that("cpb_pal follows the series order of nicerplot", {
-  # four or more series: the palette "cpb" of nicerplot
+test_that("cpb_pal follows the series order", {
+  # four or more series: the qualitative palette
   nine <- c(
     "#005faf", "#87d2ff", "#e6006e", "#F596AF", "#96827d",
     "#d7c8c8", "#820050", "#193c69", "#64504b"
@@ -177,7 +177,7 @@ test_that("cpb_cols() finds the colours of the qualitative palette by name", {
   expect_equal(names(cpb_cols(1:2)), c("1", "2"))
 })
 
-test_that("the kansrijk palette is the one of nicerplot", {
+test_that("the kansrijk palette is as expected", {
   kans <- c(
     cerulean = "#00aeef", flirt = "#B6006D", sun = "#FBAD1D",
     scarlet_gum = "#401663", apple = "#43B546", leather = "#8B5E4F",

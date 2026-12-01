@@ -11,8 +11,7 @@ cpb_colors <- c(
   "#005faf", "#193c69", "#96827d", "#64504b", "lightgrey"
 )
 
-# The order of the series colours, as in nicerplot (james-base-settings.xlsx,
-# sheet "color"). Fewer than four series take its palette "cpb_3": blue,
+# The order of the series colours. Fewer than four series take its palette "cpb_3": blue,
 # magenta, taupe. Four or more take its palette "cpb": blue, light blue,
 # magenta, light pink, taupe, beige, wine red, dark blue, dark brown. The
 # swatch vector above stays in its own order, because cpb_cols() and the
@@ -42,8 +41,7 @@ cpb_colors_extended <- c(
 )
 
 # kansrijk: 8 colours ----
-# The palette "kansrijk" of nicerplot (james-base-settings.xlsx, sheet
-# "color"), in its order. All of them are in the extended palette too.
+# The palette "kansrijk" in its order. All of them are in the extended palette too.
 cpb_colors_kansrijk <- c(
   cpb_colors_extended[c("cerulean", "flirt", "sun", "scarlet_gum", "apple",
                         "leather", "kaitoke_green", "wewak")],
