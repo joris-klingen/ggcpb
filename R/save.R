@@ -132,8 +132,46 @@ cpb_print_exact <- function(x, newpage = TRUE, vp = NULL) {
     g <- cpb_place_sec_ylab(g, taken$label)
     if (is.null(g)) return(FALSE)
   }
-  grid::grid.draw(g)
+  grid::grid.draw(cpb_screen_font(g))
   TRUE
+}
+
+# The screen devices: RStudio's plot pane and R's own windows. Their
+# fonts depend on the backend and the machine, so a font ggcpb registers
+# from its own folder may not draw there. File devices (save_cpb(),
+# ragg, knitr) are not on the list.
+cpb_screen_devices <- c("RStudioGD", "windows", "quartz", "X11", "X11cairo",
+                        "unigd")
+
+cpb_on_screen <- function() {
+  names(grDevices::dev.cur()) %in% cpb_screen_devices
+}
+
+# On a screen device, draws the text in the device's built-in font
+# instead of the house font, unless options(ggcpb.screen_font = "house").
+# Files saved with save_cpb() always get the house font.
+# @return The grob, with the house family replaced by "" (the device's
+#   default) on a screen device.
+# @noRd
+cpb_screen_font <- function(g) {
+  family <- .ggcpb_env$font_family
+  if (!nzchar(family) ||
+        identical(getOption("ggcpb.screen_font", "builtin"), "house") ||
+        !cpb_on_screen()) {
+    return(g)
+  }
+  swap <- function(x) {
+    if (!is.null(x$gp$fontfamily) && identical(x$gp$fontfamily, family)) {
+      x$gp$fontfamily <- ""
+    }
+    if (inherits(x, "gtable")) {
+      x$grobs <- lapply(x$grobs, swap)
+    } else if (inherits(x, "gTree")) {
+      x$children[] <- lapply(x$children, swap)
+    }
+    x
+  }
+  swap(g)
 }
 
 # The tick-label gap is 1.5% of the figure width. theme_cpb() sets the
