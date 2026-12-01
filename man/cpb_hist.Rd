@@ -146,7 +146,9 @@ figure's bottom edge, the first legend row centred 1.3 cm above that
 edge, rows 0.315 cm apart. \code{"compact"} takes less room, as in the
 publication "Zicht op zzp'ers" (2025): the first legend row 0.8 cm
 below the plot area, and the plot area 1.6 cm above the bottom
-edge, or 1.8 cm when the legend needs a third row. A number from
+edge, or 1.8 cm when the legend needs a third row. A compact legend
+is centred vertically in its room: a single item sits halfway the
+room of 2 rows. A number from
 \code{0} to \code{3} reserves the compact room of that many legend rows,
 whether the figure has a legend or not (\code{legend = "none"}
 included), so compact figures side by side line up: e.g. \code{3} for a

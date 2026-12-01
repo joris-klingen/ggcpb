@@ -428,3 +428,26 @@ test_that("legend_spacing sets the room below the plot area", {
   expect_error(mk(2, legend_spacing = "wide"))
   expect_warning(mk(3, legend_nrow = 4), "capped at 3")
 })
+
+test_that("a compact legend is centred vertically in its room", {
+  skip_if_not_installed("ragg")
+  skip_if_not_installed("png")
+  skip_if_not_installed("withr")
+
+  mk <- function(n, spacing = "compact") {
+    labs <- paste("serie", seq_len(n))
+    df <- data.frame(x = rep(c("a", "b"), each = n),
+                     g = factor(rep(labs, 2), levels = labs),
+                     y = rep(seq_len(n), 2))
+    cpb_col(df, x = x, y = y, fill = g, position = "dodge",
+            colour_index = c(6, 2, 3)[seq_len(n)], title = "t",
+            legend_spacing = spacing)
+  }
+  off <- function(p) legend_key_px(p)$bottom_off
+  line_px <- 0.355 / 2.54 * 96
+  # one item sits half a row lower than the first of two rows ...
+  expect_lte(abs(off(mk(2)) - off(mk(1)) - line_px / 2), 2)
+  # ... and one item in the room of 3 rows sits a full row lower
+  expect_lte(abs(off(mk(1, 3)) -
+                   (off(mk(3)) - line_px)), 2)
+})

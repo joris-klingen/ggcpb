@@ -1605,7 +1605,9 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   edge, rows 0.315 cm apart. `"compact"` takes less room, as in the
 #'   publication "Zicht op zzp'ers" (2025): the first legend row 0.8 cm
 #'   below the plot area, and the plot area 1.6 cm above the bottom
-#'   edge, or 1.8 cm when the legend needs a third row. A number from
+#'   edge, or 1.8 cm when the legend needs a third row. A compact legend
+#'   is centred vertically in its room: a single item sits halfway the
+#'   room of 2 rows. A number from
 #'   `0` to `3` reserves the compact room of that many legend rows,
 #'   whether the figure has a legend or not (`legend = "none"`
 #'   included), so compact figures side by side line up: e.g. `3` for a
