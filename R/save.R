@@ -458,7 +458,9 @@ cpb_legend_grid <- function(items, rows, x, y,
 # and right-aligned 0.45 cm from the figure's right edge. The legend is
 # laid out on the legend grid (cpb_legend_grid()), its first row centred
 # 0.8 cm below the plot area by default. A caption is drawn as a
-# footnote, bottom right. `legend` is the wrapper's legend argument: "bottom", "none",
+# footnote, bottom right. X tick labels taller than one line (wrapped
+# or rotated) push the x-title down, and the legend as far as needed to
+# keep it 0.18 cm below them; the plot area moves up by the same. `legend` is the wrapper's legend argument: "bottom", "none",
 # or "filled-empty" (the legend's space kept, but empty). Facet strips
 # below the plot area push all of it down by their own height. NULL for
 # any other legend position, which keeps ggplot2's own layout.
@@ -480,9 +482,13 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
     NULL
   }
   has_legend <- !is.null(items) || identical(legend, "filled-empty")
-  spacing <- cpb_legend_spacings[[cpb_legend_spacing_arg(
-    if (is.null(legend_grid$spacing)) "compact" else legend_grid$spacing
-  )]]
+  spacing <- cpb_legend_spacing_arg(
+    if (is.null(legend_grid$spacing)) "standard" else legend_grid$spacing
+  )
+  # a number of rows reserves their compact room, legend or not
+  reserve <- if (is.numeric(spacing)) spacing else NULL
+  spacing <- cpb_legend_spacings[[if (is.null(reserve)) spacing else
+                                    "compact"]]
   title <- if (is.list(items)) attr(items, "title") else NULL
   # legend_nrow, else enough rows for legend_ncol columns, else 3; a
   # legend title takes the first row, leaving at most 2 for the items
@@ -503,8 +509,17 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
   } else {
     min(rows, if (is.null(legend_grid$nrow)) 2 else legend_grid$nrow)
   }
-  south <- if (has_legend) {
-    spacing$south[max(1, min(used, cpb_legend_per_column))]
+  if (!has_legend) used <- 0
+  if (!is.null(reserve)) {
+    if (used > reserve) {
+      warning("The legend needs ", used, " rows, more than `legend_spacing = ",
+              reserve, "` reserves, so the plot area no longer lines up ",
+              "with figures that use that setting.", call. = FALSE)
+    }
+    used <- max(used, reserve)
+  }
+  south <- if (used > 0) {
+    spacing$south[min(used, cpb_legend_per_column)]
   } else {
     cpb_margin_south_no_legend_cm
   }
@@ -528,7 +543,20 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
   } else {
     cm(0)
   }
-  g$heights[last] <- max(cm(0), total + strip_h - kept_h)
+  # x tick labels taller than one line (wrapped, rotated) push the
+  # x-title down by their extra height, and the legend as far as it
+  # takes to keep 0.18 cm between the labels and the legend keys, as in
+  # nicerplot. The plot area moves up by as much as the legend moves down.
+  axis_rows <- below[kept & !strips & below != last]
+  axis_h <- if (length(axis_rows)) sum(g$heights[axis_rows]) else cm(0)
+  xlab_shift <- max(cm(0), axis_h - cm(cpb_x_lab_line_cm))
+  key_top <- spacing$top - cpb_legend_symbol_cm(spacing$line)[["height"]] / 2
+  shift <- if (used > 0) {
+    max(cm(0), axis_h - cm(key_top - cpb_x_lab_legend_gap_cm))
+  } else {
+    xlab_shift
+  }
+  g$heights[last] <- max(cm(0), total + shift + strip_h - kept_h)
 
   region <- function(g, grob, name) {
     gtable::gtable_add_grob(g, grob, t = panel_b + 1, b = last, l = 1,
@@ -545,7 +573,8 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
         g,
         grid::textGrob(
           text$label, x = grid::unit(1, "npc") - cm(cpb_labels_margin_cm),
-          y = grid::unit(1, "npc") - cm(cpb_x_title_cm) - strip_h,
+          y = grid::unit(1, "npc") - cm(cpb_x_title_cm) - strip_h -
+            xlab_shift,
           hjust = 1, vjust = 0.5, gp = text$gp
         ),
         "cpb-xlab"
@@ -578,7 +607,7 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
     g$grobs[[box_i]] <- ggplot2::zeroGrob()
     x <- cm(cpb_labels_margin_cm)
     line <- spacing$line
-    y <- grid::unit(1, "npc") - cm(spacing$top - line / 2) - strip_h
+    y <- grid::unit(1, "npc") - cm(spacing$top - line / 2) - strip_h - shift
     if (is.list(items) && length(items)) {
       if (!is.null(title)) {
         g <- region(

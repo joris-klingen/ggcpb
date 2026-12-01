@@ -510,7 +510,7 @@ test_that("save_cpb never triggers the warning of print.cpb_plot()", {
   expect_no_warning(save_cpb(path2, m, page = "half", height = 3))
 })
 
-test_that("the plot area ends 1.6 cm (1.25 without legend) above the bottom", {
+test_that("the plot area ends 2.3 cm (1.25 without legend) above the bottom", {
   ragg::agg_png(withr::local_tempfile(fileext = ".png"))
   withr::defer(grDevices::dev.off())
   below_cm <- function(p) {
@@ -522,19 +522,62 @@ test_that("the plot area ends 1.6 cm (1.25 without legend) above the bottom", {
     sum(h[(max(g$layout$b[grepl("^panel", g$layout$name)]) + 1):length(h)])
   }
   d <- data.frame(x = rep(1:4, 2), y = 1:8, g = rep(c("a", "b"), each = 4))
-  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g)), 1.6,
-               tolerance = 1e-6)
-  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
-                                 legend = "filled-empty")), 1.6,
-               tolerance = 1e-6)
-  # a third legend row takes 1.8 cm; "more room" keeps the old 2.3 cm
   d3 <- data.frame(x = rep(1:4, 3), y = 1:12, g = rep(c("a", "b", "c"),
                                                       each = 4))
-  expect_equal(below_cm(cpb_line(d3, x = x, y = y, colour = g)), 1.8,
+  # "standard" (default, as nicerplot): 2.3 cm, whatever the number of legend rows
+  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g)), 2.3,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d3, x = x, y = y, colour = g)), 2.3,
                tolerance = 1e-6)
   expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
-                                 legend_spacing = "more room")), 2.3,
+                                 legend = "filled-empty")), 2.3,
                tolerance = 1e-6)
+  # "compact": 1.6 cm, 1.8 cm for a third legend row
+  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
+                                 legend_spacing = "compact")), 1.6,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
+                                 legend = "filled-empty",
+                                 legend_spacing = "compact")), 1.6,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d3, x = x, y = y, colour = g,
+                                 legend_spacing = "compact")), 1.8,
+               tolerance = 1e-6)
+  # a number of rows reserves their room, legend or not, so figures with
+  # and without a legend line up
+  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
+                                 legend = "none", legend_spacing = 3)), 1.8,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
+                                 legend = "none", legend_spacing = 2)), 1.6,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
+                                 legend_spacing = 3)), 1.8,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d3, x = x, y = y, colour = g,
+                                 legend_spacing = 3)), 1.8,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
+                                 legend = "none", legend_spacing = 0)), 1.25,
+               tolerance = 1e-6)
+  # a legend that needs more rows than reserved takes them, with a warning
+  expect_warning(
+    expect_equal(below_cm(cpb_line(d3, x = x, y = y, colour = g,
+                                   legend_spacing = 2)), 1.8,
+                 tolerance = 1e-6),
+    "needs 3 rows"
+  )
+  expect_error(cpb_line(d, x = x, y = y, colour = g, legend_spacing = 4),
+               "from 0 to 3")
+  # x tick labels taller than one line push the legend down by their
+  # extra height (compact), or once they would reach it (standard)
+  dc <- data.frame(x = rep(c("een\ntwee\ndrie", "b"), 2), y = 1:4,
+                   g = rep(c("a", "b"), each = 2))
+  tall <- below_cm(cpb_col(dc, x = x, y = y, fill = g,
+                           legend_spacing = "compact"))
+  expect_gt(tall, 1.6 + 0.3)
+  expect_lt(tall, 1.6 + 1)
+  expect_gt(below_cm(cpb_col(dc, x = x, y = y, fill = g)), 2.3)
   expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
                                  legend = "none")), 1.25,
                tolerance = 1e-6)
@@ -627,11 +670,10 @@ test_that("a default cpb_donut is page high, a panel_size sets its height", {
     rows(cpb_donut(d, fill = g, y = v, title = "t"), page = "small"), px(6.8),
     tolerance = 0.005
   )
-  # pinned ring: the fixed top (1.3 cm) + ring + bottom (1.8 cm for its
-  # 3 legend rows)
+  # pinned ring: the fixed top (1.3 cm) + ring + bottom (2.3 cm)
   expect_equal(rows(cpb_donut(d, fill = g, y = v, title = "t",
                               panel_size = 1.8)),
-               px(1.3 + 1.8 * 2.54 + 1.8), tolerance = 0.005)
+               px(1.3 + 1.8 * 2.54 + 2.3), tolerance = 0.005)
 })
 
 test_that("a printed cpb_map has title and bottom legend at the left edge", {
