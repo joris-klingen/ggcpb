@@ -26,7 +26,7 @@ cpb_y_title_cm               <- 0.35 # y-axis titles' centre above the plot area
 cpb_margin_south_no_legend_cm <- 1.25  # plot area to the bottom edge, no legend
 cpb_x_lab_gap_cm              <- 0.15  # plot area to the x tick labels
 cpb_x_lab_line_cm             <- 0.475 # x tick labels of one line, gap included
-cpb_x_lab_legend_gap_cm       <- 0.18  # x tick labels to the legend keys, at least
+cpb_x_lab_legend_gap_cm       <- 0.18  # x tick labels to legend keys, at least
 cpb_x_title_cm                <- 0.6   # plot area to the x-title's centre
 cpb_x_lab_group_cm            <- 0.5   # tick marks to the group names' centre
 cpb_legend_symbol_txt_cm <- 0.15  # legend symbol to its label

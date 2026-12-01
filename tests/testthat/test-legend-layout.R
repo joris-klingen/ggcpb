@@ -415,7 +415,8 @@ test_that("legend_spacing sets the room below the plot area", {
             colour_index = c(6, 2, 3)[seq_len(n)], title = "t", ...)
   }
   off <- function(p) legend_key_px(p)$bottom_off
-  # "standard" (default, as nicerplot): the fixed 2.3 cm, whatever the number of rows
+  # "standard" (default, as nicerplot): the fixed 2.3 cm, whatever the
+  # number of rows
   expect_lte(abs(off(mk(2)) - key_bottom_px), 2)
   expect_lte(abs(off(mk(3)) - key_bottom_px), 2)
   # "compact": the first row centred 0.8 cm below the plot area, which
