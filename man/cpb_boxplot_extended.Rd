@@ -55,6 +55,7 @@ cpb_boxplot_extended(
   reverse_legend = FALSE,
   legend_ncol = NULL,
   legend_nrow = NULL,
+  legend_spacing = c("compact", "more room"),
   minor = FALSE,
   ticks = FALSE,
   flush_legend = TRUE,
@@ -328,6 +329,14 @@ number spreads the keys over that many columns instead.}
 passed to \code{guide_legend(nrow = )}. Combine with \code{legend_ncol} to
 pin both dimensions of the grid at once. \code{NULL} (default) keeps
 the house 3 rows.}
+
+\item{legend_spacing}{Room for a bottom legend. \code{"compact"} (default)
+follows nicerplot and the published figures: the first legend row
+0.8 cm below the plot area, and the plot area 1.6 cm above the
+figure's bottom edge, or 1.8 cm when the legend needs a third row.
+Prefer at most 2 rows. \code{"more room"} keeps a fixed 2.3 cm below the
+plot area, the legend starting 1 cm below it, e.g. for tall or
+wrapped category labels.}
 
 \item{minor, ticks, flush_legend, axis_text_size, grid_linewidth}{Forwarded to \code{\link[=theme_cpb]{theme_cpb()}} for per-figure deviations from the
 house defaults -- documented here rather than left to

@@ -13,7 +13,8 @@
 # Every plot below maps a series to the CPB primary blue
 # (colour 6, #005faf) that ends up as the *first* (top-left) legend entry. The
 # legend is the fixed legend grid (see cpb_figure_bottom()): its first row is
-# centred 1.3 cm above the figure's bottom edge, further
+# centred 0.8 cm below the plot area, which ends 1.6 cm (1.8 cm for a
+# legend of 3 rows) above the figure's bottom edge; further
 # entries go below it (3 per column) and then into new columns to the
 # right. In-panel marks are always indented past the category/axis
 # labels and sit above the legend, while the legend key sits at the
@@ -38,13 +39,17 @@ legend_key_px <- function(p, width = 4, height = 4, dpi = 96) {
 }
 
 # left plot margin (0.45 cm) and legend key height/width
-# (0.25/0.30 cm) in pixels at the 96 dpi the tests render at
+# (0.28/0.30 cm) in pixels at the 96 dpi the tests render at
 margin_px <- 0.45 / 2.54 * 96
-key_h_px  <- 0.25 / 2.54 * 96
+key_h_px  <- 0.8 * 0.355 / 2.54 * 96
 key_w_px  <- 0.30 / 2.54 * 96
-# bottom edge of a first-row rect key: row centre 1.3 cm above the
-# figure's bottom edge, key 0.8 x 0.315 cm tall
-key_bottom_px <- (1.3 - 0.8 * 0.315 / 2) / 2.54 * 96
+# bottom edge of a first-row rect key above the figure's bottom edge, for
+# a legend of `rows` rows: the row centred 0.8 cm below the plot area,
+# the key 0.8 x 0.355 cm tall
+key_bottom_px <- function(rows = 2) {
+  south <- c(1.6, 1.6, 1.8)[pmin(rows, 3)]
+  (south - 0.8 - 0.8 * 0.355 / 2) / 2.54 * 96
+}
 
 test_that("flush legend lands on one pixel across types and labels", {
   skip_if_not_installed("ragg")
@@ -109,8 +114,13 @@ test_that("flush legend lands on one pixel across types and labels", {
 
   rect_lefts <- vapply(rect_pos, `[[`, numeric(1), "left")
   line_lefts <- vapply(line_pos, `[[`, numeric(1), "left")
-  rect_bottoms <- vapply(rect_pos, `[[`, numeric(1), "bottom")
-  line_bottoms <- vapply(line_pos, `[[`, numeric(1), "bottom")
+  # the first key row sits a fixed distance below the plot area, which
+  # sits 0.2 cm higher for the 3 rows of col_five
+  rect_rows <- c(col_vertical = 2, col_horizontal = 2, col_five = 3, box = 2)
+  rect_bottoms <- vapply(rect_pos, `[[`, numeric(1), "bottom_off") -
+    key_bottom_px(rect_rows[names(rect_pos)])
+  line_bottoms <- vapply(line_pos, `[[`, numeric(1), "bottom_off") -
+    key_bottom_px(2)
 
   # one solid left-justified spot per glyph family: rect keys paint
   # their box edge at the plot margin; line keys are the same anchored
@@ -125,9 +135,7 @@ test_that("flush legend lands on one pixel across types and labels", {
   # one solid spot: the first key row is identical whether the legend
   # holds 2 or 5 items, per glyph family ...
   expect_lte(diff(range(rect_bottoms)), 2)
-  expect_lte(abs(mean(vapply(rect_pos,
-                             `[[`, numeric(1), "bottom_off")) - key_bottom_px),
-             2)
+  expect_lte(abs(mean(rect_bottoms)), 2)
   expect_lte(diff(range(line_bottoms)), 2)
   # ... and the families differ by at most half a key (the stroke
   # centring), i.e. the legend *block* itself is anchored
@@ -177,14 +185,16 @@ test_that("legend key pixel is fixed across label length and item count", {
 
   pos <- lapply(c(lab_variants, count_variants), legend_key_px)
   lefts   <- vapply(pos, `[[`, numeric(1), "left")
-  bottoms <- vapply(pos, `[[`, numeric(1), "bottom_off")
+  rows <- c(rep(2, length(lab_variants)), pmin(counts, 3))
+  bottoms <- vapply(pos, `[[`, numeric(1), "bottom_off") - key_bottom_px(rows)
 
   expect_lte(diff(range(lefts)), 1)
   expect_lte(abs(mean(lefts) - margin_px), 2)
-  # the first key row must not move when labels grow or entries are
-  # added: added entries go below it (3 per column), then right
+  # the first key row must not move against the plot area when labels
+  # grow or entries are added: added entries go below it (3 per column),
+  # then right
   expect_lte(diff(range(bottoms)), 2)
-  expect_lte(abs(mean(bottoms) - key_bottom_px), 2)
+  expect_lte(abs(mean(bottoms)), 2)
 })
 
 test_that("legend key pixel is invariant to chart type", {
@@ -399,4 +409,31 @@ test_that("cpb_col keeps the legend order unless reverse_legend is TRUE", {
   expect_false(isTRUE(rev_of()))
   expect_false(isTRUE(rev_of(position = "stack")))
   expect_true(isTRUE(rev_of(position = "stack", reverse_legend = TRUE)))
+})
+
+test_that("legend_spacing sets the room below the plot area", {
+  skip_if_not_installed("ragg")
+  skip_if_not_installed("png")
+  skip_if_not_installed("withr")
+
+  mk <- function(n, ...) {
+    labs <- paste("serie", seq_len(n))
+    df <- data.frame(x = rep(c("a", "b"), each = n),
+                     g = factor(rep(labs, 2), levels = labs),
+                     y = rep(seq_len(n), 2))
+    cpb_col(df, x = x, y = y, fill = g, position = "dodge",
+            colour_index = c(6, 2, 3)[seq_len(n)], title = "t", ...)
+  }
+  off <- function(p) legend_key_px(p)$bottom_off
+  # compact (default): 1.6 cm below the plot area for 1-2 rows, 1.8 cm
+  # for 3
+  expect_lte(abs(off(mk(2)) - key_bottom_px(2)), 2)
+  expect_lte(abs(off(mk(3)) - key_bottom_px(3)), 2)
+  # "more room": the old fixed 2.3 cm, first row centred 1.3 cm above
+  # the bottom edge, keys 0.8 x 0.315 cm
+  more <- (1.3 - 0.8 * 0.315 / 2) / 2.54 * 96
+  expect_lte(abs(off(mk(2, legend_spacing = "more room")) - more), 2)
+  expect_lte(abs(off(mk(3, legend_spacing = "more room")) - more), 2)
+  expect_error(mk(2, legend_spacing = "wide"))
+  expect_warning(mk(3, legend_nrow = 4), "capped at 3")
 })

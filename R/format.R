@@ -22,19 +22,36 @@ cpb_title_cm                 <- 0.5  # top edge to the title's centre
 cpb_y_title_cm               <- 0.35 # y-axis titles' centre above the plot area
 
 # The figure bottom, in cm below the plot area: the x tick labels, the
-# x-title's centre, and the legend grid, whose first row is centred
-# 1.3 cm above the figure's bottom edge
-cpb_margin_south_cm           <- 2.3   # plot area to the bottom edge
-cpb_margin_south_no_legend_cm <- 1.25  # the same, without a legend
+# x-title's centre, and the legend grid
+cpb_margin_south_no_legend_cm <- 1.25  # plot area to the bottom edge, no legend
 cpb_x_lab_gap_cm              <- 0.15  # plot area to the x tick labels
 cpb_x_title_cm                <- 0.6   # plot area to the x-title's centre
 cpb_x_lab_group_cm            <- 0.5   # tick marks to the group names' centre
-cpb_legend_line_cm            <- 0.315 # height of one legend row
-cpb_legend_top_cm <- cpb_margin_south_cm - 1.3 - cpb_legend_line_cm / 2
-cpb_legend_symbol_cm <- c(width = 0.3, height = 0.8 * cpb_legend_line_cm)
 cpb_legend_symbol_txt_cm <- 0.15  # legend symbol to its label
 cpb_legend_column_cm     <- 0.375 # between two legend columns
-cpb_legend_per_column    <- 3     # legend items per column
+cpb_legend_per_column    <- 3     # legend items per column, at most
+
+# The legend spacing, chosen with a wrapper's `legend_spacing`:
+# - "compact" (default), as nicerplot and the published figures: the
+#   first legend row centred 0.8 cm below the plot area, rows 0.355 cm
+#   apart, and the plot area 1.6 cm above the bottom edge -- 1.8 cm
+#   when the legend needs its third row, whose centre then sits 0.29 cm
+#   above the bottom edge.
+# - "more room": a fixed 2.3 cm below the plot area, the first legend
+#   row centred 1.3 cm above the bottom edge, rows 0.315 cm apart.
+# `top` is the plot area to the first row's centre, `line` one row's
+# height, `south` the plot area to the bottom edge for 1, 2 and 3 rows.
+cpb_legend_spacings <- list(
+  compact = list(top = 0.8, line = 0.355,
+                 south = pmax(1.6, 0.8 + (0:2) * 0.355 + 0.29)),
+  "more room" = list(top = 2.3 - 1.3, line = 0.315, south = rep(2.3, 3))
+)
+cpb_legend_spacing_arg <- function(legend_spacing) {
+  match.arg(legend_spacing, names(cpb_legend_spacings))
+}
+cpb_legend_symbol_cm <- function(line) {
+  c(width = 0.3, height = 0.8 * line)
+}
 # The footnote a ggplot2 caption is drawn as: right-aligned, centred
 # just above the figure's bottom edge, italic
 cpb_footnote_cm   <- c(x = 0.25, y = 0.15) # from the right and bottom edges
