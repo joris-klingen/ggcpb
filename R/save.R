@@ -186,12 +186,29 @@ cpb_scale_y_lab_gap <- function(plot, width_cm) {
 # @return A gtable with its panel cell(s) fixed to `size`, and every
 #   other cell frozen to what it would be at `page_width`/`page_height`.
 # @noRd
+# Closes the device just opened -- by its number, not whichever device
+# is current by then -- and makes `prev` current again. A bare dev.off()
+# could close the RStudio plot pane instead and leave a throwaway file
+# device current, so later plots vanish into it.
+# @return A function to call (from on.exit()) that does so.
+# @noRd
+cpb_device_closer <- function(prev) {
+  opened <- grDevices::dev.cur()
+  function() {
+    if (opened %in% grDevices::dev.list()) grDevices::dev.off(opened)
+    if (prev %in% grDevices::dev.list()) grDevices::dev.set(prev)
+    invisible(NULL)
+  }
+}
+
 cpb_resolve_gtable_units <- function(g, page_width, page_height) {
   tmp <- tempfile(fileext = ".png")
   on.exit(unlink(tmp))
+  prev <- grDevices::dev.cur()
   ragg::agg_png(tmp, width = page_width, height = page_height,
                 units = "in", res = 72)
-  on.exit(grDevices::dev.off(), add = TRUE)
+  close_device <- cpb_device_closer(prev)
+  on.exit(close_device(), add = TRUE)
 
   grid::pushViewport(grid::viewport(
     layout = grid::grid.layout(
@@ -967,11 +984,13 @@ cpb_ggsave_grob <- function(filename, grob, dpi, device, bg, width = NULL,
   if (is.null(height)) {
     height <- sum(grid::convertHeight(grob$heights, "in", valueOnly = TRUE))
   }
+  prev <- grDevices::dev.cur()
   device(
     filename = filename, width = width, height = height,
     units = "in", res = dpi, background = bg, ...
   )
-  on.exit(grDevices::dev.off())
+  close_device <- cpb_device_closer(prev)
+  on.exit(close_device())
   grid::grid.newpage()
   grid::grid.draw(grob)
   invisible(filename)
@@ -1087,8 +1106,10 @@ save_cpb <- function(filename,
   # font and warns on every text measurement.
   tmp_measure <- tempfile(fileext = ".png")
   on.exit(unlink(tmp_measure), add = TRUE)
+  prev_device <- grDevices::dev.cur()
   ragg::agg_png(tmp_measure, width = 1, height = 1, units = "in", res = 72)
-  on.exit(grDevices::dev.off(), add = TRUE)
+  close_measure <- cpb_device_closer(prev_device)
+  on.exit(close_measure(), add = TRUE)
 
   page <- match.arg(page)
   preset <- match.arg(preset)

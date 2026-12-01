@@ -775,3 +775,22 @@ test_that("options(ggcpb.legend_spacing) sets the default legend spacing", {
   withr::local_options(ggcpb.legend_spacing = "wide")
   expect_error(cpb_line(d, x = x, y = y, colour = g))
 })
+
+test_that("save_cpb() leaves the current device open and current", {
+  # stands in for RStudio's plot pane; a bare dev.off() in save_cpb()
+  # used to close it and leave a throwaway ragg device current
+  grDevices::pdf(NULL)
+  pane <- grDevices::dev.cur()
+  withr::defer(if (pane %in% grDevices::dev.list()) grDevices::dev.off(pane))
+  open_before <- grDevices::dev.list()
+  d <- data.frame(x = rep(1:4, 2), y = 1:8, g = rep(c("a", "b"), each = 4))
+  dn <- data.frame(g = c("a", "b", "c"), v = 1:3)
+  suppressMessages({
+    save_cpb(withr::local_tempfile(fileext = ".png"),
+             cpb_line(d, x = x, y = y, colour = g, title = "t"))
+    save_cpb(withr::local_tempfile(fileext = ".png"),
+             cpb_donut(dn, fill = g, y = v, title = "t"))
+  })
+  expect_identical(grDevices::dev.cur(), pane)
+  expect_identical(grDevices::dev.list(), open_before)
+})
