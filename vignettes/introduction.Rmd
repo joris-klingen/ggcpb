@@ -1015,6 +1015,14 @@ In Excel there is no single setting for all figures. Add the row `style` to
 `params.csv` and give every figure the same value in its column, such as
 `english`. A blank cell uses the Dutch default.
 
+The room for the legend, `legend_spacing`, works the same way: `standard` is
+the default, and the option sets it for every figure in R. In Excel, give
+every figure the same value in the row `legend_spacing`.
+
+```{r publication-legend-spacing, eval = FALSE, echo = TRUE}
+options(ggcpb.legend_spacing = "compact") # or "standard"
+```
+
 # Example code to create figures in R
 
 The code below creates the figures above in R. It first builds the data,

@@ -359,7 +359,8 @@ included), so compact figures side by side line up: e.g. \code{3} for a
 figure without a legend next to one with a 3-row legend. \code{0} is the
 room of a figure without a legend (1.25 cm). With \code{"standard"},
 \code{legend = "filled-empty"} keeps the legend's room on a figure
-without a legend.}
+without a legend. Set \code{options(ggcpb.legend_spacing = "compact")}
+once to make it the default for every figure of a project.}
 
 \item{zeroline}{If \code{TRUE}, draw a solid black line at zero on the
 value axis underneath the boxes. \code{NULL} (default) draws it
