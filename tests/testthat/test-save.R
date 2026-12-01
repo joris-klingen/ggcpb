@@ -524,7 +524,7 @@ test_that("the plot area ends 2.3 cm (1.25 without legend) above the bottom", {
   d <- data.frame(x = rep(1:4, 2), y = 1:8, g = rep(c("a", "b"), each = 4))
   d3 <- data.frame(x = rep(1:4, 3), y = 1:12, g = rep(c("a", "b", "c"),
                                                       each = 4))
-  # "nicerplot" (default): 2.3 cm, whatever the number of legend rows
+  # "standard" (default, as nicerplot): 2.3 cm, whatever the number of legend rows
   expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g)), 2.3,
                tolerance = 1e-6)
   expect_equal(below_cm(cpb_line(d3, x = x, y = y, colour = g)), 2.3,
@@ -570,7 +570,7 @@ test_that("the plot area ends 2.3 cm (1.25 without legend) above the bottom", {
   expect_error(cpb_line(d, x = x, y = y, colour = g, legend_spacing = 4),
                "from 0 to 3")
   # x tick labels taller than one line push the legend down by their
-  # extra height (compact), or once they would reach it (nicerplot)
+  # extra height (compact), or once they would reach it (standard)
   dc <- data.frame(x = rep(c("een\ntwee\ndrie", "b"), 2), y = 1:4,
                    g = rep(c("a", "b"), each = 2))
   tall <- below_cm(cpb_col(dc, x = x, y = y, fill = g,

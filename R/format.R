@@ -34,7 +34,7 @@ cpb_legend_column_cm     <- 0.375 # between two legend columns
 cpb_legend_per_column    <- 3     # legend items per column, at most
 
 # The legend spacing, chosen with a wrapper's `legend_spacing`:
-# - "nicerplot" (default), nicerplot's own defaults: a fixed 2.3 cm
+# - "standard" (default), the defaults of nicerplot: a fixed 2.3 cm
 #   below the plot area, the first legend row centred 1.3 cm above the
 #   bottom edge (legend_y), rows 0.315 cm apart, 3 per column; 1.25 cm
 #   without a legend.
@@ -45,8 +45,8 @@ cpb_legend_per_column    <- 3     # legend items per column, at most
 # `top` is the plot area to the first row's centre, `line` one row's
 # height, `south` the plot area to the bottom edge for 1, 2 and 3 rows.
 cpb_legend_spacings <- list(
-  nicerplot = list(top = 2.3 - 1.3, line = 0.315,
-                   south = rep(2.3, 3)),
+  standard = list(top = 2.3 - 1.3, line = 0.315,
+                  south = rep(2.3, 3)),
   compact = list(top = 0.8, line = 0.355,
                  south = pmax(1.6, 0.8 + (0:2) * 0.355 + 0.29))
 )
@@ -57,7 +57,7 @@ cpb_legend_spacing_arg <- function(legend_spacing) {
   if (is.numeric(legend_spacing)) {
     if (length(legend_spacing) != 1 || is.na(legend_spacing) ||
           !legend_spacing %in% 0:cpb_legend_per_column) {
-      stop("`legend_spacing` must be \"nicerplot\", \"compact\" or a ",
+      stop("`legend_spacing` must be \"standard\", \"compact\" or a ",
            "number of legend rows from 0 to ", cpb_legend_per_column, ".",
            call. = FALSE)
     }

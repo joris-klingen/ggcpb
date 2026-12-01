@@ -44,7 +44,7 @@ cpb_line(
   reverse_legend = FALSE,
   legend_ncol = NULL,
   legend_nrow = NULL,
-  legend_spacing = c("nicerplot", "compact"),
+  legend_spacing = c("standard", "compact"),
   facet = NULL,
   facet_ncol = NULL,
   facet_scales = "fixed",
@@ -289,7 +289,7 @@ passed to \code{guide_legend(nrow = )}. Combine with \code{legend_ncol} to
 pin both dimensions of the grid at once. \code{NULL} (default) keeps
 the house 3 rows.}
 
-\item{legend_spacing}{Room for a bottom legend. \code{"nicerplot"} (default)
+\item{legend_spacing}{Room for a bottom legend. \code{"standard"} (default)
 follows nicerplot's defaults: the plot area 2.3 cm above the
 figure's bottom edge, the first legend row centred 1.3 cm above that
 edge, rows 0.315 cm apart. \code{"compact"} takes less room, as in the
@@ -300,7 +300,7 @@ edge, or 1.8 cm when the legend needs a third row. A number from
 whether the figure has a legend or not (\code{legend = "none"}
 included), so compact figures side by side line up: e.g. \code{3} for a
 figure without a legend next to one with a 3-row legend. \code{0} is the
-room of a figure without a legend (1.25 cm). With \code{"nicerplot"},
+room of a figure without a legend (1.25 cm). With \code{"standard"},
 \code{legend = "filled-empty"} keeps the legend's room on a figure
 without a legend.}
 
