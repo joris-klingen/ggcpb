@@ -25,6 +25,8 @@ cpb_y_title_cm               <- 0.35 # y-axis titles' centre above the plot area
 # x-title's centre, and the legend grid
 cpb_margin_south_no_legend_cm <- 1.25  # plot area to the bottom edge, no legend
 cpb_x_lab_gap_cm              <- 0.15  # plot area to the x tick labels
+cpb_x_lab_line_cm             <- 0.475 # x tick labels of one line, gap included
+cpb_x_lab_legend_gap_cm       <- 0.18  # x tick labels to the legend keys, at least
 cpb_x_title_cm                <- 0.6   # plot area to the x-title's centre
 cpb_x_lab_group_cm            <- 0.5   # tick marks to the group names' centre
 cpb_legend_symbol_txt_cm <- 0.15  # legend symbol to its label
@@ -46,7 +48,19 @@ cpb_legend_spacings <- list(
                  south = pmax(1.6, 0.8 + (0:2) * 0.355 + 0.29)),
   "more room" = list(top = 2.3 - 1.3, line = 0.315, south = rep(2.3, 3))
 )
+# A number reserves the compact room of that many legend rows (0 to 3),
+# with or without a legend, so figures set to the same number get plot
+# areas that line up. 0 is the room of a figure without a legend.
 cpb_legend_spacing_arg <- function(legend_spacing) {
+  if (is.numeric(legend_spacing)) {
+    if (length(legend_spacing) != 1 || is.na(legend_spacing) ||
+          !legend_spacing %in% 0:cpb_legend_per_column) {
+      stop("`legend_spacing` must be \"compact\", \"more room\" or a ",
+           "number of legend rows from 0 to ", cpb_legend_per_column, ".",
+           call. = FALSE)
+    }
+    return(as.integer(legend_spacing))
+  }
   match.arg(legend_spacing, names(cpb_legend_spacings))
 }
 cpb_legend_symbol_cm <- function(line) {

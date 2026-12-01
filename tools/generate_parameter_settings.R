@@ -190,7 +190,9 @@ descriptions <- c(
   legend_nrow = "The number of rows of the legend.",
   legend_spacing = paste0(
     "The room for a bottom legend: compact (as in the publications) or ",
-    "more room (the plot area 2.3 cm above the bottom edge)."
+    "more room (the plot area 2.3 cm above the bottom edge). A number ",
+    "from 0 to 3 keeps the room of that many legend rows, with or without ",
+    "a legend, so figures side by side with the same number line up."
   ),
   facet = paste0(
     "The column that splits the figure into panels. The number of ",

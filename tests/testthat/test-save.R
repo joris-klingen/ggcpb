@@ -535,6 +535,39 @@ test_that("the plot area ends 1.6 cm (1.25 without legend) above the bottom", {
   expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
                                  legend_spacing = "more room")), 2.3,
                tolerance = 1e-6)
+  # a number of rows reserves their room, legend or not, so figures with
+  # and without a legend line up
+  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
+                                 legend = "none", legend_spacing = 3)), 1.8,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
+                                 legend = "none", legend_spacing = 2)), 1.6,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
+                                 legend_spacing = 3)), 1.8,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d3, x = x, y = y, colour = g,
+                                 legend_spacing = 3)), 1.8,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
+                                 legend = "none", legend_spacing = 0)), 1.25,
+               tolerance = 1e-6)
+  # a legend that needs more rows than reserved takes them, with a warning
+  expect_warning(
+    expect_equal(below_cm(cpb_line(d3, x = x, y = y, colour = g,
+                                   legend_spacing = 2)), 1.8,
+                 tolerance = 1e-6),
+    "needs 3 rows"
+  )
+  expect_error(cpb_line(d, x = x, y = y, colour = g, legend_spacing = 4),
+               "from 0 to 3")
+  # x tick labels taller than one line push the legend down by their
+  # extra height, as in nicerplot
+  dc <- data.frame(x = rep(c("een\ntwee\ndrie", "b"), 2), y = 1:4,
+                   g = rep(c("a", "b"), each = 2))
+  tall <- below_cm(cpb_col(dc, x = x, y = y, fill = g))
+  expect_gt(tall, 1.6 + 0.3)
+  expect_lt(tall, 1.6 + 1)
   expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
                                  legend = "none")), 1.25,
                tolerance = 1e-6)

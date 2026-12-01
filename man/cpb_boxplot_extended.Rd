@@ -336,7 +336,12 @@ follows nicerplot and the published figures: the first legend row
 figure's bottom edge, or 1.8 cm when the legend needs a third row.
 Prefer at most 2 rows. \code{"more room"} keeps a fixed 2.3 cm below the
 plot area, the legend starting 1 cm below it, e.g. for tall or
-wrapped category labels.}
+wrapped category labels. A number from \code{0} to \code{3} reserves the
+compact room of that many legend rows, whether the figure has a
+legend or not (\code{legend = "none"} included), so figures shown side
+by side with the same number get plot areas that line up: e.g. \code{3}
+for a figure without a legend next to one with a 3-row legend. \code{0}
+is the room of a figure without a legend (1.25 cm).}
 
 \item{minor, ticks, flush_legend, axis_text_size, grid_linewidth}{Forwarded to \code{\link[=theme_cpb]{theme_cpb()}} for per-figure deviations from the
 house defaults -- documented here rather than left to

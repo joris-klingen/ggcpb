@@ -1601,7 +1601,12 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   figure's bottom edge, or 1.8 cm when the legend needs a third row.
 #'   Prefer at most 2 rows. `"more room"` keeps a fixed 2.3 cm below the
 #'   plot area, the legend starting 1 cm below it, e.g. for tall or
-#'   wrapped category labels.
+#'   wrapped category labels. A number from `0` to `3` reserves the
+#'   compact room of that many legend rows, whether the figure has a
+#'   legend or not (`legend = "none"` included), so figures shown side
+#'   by side with the same number get plot areas that line up: e.g. `3`
+#'   for a figure without a legend next to one with a 3-row legend. `0`
+#'   is the room of a figure without a legend (1.25 cm).
 #' @param facet Optional column (tidy eval) to facet by. Facets follow
 #'   the house convention: the facet title is a bold
 #'   strip *below* each panel, and every panel is a complete
