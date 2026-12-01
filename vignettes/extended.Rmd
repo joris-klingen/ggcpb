@@ -192,7 +192,7 @@ limits is cut off, with a warning.
 groepen <- c("boven 3x modaal", "2 tot 3x modaal", "1,5 tot 2x modaal",
              "1 tot 1,5x modaal", "120% wml tot modaal", "tot 120% wml")
 auto <- tibble(
-  inkomensgroep = factor(groepen, levels = rev(groepen)),
+  inkomensgroep = factor(groepen, levels = groepen),
   share         = c(13, 14, 19, 26, 35, 62)
 )
 ```
@@ -289,7 +289,7 @@ The value of the median is printed above it.
 groepen <- c("boven 3x modaal", "2 tot 3x modaal", "1,5 tot 2x modaal",
              "1 tot 1,5x modaal", "120% wml tot modaal", "tot 120% wml")
 kk <- tibble(
-  groep = factor(groepen, levels = rev(groepen)),
+  groep = factor(groepen, levels = groepen),
   p5  = c(0.23, -1.23, -2.29, -3.35, -4.98, -6.19),
   p25 = c(2.30, 0.60, -0.21, -1.47, -2.83, -4.38),
   p50 = c(3.48, 2.01, 0.91, 0.16, -1.62, -3.06),
@@ -861,10 +861,10 @@ Map `fill` for two boxes per category. This works with the default style
 ```{r box-dodged, echo = TRUE, out.width = "50%"}
 kk2 <- expand_grid(kk, jaar = factor(c(2026, 2027))) |>
   mutate(across(p5:p95, \(q) q + (jaar == "2027") * 0.8),
-         groep = factor(groep, levels = rev(groepen),
-                        labels = c("tot 120%\nwml", "120% wml\ntot modaal",
-                                   "1 tot 1,5x\nmodaal", "1,5 tot 2x\nmodaal",
-                                   "2 tot 3x\nmodaal", "boven 3x\nmodaal")))
+         groep = factor(groep, levels = groepen,
+                        labels = c("boven 3x\nmodaal", "2 tot 3x\nmodaal",
+                                   "1,5 tot 2x\nmodaal", "1 tot 1,5x\nmodaal",
+                                   "120% wml\ntot modaal", "tot 120%\nwml")))
 
 cpb_box(kk2, x = groep,
         p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,

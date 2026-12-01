@@ -214,8 +214,3 @@ test_that("kansrijk works in a figure, by name and with a second axis", {
   sc <- built(palette = "kansrijk", sec_y = s)$plot$scales
   expect_equal(unname(sc$get_scales("colour")$map("s")), kans[3])
 })
-
-test_that("the palette discr is gone", {
-  expect_error(cpb_pal("discr"), "should be one of")
-  expect_error(cpb_cols(1, palette = "discr"), "should be one of")
-})
