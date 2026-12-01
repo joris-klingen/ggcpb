@@ -82,6 +82,7 @@ literal_examples <- c(
   value_axis       = "bottom",
   sec_at           = "0;50;100",
   legend_nrow      = "2",
+  legend_spacing   = "more room",
   x_lim_follow_data = "TRUE",
   panel_size       = "1.8",
   zero_indicator   = "TRUE",
@@ -187,6 +188,10 @@ descriptions <- c(
   reverse_legend = "TRUE reverses the legend order.",
   legend_ncol = "The number of columns of the legend.",
   legend_nrow = "The number of rows of the legend.",
+  legend_spacing = paste0(
+    "The room for a bottom legend: compact (as in the publications) or ",
+    "more room (the plot area 2.3 cm above the bottom edge)."
+  ),
   facet = paste0(
     "The column that splits the figure into panels. The number of ",
     "panels equals the unique values of that column."

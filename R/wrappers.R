@@ -38,9 +38,17 @@ cpb_wrapper_layout <- function(p, env = parent.frame()) {
       stop("`legend_nrow` can be at most 2 with a `legend_title`: the title ",
            "takes the first of the legend's 3 rows.", call. = FALSE)
     }
+    if (!is.null(nrow) && nrow > cpb_legend_per_column) {
+      warning("`legend_nrow` is capped at ", cpb_legend_per_column,
+              ": the legend has at most ", cpb_legend_per_column,
+              " rows. Further items go into the next column.", call. = FALSE)
+    }
+    spacing <- cpb_legend_spacing_arg(
+      get0("legend_spacing", envir = env, ifnotfound = "compact")
+    )
     attr(p, "cpb_legend") <- get("legend", envir = env)
     attr(p, "cpb_legend_grid") <- list(ncol = get0("legend_ncol", envir = env),
-                                       nrow = get0("legend_nrow", envir = env))
+                                       nrow = nrow, spacing = spacing)
     class(p) <- union("cpb_plot", class(p))
     # so save_cpb()'s default last_plot() is this marked plot
     ggplot2::set_last_plot(p)
@@ -72,7 +80,7 @@ cpb_group_positions <- function(cats, groups, gap = 0.8) {
 
 # The bold group names under a grouped category axis, centred 0.5 cm
 # below the tick marks the category labels hang from. That keeps them
-# clear of the legend, whose first row is centred 1 cm below the axis.
+# clear of the legend, whose first row is centred 0.8 cm below the axis.
 # Category labels wrapped over more lines push the names down by those
 # lines' height.
 # @noRd
@@ -1587,6 +1595,13 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   passed to `guide_legend(nrow = )`. Combine with `legend_ncol` to
 #'   pin both dimensions of the grid at once. `NULL` (default) keeps
 #'   the house 3 rows.
+#' @param legend_spacing Room for a bottom legend. `"compact"` (default)
+#'   follows nicerplot and the published figures: the first legend row
+#'   0.8 cm below the plot area, and the plot area 1.6 cm above the
+#'   figure's bottom edge, or 1.8 cm when the legend needs a third row.
+#'   Prefer at most 2 rows. `"more room"` keeps a fixed 2.3 cm below the
+#'   plot area, the legend starting 1 cm below it, e.g. for tall or
+#'   wrapped category labels.
 #' @param facet Optional column (tidy eval) to facet by. Facets follow
 #'   the house convention: the facet title is a bold
 #'   strip *below* each panel, and every panel is a complete
@@ -1678,6 +1693,7 @@ cpb_col <- function(data, x, y, fill = NULL,
                     reverse_legend = FALSE,
                     legend_ncol = NULL,
                     legend_nrow = NULL,
+                    legend_spacing = c("compact", "more room"),
                     facet = NULL,
                     facet_ncol = NULL,
                     facet_scales = "fixed",
@@ -2046,6 +2062,7 @@ cpb_area <- function(data, x, y, fill,
                      reverse_legend = FALSE,
                      legend_ncol = NULL,
                      legend_nrow = NULL,
+                     legend_spacing = c("compact", "more room"),
                      facet = NULL,
                      facet_ncol = NULL,
                      facet_scales = "fixed",
@@ -2298,6 +2315,7 @@ cpb_line <- function(data, x, y, colour = NULL,
                      reverse_legend = FALSE,
                      legend_ncol = NULL,
                      legend_nrow = NULL,
+                     legend_spacing = c("compact", "more room"),
                      facet = NULL,
                      facet_ncol = NULL,
                      facet_scales = "fixed",
@@ -2777,6 +2795,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
                     reverse_legend = FALSE,
                     legend_ncol = NULL,
                     legend_nrow = NULL,
+                    legend_spacing = c("compact", "more room"),
                     zeroline = NULL,
                     minor = FALSE,
                     ticks = TRUE,
@@ -3307,6 +3326,7 @@ cpb_scatter <- function(data, x, y, colour = NULL,
                         reverse_legend = FALSE,
                         legend_ncol = NULL,
                         legend_nrow = NULL,
+                        legend_spacing = c("compact", "more room"),
                         facet = NULL,
                         facet_ncol = NULL,
                         facet_scales = "fixed",
@@ -3529,6 +3549,7 @@ cpb_hist <- function(data, x, fill = NULL,
                      reverse_legend = FALSE,
                      legend_ncol = NULL,
                      legend_nrow = NULL,
+                     legend_spacing = c("compact", "more room"),
                      facet = NULL,
                      facet_ncol = NULL,
                      facet_scales = "fixed",
@@ -3814,6 +3835,7 @@ cpb_dot <- function(data, x, y, lower, upper,
                     reverse_legend = FALSE,
                     legend_ncol = NULL,
                     legend_nrow = NULL,
+                    legend_spacing = c("compact", "more room"),
                     facet = NULL,
                     facet_ncol = NULL,
                     facet_scales = "fixed",
@@ -4158,6 +4180,7 @@ cpb_donut <- function(data, fill, y,
                       reverse_legend = FALSE,
                       legend_ncol = NULL,
                       legend_nrow = NULL,
+                      legend_spacing = c("compact", "more room"),
                       legend = "bottom",
                       flush_legend = TRUE,
                       title = NULL,

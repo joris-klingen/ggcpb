@@ -404,12 +404,13 @@ cpb_legend_items <- function(guide_box) {
 
 # The legend grid: `rows` items per column, filled column by column, from the
 # top-left corner (`x`, `y`): symbol, a gap, the label, and a fixed gap before
-# the next column. Returns the grob with its total width as attribute
-# "cpb_width".
+# the next column. `line` is one row's height. Returns the grob with its
+# total width as attribute "cpb_width".
 # @noRd
-cpb_legend_grid <- function(items, rows, x, y) {
+cpb_legend_grid <- function(items, rows, x, y,
+                            line = cpb_legend_spacings$compact$line) {
   cm <- function(v) grid::unit(v, "cm")
-  sym <- cpb_legend_symbol_cm
+  sym <- cpb_legend_symbol_cm(line)
   col_of <- (seq_along(items) - 1) %/% rows
   label_w <- lapply(items,
                     function(it) {
@@ -427,7 +428,7 @@ cpb_legend_grid <- function(items, rows, x, y) {
   children <- list()
   for (i in seq_along(items)) {
     cx <- col_x[[col_of[i] + 1]]
-    cy <- y - cm(((i - 1) %% rows + 0.5) * cpb_legend_line_cm)
+    cy <- y - cm(((i - 1) %% rows + 0.5) * line)
     children <- c(children, list(
       grid::gTree(
         children = grid::gList(items[[i]]$key),
@@ -449,13 +450,15 @@ cpb_legend_grid <- function(items, rows, x, y) {
   grob
 }
 
-# The fixed figure bottom. The plot area ends 2.3 cm (1.25 cm without a
-# legend) above the figure's bottom edge, whatever sits below it. The
-# x-title is centred 0.6 cm below the plot area and right-aligned
-# 0.45 cm from the figure's right edge. The legend is laid out on the
-# legend grid (cpb_legend_grid()) with its first row centred 1.3 cm
-# above the bottom edge. A caption is drawn as a footnote, bottom
-# right. `legend` is the wrapper's legend argument: "bottom", "none",
+# The fixed figure bottom. The plot area ends a fixed distance above the
+# figure's bottom edge, whatever sits below it: 1.25 cm without a
+# legend, otherwise as set by the legend spacing (cpb_legend_spacings,
+# picked by `legend_grid$spacing`): by default 1.6 cm, or 1.8 cm for a
+# legend of 3 rows. The x-title is centred 0.6 cm below the plot area
+# and right-aligned 0.45 cm from the figure's right edge. The legend is
+# laid out on the legend grid (cpb_legend_grid()), its first row centred
+# 0.8 cm below the plot area by default. A caption is drawn as a
+# footnote, bottom right. `legend` is the wrapper's legend argument: "bottom", "none",
 # or "filled-empty" (the legend's space kept, but empty). Facet strips
 # below the plot area push all of it down by their own height. NULL for
 # any other legend position, which keeps ggplot2's own layout.
@@ -477,8 +480,31 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
     NULL
   }
   has_legend <- !is.null(items) || identical(legend, "filled-empty")
+  spacing <- cpb_legend_spacings[[cpb_legend_spacing_arg(
+    if (is.null(legend_grid$spacing)) "compact" else legend_grid$spacing
+  )]]
+  title <- if (is.list(items)) attr(items, "title") else NULL
+  # legend_nrow, else enough rows for legend_ncol columns, else 3; a
+  # legend title takes the first row, leaving at most 2 for the items
+  rows <- if (!is.null(legend_grid$nrow)) {
+    legend_grid$nrow
+  } else if (!is.null(legend_grid$ncol) && is.list(items)) {
+    ceiling(length(items) / legend_grid$ncol)
+  } else {
+    cpb_legend_per_column
+  }
+  rows <- max(1, min(rows, cpb_legend_per_column - !is.null(title)))
+  # the rows the legend fills: an empty legend keeps the room of 2 (or
+  # of legend_nrow), one that keeps ggplot2's own layout that of 3
+  used <- if (is.list(items)) {
+    min(rows, length(items)) + !is.null(title)
+  } else if (identical(items, NA)) {
+    cpb_legend_per_column
+  } else {
+    min(rows, if (is.null(legend_grid$nrow)) 2 else legend_grid$nrow)
+  }
   south <- if (has_legend) {
-    cpb_margin_south_cm
+    spacing$south[max(1, min(used, cpb_legend_per_column))]
   } else {
     cpb_margin_south_no_legend_cm
   }
@@ -551,32 +577,21 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
     box <- g$grobs[[box_i]]
     g$grobs[[box_i]] <- ggplot2::zeroGrob()
     x <- cm(cpb_labels_margin_cm)
-    y <- grid::unit(1, "npc") - cm(cpb_legend_top_cm) - strip_h
+    line <- spacing$line
+    y <- grid::unit(1, "npc") - cm(spacing$top - line / 2) - strip_h
     if (is.list(items) && length(items)) {
-      # a legend title takes the first row, leaving at most 2 for the items
-      title <- attr(items, "title")
-      max_rows <- if (is.null(title)) Inf else cpb_legend_per_column - 1
-      # legend_nrow, else enough rows for legend_ncol columns, else 3
-      rows <- if (!is.null(legend_grid$nrow)) {
-        legend_grid$nrow
-      } else if (!is.null(legend_grid$ncol)) {
-        ceiling(length(items) / legend_grid$ncol)
-      } else {
-        cpb_legend_per_column
-      }
-      rows <- min(rows, max_rows)
       if (!is.null(title)) {
         g <- region(
           g,
           grid::textGrob(
-            title$label, x = x, y = y - cm(cpb_legend_line_cm / 2),
+            title$label, x = x, y = y - cm(line / 2),
             hjust = 0, vjust = 0.5, gp = title$gp
           ),
           "cpb-legend-title"
         )
-        y <- y - cm(cpb_legend_line_cm)
+        y <- y - cm(line)
       }
-      grid_grob <- cpb_legend_grid(items, rows, x, y)
+      grid_grob <- cpb_legend_grid(items, rows, x, y, line)
       legend_width <- attr(grid_grob, "cpb_width")
       if (!is.null(title)) {
         title_width <- grid::grobWidth(grid::textGrob(title$label,
