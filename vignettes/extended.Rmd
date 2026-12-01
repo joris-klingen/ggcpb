@@ -135,7 +135,7 @@ ptab(plot_type = "col", title = "Toegevoegde waarde per sector",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_col", "col-stacked", "6.6", "code-col-stacked")
+repro("cpb_col", "col-stacked", "7.6", "code-col-stacked")
 ```
 
 ## Dodged columns
@@ -174,7 +174,7 @@ ptab(plot_type = "col", title = "Effect per regio en scenario",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_col", "col-dodged", "6.7", "code-col-dodged")
+repro("cpb_col", "col-dodged", "7.7", "code-col-dodged")
 ```
 
 ## Limits and percentages
@@ -220,7 +220,7 @@ ptab(plot_type = "col", title = "Huishoudens zonder auto",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_col", "col-limits", "6.8", "code-col-limits")
+repro("cpb_col", "col-limits", "7.8", "code-col-limits")
 ```
 
 # Boxplot styles
@@ -274,7 +274,7 @@ ptab(plot_type = "box", title = "Koopkracht per inkomensgroep",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_box", "box-james", "6.9", "code-box-james")
+repro("cpb_box", "box-james", "7.9", "code-box-james")
 ```
 
 ## Modern style
@@ -312,7 +312,7 @@ ptab(plot_type = "box", title = "Koopkracht per inkomensgroep",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_box", "box-modern", "6.10", "code-box-modern")
+repro("cpb_box", "box-modern", "7.10", "code-box-modern")
 ```
 
 ## Grouped boxes
@@ -369,7 +369,7 @@ ptab(plot_type = "box", title = "Inkomenseffecten plannen stelsel",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_box", "box-grouped", "6.11", "code-box-grouped")
+repro("cpb_box", "box-grouped", "7.11", "code-box-grouped")
 ```
 
 
@@ -422,7 +422,7 @@ ptab(plot_type = "boxplot_extended",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_boxplot_extended", "box-extended-grouped", "6.12",
+repro("cpb_boxplot_extended", "box-extended-grouped", "7.12",
       "code-box-extended-grouped")
 ```
 
@@ -471,7 +471,7 @@ ptab(plot_type = "line", title = "Standaardkleuren van reeksen",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_line", "colour-default", "6.1", "code-colour-default")
+repro("cpb_line", "colour-default", "7.1", "code-colour-default")
 ```
 
 ## Colours by position
@@ -515,7 +515,7 @@ ptab(plot_type = "line", title = "Gekozen kleuren op positie",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_line", "colour-positions", "6.2", "code-colour-positions")
+repro("cpb_line", "colour-positions", "7.2", "code-colour-positions")
 ```
 
 ## Ordered classes
@@ -562,7 +562,7 @@ ptab(plot_type = "col", title = "Geordende klassen",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_col", "colour-ramp", "6.3", "code-colour-ramp")
+repro("cpb_col", "colour-ramp", "7.3", "code-colour-ramp")
 ```
 
 ## A palette with positions
@@ -595,7 +595,7 @@ ptab(plot_type = "col", title = "Posities in een palet",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_col", "colour-palette", "6.4", "code-colour-palette")
+repro("cpb_col", "colour-palette", "7.4", "code-colour-palette")
 ```
 
 ## One colour
@@ -630,7 +630,7 @@ ptab(plot_type = "line", title = "Een reeks in een gekozen kleur",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_line", "colour-single", "6.5", "code-colour-single")
+repro("cpb_line", "colour-single", "7.5", "code-colour-single")
 ```
 
 # Maps
@@ -681,7 +681,7 @@ ptab(plot_type = "map", title = "Voorbeeldindex per gemeente",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_map", "map-numbers", "6.13", "code-map-numbers")
+repro("cpb_map", "map-numbers", "7.13", "code-map-numbers")
 ```
 
 ## Provinces
@@ -730,8 +730,91 @@ ptab(plot_type = "map",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_map", "map-provinces", "6.14", "code-map-provinces")
+repro("cpb_map", "map-provinces", "7.14", "code-map-provinces")
 ```
+
+# Legend spacing
+
+The room for a legend below the plot area is set with `legend_spacing`. The
+default, `standard`, is the layout of nicerplot: the plot area ends 2.3 cm
+above the bottom edge of the figure, whatever the number of legend rows.
+`compact` takes less room: 1.6 cm for a legend of one or two rows and 1.8 cm
+for three rows. A legend has at most three rows. Two rows keep a compact
+figure small. Further items go into a next column.
+
+## Aligned figures with and without a legend
+
+Two half-page figures side by side should have their plot areas at the same
+height, also when only one of them has a legend. A number from 0 to 3 for
+`legend_spacing` keeps the compact room of that many legend rows, with or
+without a legend. Below, the left figure has a legend of three rows and the
+right figure has no legend. Both have `legend_spacing = 3`, so their axes
+line up. With the default `standard`, `legend = filled-empty` does the same
+for a figure without a legend.
+
+```{r data-legend-spacing}
+banen <- tibble(
+  jaar  = rep(2018:2025, 3),
+  soort = factor(rep(c("werknemer", "zzp", "flex"), each = 8),
+                 levels = c("werknemer", "zzp", "flex")),
+  index = c(100, 101.2, 99.8, 101.0, 102.6, 103.9, 104.5, 105.1,
+            100, 102.1, 103.4, 105.0, 106.8, 108.2, 109.9, 111.0,
+            100, 103.0, 96.4, 99.1, 101.5, 100.2, 99.6, 99.0)
+)
+totaal <- tibble(
+  jaar  = 2018:2025,
+  banen = c(10.4, 10.6, 10.5, 10.7, 11.0, 11.2, 11.3, 11.4)
+)
+```
+
+::: {.figrow}
+
+```{r legend-spacing-left}
+cpb_line(banen, x = jaar, y = index, colour = soort,
+         legend_spacing = 3,
+         title = "Banen naar soort", ylab = "index (2018 = 100)")
+```
+
+```{r legend-spacing-right}
+cpb_col(totaal, x = jaar, y = banen,
+        legend = "none", legend_spacing = 3,
+        title = "Banen totaal", ylab = "mln")
+```
+
+:::
+
+::: {.figrow}
+
+<div>
+
+#### Relevant parameters (left) {-}
+
+```{r par-legend-spacing-left}
+ptab(plot_type = "line", data = "legend-spacing", title = "Banen naar soort",
+     x = "jaar", y = "index", colour = "soort",
+     ylab = "index (2018 = 100)", legend_spacing = "3")
+```
+
+</div>
+
+<div>
+
+#### Relevant parameters (right) {-}
+
+```{r par-legend-spacing-right}
+ptab(plot_type = "col", data = "legend-spacing-total", title = "Banen totaal",
+     x = "jaar", y = "banen", ylab = "mln",
+     legend = "none", legend_spacing = "3")
+```
+
+</div>
+
+:::
+
+<span class="repro-title">**How to reproduce these figures:**</span> copy
+`params.csv`, `generate_plot.bat` and the folder `data` with
+`legend-spacing.csv` and `legend-spacing-total.csv` to a personal folder. In
+R, follow the example code in [section 7.15](#code-legend-spacing).
 
 # More possibilities in R
 
@@ -944,6 +1027,13 @@ options(ggcpb.style = "dutch") # style of the whole publication
 ## Provinces
 
 ```{r code-map-provinces, ref.label = c("data-map-provinces", "map-provinces"), echo = TRUE, eval = FALSE}
+```
+
+<a id="code-legend-spacing"></a>
+
+## Aligned figures with and without a legend
+
+```{r code-legend-spacing, ref.label = c("data-legend-spacing", "legend-spacing-left", "legend-spacing-right"), echo = TRUE, eval = FALSE}
 ```
 
 ---
