@@ -759,3 +759,19 @@ test_that("a faceted figure is as tall as its rows of panels", {
   # an explicit height wins
   expect_equal(height_of(two, height = 4), 4, tolerance = 0.01)
 })
+
+test_that("options(ggcpb.legend_spacing) sets the default legend spacing", {
+  d <- data.frame(x = rep(1:4, 2), y = 1:8, g = rep(c("a", "b"), each = 4))
+  spacing <- function(p) attr(p, "cpb_legend_grid")$spacing
+  expect_identical(spacing(cpb_line(d, x = x, y = y, colour = g)), "standard")
+  withr::local_options(ggcpb.legend_spacing = "compact")
+  expect_identical(spacing(cpb_line(d, x = x, y = y, colour = g)), "compact")
+  expect_identical(spacing(cpb_col(d, x = x, y = y, fill = g)), "compact")
+  # a figure's own setting wins
+  expect_identical(spacing(cpb_line(d, x = x, y = y, colour = g,
+                                    legend_spacing = "standard")), "standard")
+  expect_identical(spacing(cpb_line(d, x = x, y = y, colour = g,
+                                    legend_spacing = 3)), 3L)
+  withr::local_options(ggcpb.legend_spacing = "wide")
+  expect_error(cpb_line(d, x = x, y = y, colour = g))
+})

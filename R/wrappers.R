@@ -43,9 +43,13 @@ cpb_wrapper_layout <- function(p, env = parent.frame()) {
               ": the legend has at most ", cpb_legend_per_column,
               " rows. Further items go into the next column.", call. = FALSE)
     }
-    spacing <- cpb_legend_spacing_arg(
-      get0("legend_spacing", envir = env, ifnotfound = "standard")
-    )
+    # not set in the call: the project-wide option, else "standard"
+    spacing <- get0("legend_spacing", envir = env,
+                    ifnotfound = names(cpb_legend_spacings))
+    if (identical(spacing, names(cpb_legend_spacings))) {
+      spacing <- getOption("ggcpb.legend_spacing", "standard")
+    }
+    spacing <- cpb_legend_spacing_arg(spacing)
     attr(p, "cpb_legend") <- get("legend", envir = env)
     attr(p, "cpb_legend_grid") <- list(ncol = get0("legend_ncol", envir = env),
                                        nrow = nrow, spacing = spacing)
@@ -1608,7 +1612,8 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   figure without a legend next to one with a 3-row legend. `0` is the
 #'   room of a figure without a legend (1.25 cm). With `"standard"`,
 #'   `legend = "filled-empty"` keeps the legend's room on a figure
-#'   without a legend.
+#'   without a legend. Set `options(ggcpb.legend_spacing = "compact")`
+#'   once to make it the default for every figure of a project.
 #' @param facet Optional column (tidy eval) to facet by. Facets follow
 #'   the house convention: the facet title is a bold
 #'   strip *below* each panel, and every panel is a complete
