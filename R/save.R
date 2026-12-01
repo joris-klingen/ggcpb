@@ -512,6 +512,7 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
     min(rows, if (is.null(legend_grid$nrow)) 2 else legend_grid$nrow)
   }
   if (!has_legend) used <- 0
+  drawn <- used
   if (!is.null(reserve)) {
     if (used > reserve) {
       warning("The legend needs ", used, " rows, more than `legend_spacing = ",
@@ -609,7 +610,15 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
     g$grobs[[box_i]] <- ggplot2::zeroGrob()
     x <- cm(cpb_labels_margin_cm)
     line <- spacing$line
-    y <- grid::unit(1, "npc") - cm(spacing$top - line / 2) - strip_h - shift
+    # "compact" centres the legend vertically in the room of its rows, at
+    # least 2: a single row sits halfway the 2 rows, clear of the axis
+    centre <- if (identical(spacing, cpb_legend_spacings$compact)) {
+      (max(2, used) - drawn) * line / 2
+    } else {
+      0
+    }
+    y <- grid::unit(1, "npc") - cm(spacing$top - line / 2 + centre) -
+      strip_h - shift
     if (is.list(items) && length(items)) {
       if (!is.null(title)) {
         g <- region(
