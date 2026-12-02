@@ -1,12 +1,12 @@
 plot_type,col,line,line,col,col,line,box,donut,dot,scatter,hist,map,boxplot_extended,donut,col,col,line,line,col,col,line,col,col,col,col,box,box,box,box,map,map,boxplot_extended,box
 data,koopkracht,werkloosheid,line-forecast,col-secaxis,col-horizontal,line-points,box,donut,dot,scatter,hist,map,box-extended,donut-leader,facets,col-grouped,colour-default,colour-positions,colour-ramp,colour-palette,colour-single,col-stacked,col-dodged,col-limits,col-line,box-james,box-modern,box-dot,box-grouped,map-numbers,map-provinces,box-extended-grouped,box-dodged
-title,Koopkrachtontwikkeling naar groep,Werkloosheid,Economische groei met onzekerheid,Erfenissen en erfbelasting,Zonnepanelen naar inkomen,Preferred tax rate by age,Koopkracht per inkomensgroep,Energiemix van huishoudens,Samenhang met voorkeurstarieven,Energierekening naar inkomen,Verdeling van de duur,Aandeel huishoudens met zonnepanelen,Koopkracht per inkomensgroep,Energiemix, met lijnlabels,Ontwikkeling per regio,VWO,Standaardkleuren van reeksen,Gekozen kleuren op positie,Geordende klassen,Een ander palet,Een reeks in een gekozen kleur,Toegevoegde waarde per sector,Effect per regio en scenario,Huishoudens zonder auto,Opbouw productiviteitsgroei,Koopkracht per inkomensgroep,Koopkracht per inkomensgroep,Preferred tax rates inheritance tax,Inkomenseffecten plannen stelsel,Voorbeeldindex per gemeente,Grootste sector per\nprovincie,Koopkracht naar inkomensgroep en -bron,"Koopkracht per jaar, 2026 en 2027"
+title,Koopkrachtontwikkeling naar groep,Werkloosheid,Economische groei met onzekerheid,Erfenissen en erfbelasting,Zonnepanelen naar inkomen,Preferred tax rate by age,Koopkracht per inkomensgroep,Energiemix van huishoudens,Samenhang met voorkeurstarieven,Energierekening naar inkomen,Verdeling van de duur,Aandeel huishoudens met zonnepanelen,Koopkracht per inkomensgroep,"Energiemix, met lijnlabels",Ontwikkeling per regio,VWO,Standaardkleuren van reeksen,Gekozen kleuren op positie,Geordende klassen,Een ander palet,Een reeks in een gekozen kleur,Toegevoegde waarde per sector,Effect per regio en scenario,Huishoudens zonder auto,Opbouw productiviteitsgroei,Koopkracht per inkomensgroep,Koopkracht per inkomensgroep,Preferred tax rates inheritance tax,Inkomenseffecten plannen stelsel,Voorbeeldindex per gemeente,Grootste sector per\nprovincie,Koopkracht naar inkomensgroep en -bron,"Koopkracht per jaar, 2026 en 2027"
 x,jaar,jaar,jaar,jaar,groep,leeftijd,groep,,term,inkomen,maanden,,groep,,jaar,cat,jaar,jaar,jaar,jaar,jaar,jaar,regio,inkomensgroep,jaar,groep,groep,erfenis,cat,,,cat,groep
 y,koopkracht,werkloosheid,groei,mld,aandeel,tarief,,aandeel,coef,energierekening,,,,share,waarde,pct,waarde,waarde,n,n,waarde,waarde,effect,share,bijdrage,,,,,,,,
 ymin,,,lo,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 ymax,,,hi,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 forecast_x,,,2023.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-ylab,% mutatie,%,%,mld euro,inkomensgroep,% average rate,% koopkrachtmutatie,,,energierekening (euro per maand),aantal,,% koopkrachtmutatie,,mld euro,zakkans (%),%,%,aantal personen, x 1000,jaar,%,mld euro,% mutatie,inkomensgroep,%,% koopkrachtmutatie,% koopkrachtmutatie,size of inheritance,verandering in 2025 (%),,,% koopkrachtmutatie,% koopkrachtmutatie
+ylab,% mutatie,%,%,mld euro,inkomensgroep,% average rate,% koopkrachtmutatie,,,energierekening (euro per maand),aantal,,% koopkrachtmutatie,,mld euro,zakkans (%),%,%,aantal personen, x 1000,jaar,%,mld euro,% mutatie,inkomensgroep,%,% koopkrachtmutatie,% koopkrachtmutatie,size of inheritance,,,,% koopkrachtmutatie
 fill,groep,,,soort,jaar,,,bron,,,,,,bron,groep,serie,,,klasse,klasse,,sector,scenario,,component,,,,,,,,jaar
 sec_y,werkloosheid,,,heffing,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 sec_limits,,,,0;3,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
@@ -16,7 +16,7 @@ position,,,,stack,,,,,,,,,,,,,,,stack,stack,,stack,,,stack,,,,,,,,
 orientation,,,,,horizontal,,horizontal,,,,,,,,,,,,,horizontal,,,,horizontal,,horizontal,horizontal,horizontal,horizontal,,,,
 colour_index,,,,,,,,,,,,,,,,,,7;5;4,,,,,,,,,,,endeavour;anakiwa;siren,,,,
 value_limits,,,,,0;70,0;30,,,,,,,,,,0;12,,,,,,,,0;100,,,,,,,,,
-xlab,,,,,aandeel binnen inkomensgroep (%),,,,%punt verandering,besteedbaar inkomen (euro per maand),duur (maanden),,,,,,,,,aantal personen, x 1000,,,,aandeel huishoudens,,,,preferred tax rate (%),,,,,
+xlab,,,,,aandeel binnen inkomensgroep (%),,,,%punt verandering,besteedbaar inkomen (euro per maand),duur (maanden),,,,,,,,,aantal personen, x 1000,,,,aandeel huishoudens,,,,preferred tax rate (%),,,,
 colour,,,,,,erfenis,,,,koopkracht,,,,,,,reeks,reeks,,,,,,,,,,,,,,,
 points,,,,,,TRUE,,,,,,,,,,,,,,,,,,,,,,,,,,,
 style,,english,,,,english,,,,,,,,,,,,,,,,,,,,,,english,,,,,
