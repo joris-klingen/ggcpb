@@ -25,6 +25,8 @@ column_examples <- c(
   facet   = "region",
   sec_y   = "unemployment",
   line_y  = "total",
+  extra_info = "share",
+  value_labels_y = "number",
   label   = "name",
   lower   = "lower_bound",
   upper   = "upper_bound",
@@ -60,6 +62,9 @@ literal_examples <- c(
   line_y_legend_label = "name of the line",
   line_y_colour    = "#e6006e",
   line_y_symbol    = "dot-line",
+  value_labels_position = "base",
+  value_labels_colour = "white",
+  extra_info_symbol = "%",
   sec_ylab         = "unit of the secondary axis",
   sec_limits       = "0;100",
   sec_linewidth    = "0.55",
@@ -199,6 +204,21 @@ descriptions <- c(
     "TRUE cuts off the data outside the value limits, with a warning."
   ),
   value_labels = "TRUE prints the value on each bar.",
+  value_labels_y = paste0(
+    "The column whose numbers value_labels prints instead of the values of ",
+    "y."
+  ),
+  value_labels_position = paste0(
+    "Where value_labels stand: in the `centre` of the bar or at its `base`."
+  ),
+  value_labels_colour = "The colour of the value labels.",
+  extra_info = paste0(
+    "The column printed in bold at the end of each bar, such as a share."
+  ),
+  extra_info_symbol = paste0(
+    "The symbol after (`%`) or before (`euro`) the numbers of extra_info. ",
+    "Blank prints no symbol."
+  ),
   x_lim = "The first and last value shown on the x-axis.",
   x_lim_follow_data = paste0(
     "TRUE lets the x-axis follow the data when it runs past x_lim."

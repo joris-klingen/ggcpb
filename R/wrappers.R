@@ -127,6 +127,61 @@ cpb_group_heading_positions <- function(cats, groups, gap = 0.7) {
   out
 }
 
+# Grouped category rows of a horizontal chart: a bold heading row per group,
+# with its categories below it. Unlike cpb_group_heading_positions(), the
+# same category (such as a year) may be in several groups. One row per slot;
+# positions descend from the first slot, so the first group is at the top.
+# @noRd
+cpb_group_rows <- function(cats, groups, gap = 0.8) {
+  cats <- as.factor(cats)
+  groups <- as.factor(groups)
+  pairs <- unique(data.frame(cat = as.character(cats),
+                             grp = as.character(groups),
+                             ci = as.integer(cats), gi = as.integer(groups),
+                             stringsAsFactors = FALSE))
+  pairs <- pairs[order(pairs$gi, pairs$ci), , drop = FALSE]
+  out <- NULL
+  pos <- 0
+  for (g in unique(pairs$grp)) {
+    if (!is.null(out)) pos <- pos - gap
+    pos <- pos - 1
+    out <- rbind(out, data.frame(label = g, cat = NA_character_, grp = g,
+                                 heading = TRUE, pos = pos,
+                                 stringsAsFactors = FALSE))
+    for (ct in pairs$cat[pairs$grp == g]) {
+      pos <- pos - 1
+      out <- rbind(out, data.frame(label = ct, cat = ct, grp = g,
+                                   heading = FALSE, pos = pos,
+                                   stringsAsFactors = FALSE))
+    }
+  }
+  out$pos <- out$pos - min(out$pos) + 1
+  out
+}
+
+# The text of `extra_info`: numbers in the style of the figure, with the
+# symbol after them (%) or before them (euro), as label_pct_nl() and
+# label_euro_nl() do. All labels have the same number of decimals.
+# @noRd
+cpb_extra_info_labels <- function(values, symbol = "none", style = "dutch") {
+  if (is.numeric(values)) {
+    acc <- cpb_accuracy(values)
+    switch(symbol,
+      "%" = label_pct_nl(accuracy = acc, style = style)(values),
+      "\u20ac" = label_euro_nl(accuracy = acc, style = style)(values),
+      label_number_nl(accuracy = acc, style = style)(values)
+    )
+  } else {
+    # text is printed as it is, with the symbol next to it
+    values <- as.character(values)
+    switch(symbol,
+      "%" = paste0(values, "%"),
+      "\u20ac" = paste0("\u20ac", values),
+      values
+    )
+  }
+}
+
 # Faceting in house style: the facet title is a bold strip *below*
 # its panel and every panel is a
 # complete mini-figure with its own axes and axis labels.
@@ -1533,7 +1588,9 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   under the category labels. Each category must belong to exactly
 #'   one group; groups and categories follow their factor-level order.
 #'   The group labels occupy the x-axis-title line, so `xlab` is not
-#'   available; vertical charts only.
+#'   available. In a horizontal chart every group has its bold name on a row
+#'   above its categories, and the same category (such as a year) may be in
+#'   several groups.
 #' @param width Width of the bars, as a share of the room of one
 #'   category. `NULL` (default) is `0.9`.
 #' @param group_gap Gap between group blocks, in category widths;
@@ -1704,6 +1761,23 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   labelled gridline and no value is hidden.
 #' @param value_labels If `TRUE`, add [ggplot2::geom_text()] value
 #'   labels using `y`, positioned to match `position`.
+#' @param value_labels_y Optional column (tidy eval) whose numbers
+#'   `value_labels` prints instead of `y`, such as the number of persons in a
+#'   bar that is as long as their share. `NULL` (default) prints `y`.
+#' @param value_labels_position Where `value_labels` stand: `"centre"`
+#'   (default) in the middle of the bar, or `"base"`, inside the bar at its
+#'   start (only for `position = "dodge"`).
+#' @param value_labels_colour Colour of the value labels. Defaults to
+#'   `"black"`; use `"white"` for labels at the base of dark bars.
+#' @param extra_info Optional column (tidy eval) printed in bold at the end
+#'   of each bar, in the colour of the bar, such as the share of the group
+#'   next to a number of persons. Numbers are written in the style of the
+#'   figure (a decimal comma in Dutch). Only for `position = "dodge"`. The
+#'   text stands outside the bars, so leave room with `value_limits`.
+#' @param extra_info_symbol The symbol of `extra_info`: `"none"` (default),
+#'   `"%"` (after the number) or `"€"` or `"euro"` (the euro sign, before the
+#'   number), as [label_pct_nl()] and [label_euro_nl()] write them. Data in
+#'   percentage points, such as 3.1, becomes "3,1%".
 #' @param forecast_x Optional x value where the forecast window starts
 #'   (vertical charts with a numeric/time x-axis). Everything to its
 #'   right is overlaid with a translucent white rectangle underneath
@@ -1809,6 +1883,11 @@ cpb_col <- function(data, x, y, fill = NULL,
                     value_limits = NULL,
                     value_crop = FALSE,
                     value_labels = FALSE,
+                    value_labels_y = NULL,
+                    value_labels_position = c("centre", "base"),
+                    value_labels_colour = "black",
+                    extra_info = NULL,
+                    extra_info_symbol = c("none", "%", "\u20ac"),
                     x_lim = NULL,
                     x_lim_follow_data = FALSE,
                     x_ticks_ends = FALSE,
@@ -1847,6 +1926,9 @@ cpb_col <- function(data, x, y, fill = NULL,
   width_arg <- if (is.null(width)) list() else list(width = width)
   sec_type <- match.arg(sec_type)
   line_y_symbol <- match.arg(line_y_symbol)
+  value_labels_position <- match.arg(value_labels_position)
+  if (identical(extra_info_symbol, "euro")) extra_info_symbol <- "\u20ac"
+  extra_info_symbol <- match.arg(extra_info_symbol, c("none", "%", "\u20ac"))
 
   x <- rlang::enquo(x)
   y <- rlang::enquo(y)
@@ -1855,6 +1937,9 @@ cpb_col <- function(data, x, y, fill = NULL,
   facet <- rlang::enquo(facet)
   sec_y <- rlang::enquo(sec_y)
   line_y <- rlang::enquo(line_y)
+  extra_info <- rlang::enquo(extra_info)
+  value_labels_y <- rlang::enquo(value_labels_y)
+  has_extra_info <- !rlang::quo_is_null(extra_info)
   has_line <- !rlang::quo_is_null(line_y)
   has_fill <- !rlang::quo_is_null(fill)
   has_group <- !rlang::quo_is_null(group)
@@ -1891,28 +1976,39 @@ cpb_col <- function(data, x, y, fill = NULL,
            "shows shares.", call. = FALSE)
     }
   }
+  if (has_extra_info && position != "dodge") {
+    stop("`extra_info` needs position = \"dodge\": it is printed at the end ",
+         "of each bar.", call. = FALSE)
+  }
   # a second series, on either axis, needs a legend key next to the bars'
   has_extra <- has_sec || has_line
 
   if (has_group) {
     # a two-level category axis: categories in gapped group blocks on
     # one shared value axis, group names in bold under the categories
-    if (orientation == "horizontal") {
-      stop("`group` is only supported for vertical column charts; for ",
-           "horizontal grouped categories see the `group` argument of ",
-           "cpb_box().", call. = FALSE)
-    }
     if (!is.null(forecast_x)) {
       stop("`group` and `forecast_x` cannot be combined: the grouped ",
            "category axis is not a time axis.", call. = FALSE)
     }
-    grp <- cpb_group_positions(rlang::eval_tidy(x, data),
-                               rlang::eval_tidy(group, data),
-                               gap = group_gap)
-    data <- as.data.frame(data)
-    data[["cpb__x"]] <- grp$map$pos[match(as.character(rlang::eval_tidy(x,
-                                                                        data)),
-                                          as.character(grp$map$cat))]
+    if (orientation == "horizontal") {
+      # a bold heading row per group, its categories below it; the same
+      # category may be in more than one group
+      slots <- cpb_group_rows(rlang::eval_tidy(x, data),
+                              rlang::eval_tidy(group, data), gap = group_gap)
+      data <- as.data.frame(data)
+      key <- paste(as.character(rlang::eval_tidy(group, data)),
+                   as.character(rlang::eval_tidy(x, data)), sep = "\r")
+      slot_key <- paste(slots$grp, slots$cat, sep = "\r")
+      data[["cpb__x"]] <- slots$pos[match(key, slot_key)]
+    } else {
+      grp <- cpb_group_positions(rlang::eval_tidy(x, data),
+                                 rlang::eval_tidy(group, data),
+                                 gap = group_gap)
+      data <- as.data.frame(data)
+      data[["cpb__x"]] <- grp$map$pos[match(as.character(rlang::eval_tidy(x,
+                                                                          data)),
+                                            as.character(grp$map$cat))]
+    }
     x <- rlang::quo(.data[["cpb__x"]])
   }
 
@@ -2079,9 +2175,28 @@ cpb_col <- function(data, x, y, fill = NULL,
   # either way (see cpb_flush_scale_args()), so this never strips
   # anything from it
   clip <- cpb_clip(x_lim, scale_args)
+  # the extra info is printed past the end of the bars
+  if (has_extra_info) clip <- "off"
   expand <- is.null(flush_xlim)
 
-  if (has_group) {
+  if (has_group && orientation == "horizontal") {
+    cat_rows <- slots[!slots$heading, , drop = FALSE]
+    head_rows <- slots[slots$heading, , drop = FALSE]
+    p <- p +
+      ggplot2::scale_x_continuous(
+        breaks = cat_rows$pos,
+        labels = cpb_label_wrap()(cat_rows$label),
+        limits = range(slots$pos) + c(-0.7, 0.7),
+        expand = ggplot2::expansion(add = 0)
+      ) +
+      # the bold group names stand left of the category labels, like the
+      # group headings of cpb_box()
+      ggplot2::annotate("text", x = head_rows$pos, y = -Inf,
+                        label = head_rows$label, hjust = 1.03, vjust = 0.5,
+                        fontface = "bold", size = cpb_font_pt / ggplot2::.pt,
+                        family = cpb_font_family()) +
+      ggplot2::coord_flip(ylim = value_limits_visual, clip = "off")
+  } else if (has_group) {
     p <- p +
       ggplot2::scale_x_continuous(
         breaks = grp$map$pos,
@@ -2121,17 +2236,78 @@ cpb_col <- function(data, x, y, fill = NULL,
     p <- p + do.call(ggplot2::scale_y_continuous, scale_args)
   }
 
+  # a label in a bar, or past its end, needs the group of a dodge to follow
+  # the order of the series like the bars do
+  label_group <- if (has_fill && orientation == "horizontal" &&
+                       position == "dodge") {
+    ggplot2::aes(group = cpb_rev_levels(!!fill))
+  } else {
+    list()
+  }
+  value_span <- diff(range(value_limits_visual))
+  label_gap <- 0.012 * value_span
+  font_size <- cpb_font_pt / ggplot2::.pt
+
   if (isTRUE(value_labels)) {
-    label_position <- switch(position,
-      stack = ggplot2::position_stack(vjust = 0.5, reverse = TRUE),
-      fill  = ggplot2::position_fill(vjust = 0.5, reverse = TRUE),
-      dodge = ggplot2::position_dodge2(width = 0.9)
+    value_label <- label_number_nl(style = style)
+    # the number printed in the bar: y, unless value_labels_y names another
+    label_y <- if (rlang::quo_is_null(value_labels_y)) y else value_labels_y
+    if (value_labels_position == "base" && position == "dodge") {
+      # inside the bar, at its base: the value is printed on the bar, left
+      # of where the bar ends
+      along <- if (orientation == "horizontal") "hjust" else "vjust"
+      label_mapping <- ggplot2::aes(
+        x = !!x, y = sign(!!y) * label_gap, label = value_label(!!label_y)
+      )
+      label_mapping[[along]] <- rlang::quo(as.numeric(!!y < 0))
+      label_mapping <- utils::modifyList(label_mapping, label_group)
+      p <- p + ggplot2::geom_text(
+        mapping = label_mapping,
+        position = ggplot2::position_dodge(width = bar_width),
+        size = font_size, family = cpb_font_family(),
+        colour = value_labels_colour
+      )
+    } else {
+      label_position <- switch(position,
+        stack = ggplot2::position_stack(vjust = 0.5, reverse = TRUE),
+        fill  = ggplot2::position_fill(vjust = 0.5, reverse = TRUE),
+        dodge = ggplot2::position_dodge2(width = 0.9)
+      )
+      p <- p + ggplot2::geom_text(
+        mapping  = ggplot2::aes(label = value_label(!!label_y)),
+        position = label_position,
+        size     = 7 / ggplot2::.pt,
+        colour   = value_labels_colour
+      )
+    }
+  }
+
+  if (has_extra_info) {
+    # printed past the end of each bar, in the colour of the bar
+    extra_df <- as.data.frame(data)
+    extra_df[["cpb__info"]] <- cpb_extra_info_labels(
+      rlang::eval_tidy(extra_info, data), extra_info_symbol, style
     )
-    p <- p + ggplot2::geom_text(
-      mapping  = ggplot2::aes(label = !!y),
-      position = label_position,
-      size     = 7 / ggplot2::.pt,
-      colour   = "black"
+    extra_df[["cpb__end"]] <- rlang::eval_tidy(y, data) +
+      sign(rlang::eval_tidy(y, data)) * label_gap
+    extra_df[["cpb__side"]] <- as.numeric(rlang::eval_tidy(y, data) < 0)
+    along <- if (orientation == "horizontal") "hjust" else "vjust"
+    info_mapping <- ggplot2::aes(
+      x = !!x, y = .data[["cpb__end"]], label = .data[["cpb__info"]]
+    )
+    info_mapping[[along]] <- rlang::quo(.data[["cpb__side"]])
+    info_mapping <- utils::modifyList(info_mapping, label_group)
+    info_colour <- if (has_fill) {
+      info_mapping$colour <- rlang::quo(ggplot2::after_scale(fill))
+      list()
+    } else {
+      list(colour = single_fill)
+    }
+    p <- p + rlang::exec(
+      ggplot2::geom_text, data = extra_df, mapping = info_mapping,
+      position = ggplot2::position_dodge(width = bar_width),
+      size = font_size * 1.15, fontface = "bold", family = cpb_font_family(),
+      show.legend = FALSE, !!!info_colour
     )
   }
 
@@ -2160,7 +2336,7 @@ cpb_col <- function(data, x, y, fill = NULL,
   )
   # the bold group labels occupy the axis-title line, so it is always
   # reserved (an explicit xlab would collide with them)
-  if (has_group) labs$x <- " "
+  if (has_group && orientation == "vertical") labs$x <- " "
 
   p <- cpb_add_facet(p, facet, facet_ncol, facet_scales)
 

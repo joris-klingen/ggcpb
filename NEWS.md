@@ -1,5 +1,6 @@
 # ggcpb 0.3.1
 
+* `cpb_col()` has `extra_info`, a column printed in bold at the end of each bar in the colour of the bar, such as a share next to a number. `extra_info_symbol` adds `"%"` or `"€"`. `value_labels_y` prints another column inside the bars and `value_labels_position = "base"` and `value_labels_colour` set where and how. Value labels are now written with a decimal comma and thousands separators. `group` now also works for horizontal bars, and the same category may be in several groups. All of this also works in `params.csv`.
 * `cpb_box()` with `group` and a `palette` of your own gives the boxes of a group one colour of that palette, in the order of the groups (the order for fewer than four series applies). Without `palette` or `colour_index` all boxes keep one colour. Also in `params.csv`.
 * **Breaking:** the palette `"discr"` is removed, and with it `colors_discr` of `cpb_tokens()`. It was a second palette for categories that nicerplot does not have. Use `"qualitative"`. The word `"discrete"` in `colour_index` still means `"qualitative"`.
 * A position in `colour_index` beyond the palette, such as 12 for `"qualitative"`, is now an error that names the number of colours. Before, that series got no colour, without a message. The same holds for `index` in `scale_fill_cpb_manual()` and `scale_colour_cpb_manual()`.

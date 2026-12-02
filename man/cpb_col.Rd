@@ -40,6 +40,11 @@ cpb_col(
   value_limits = NULL,
   value_crop = FALSE,
   value_labels = FALSE,
+  value_labels_y = NULL,
+  value_labels_position = c("centre", "base"),
+  value_labels_colour = "black",
+  extra_info = NULL,
+  extra_info_symbol = c("none", "\%", "€"),
   x_lim = NULL,
   x_lim_follow_data = FALSE,
   x_ticks_ends = FALSE,
@@ -96,7 +101,9 @@ value axis} (no facets), and the group names are printed in bold
 under the category labels. Each category must belong to exactly
 one group; groups and categories follow their factor-level order.
 The group labels occupy the x-axis-title line, so \code{xlab} is not
-available; vertical charts only.}
+available. In a horizontal chart every group has its bold name on a row
+above its categories, and the same category (such as a year) may be in
+several groups.}
 
 \item{group_gap}{Gap between group blocks, in category widths;
 defaults to \code{0.8}.}
@@ -261,6 +268,28 @@ data is shown. Needs \code{value_limits}. Default \code{FALSE}.}
 
 \item{value_labels}{If \code{TRUE}, add \code{\link[ggplot2:geom_text]{ggplot2::geom_text()}} value
 labels using \code{y}, positioned to match \code{position}.}
+
+\item{value_labels_y}{Optional column (tidy eval) whose numbers
+\code{value_labels} prints instead of \code{y}, such as the number of persons in a
+bar that is as long as their share. \code{NULL} (default) prints \code{y}.}
+
+\item{value_labels_position}{Where \code{value_labels} stand: \code{"centre"}
+(default) in the middle of the bar, or \code{"base"}, inside the bar at its
+start (only for \code{position = "dodge"}).}
+
+\item{value_labels_colour}{Colour of the value labels. Defaults to
+\code{"black"}; use \code{"white"} for labels at the base of dark bars.}
+
+\item{extra_info}{Optional column (tidy eval) printed in bold at the end
+of each bar, in the colour of the bar, such as the share of the group
+next to a number of persons. Numbers are written in the style of the
+figure (a decimal comma in Dutch). Only for \code{position = "dodge"}. The
+text stands outside the bars, so leave room with \code{value_limits}.}
+
+\item{extra_info_symbol}{The symbol of \code{extra_info}: \code{"none"} (default),
+\code{"\%"} (after the number) or \code{"€"} or \code{"euro"} (the euro sign, before the
+number), as \code{\link[=label_pct_nl]{label_pct_nl()}} and \code{\link[=label_euro_nl]{label_euro_nl()}} write them. Data in
+percentage points, such as 3.1, becomes "3,1\%".}
 
 \item{x_lim}{Optional length-2 vector zooming the category (\code{x})
 axis to a range, without dropping data -- applied as a

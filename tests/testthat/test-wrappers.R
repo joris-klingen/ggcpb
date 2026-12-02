@@ -1026,9 +1026,8 @@ test_that("cpb_col group validates its input", {
   expect_error(cpb_col(df, x = cat, y = y, group = grp),
                "exactly one `group`")
   df2 <- data.frame(cat = c("a", "b"), grp = c("g1", "g1"), y = 1:2)
-  expect_error(cpb_col(df2, x = cat, y = y, group = grp,
-                       orientation = "horizontal"),
-               "vertical")
+  expect_no_error(cpb_col(df2, x = cat, y = y, group = grp,
+                          orientation = "horizontal"))
   expect_error(cpb_col(df2, x = cat, y = y, group = grp, forecast_x = 1.5),
                "forecast_x")
 })
@@ -2646,7 +2645,70 @@ test_that("horizontal: value labels stay with their bar", {
     d <- ggplot2::layer_data(p, i)
     if ("label" %in% names(d)) labels <- d
   }
-  expect_equal(labels$label[order(labels$x)], bars$y[order(bars$x)])
+  expect_equal(labels$label[order(labels$x)],
+               label_number_nl()(bars$y[order(bars$x)]))
+})
+
+share_data <- data.frame(
+  groep = factor(rep(c("totaal", "huurders"), each = 2),
+                 levels = c("totaal", "huurders")),
+  jaar = rep(2023:2024, 2), n = c(172100, 197000, 81600, 88400),
+  aandeel = c(2.1, 2.4, 2.6, 2.2)
+)
+text_layers <- function(p) {
+  out <- list()
+  for (i in seq_along(p$layers)) {
+    if (inherits(p$layers[[i]]$geom, "GeomText")) {
+      out[[length(out) + 1]] <- ggplot2::layer_data(p, i)
+    }
+  }
+  out
+}
+
+test_that("cpb_col extra_info prints another column at the end of the bars", {
+  p <- cpb_col(share_data, x = jaar, y = aandeel, extra_info = aandeel,
+               extra_info_symbol = "%", orientation = "horizontal")
+  lab <- text_layers(p)[[1]]
+  expect_setequal(lab$label, c("2,1%", "2,4%", "2,6%", "2,2%"))
+  expect_true(all(lab$y > c(2.1, 2.4, 2.6, 2.2)[match(lab$label,
+    c("2,1%", "2,4%", "2,6%", "2,2%"))]))
+  p <- cpb_col(share_data, x = jaar, y = aandeel, extra_info = n,
+               extra_info_symbol = "euro")
+  expect_true(all(startsWith(text_layers(p)[[1]]$label, "\u20ac")))
+  p <- cpb_col(share_data, x = jaar, y = aandeel, extra_info = aandeel)
+  expect_equal(sort(text_layers(p)[[1]]$label), c("2,1", "2,2", "2,4", "2,6"))
+  expect_error(cpb_col(share_data, x = jaar, y = aandeel, extra_info = n,
+                       position = "stack"), "position = \"dodge\"")
+})
+
+test_that("cpb_col value_labels_y prints another column inside the bars", {
+  p <- cpb_col(share_data, x = jaar, y = aandeel, value_labels = TRUE,
+               value_labels_y = n, value_labels_position = "base",
+               value_labels_colour = "white")
+  lab <- text_layers(p)[[1]]
+  expect_setequal(lab$label, c("172.100", "197.000", "81.600", "88.400"))
+  expect_equal(unique(lab$colour), "white")
+})
+
+test_that("cpb_col group works for horizontal bars with repeated categories", {
+  p <- cpb_col(share_data, x = jaar, y = aandeel, group = groep,
+               orientation = "horizontal")
+  bars <- ggplot2::layer_data(p, 1)
+  expect_equal(nrow(bars), 4)
+  expect_length(unique(bars$x), 4)
+  # the first group is at the top: its bars have the higher positions
+  expect_equal(bars$y[order(-bars$x)], c(2.1, 2.4, 2.6, 2.2))
+})
+
+test_that("extra_info works in params.csv", {
+  dir <- withr::local_tempdir()
+  dir.create(file.path(dir, "data"))
+  writeLines(c("jaar,aandeel", "2023,2.1", "2024,2.4"),
+             file.path(dir, "data", "data.csv"))
+  writeLines(c("plot_type,col", "x,jaar", "y,aandeel", "extra_info,aandeel",
+               "extra_info_symbol,%"), file.path(dir, "params.csv"))
+  utils::capture.output(p <- figures_from_csv(file.path(dir, "params.csv")))
+  expect_setequal(text_layers(p)[[1]]$label, c("2,1%", "2,4%"))
 })
 
 test_that("horizontal boxes and dots read from the top down", {
