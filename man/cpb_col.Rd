@@ -31,6 +31,7 @@ cpb_col(
   line_y = NULL,
   line_y_legend_label = NULL,
   line_y_colour = NULL,
+  line_y_symbol = c("line", "dot", "dot-line"),
   palette = "qualitative",
   colour_index = NULL,
   pct_axis = FALSE,
@@ -197,6 +198,10 @@ second axis, use \code{sec_y}.}
 
 \item{line_y_colour}{Colour of the \code{line_y} series. \code{NULL} (default) takes
 the next colour.}
+
+\item{line_y_symbol}{How the \code{line_y} series is drawn: \code{"line"} (default),
+\code{"dot"} (points only, no line) or \code{"dot-line"} (a line with a point at
+every value). The legend key shows the same.}
 
 \item{palette}{CPB palette to use for \code{fill}; one of
 \code{"qualitative"} (default), \code{"sequential"}

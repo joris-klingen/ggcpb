@@ -2868,6 +2868,24 @@ test_that("cpb_col line_y: one column series, own name and colour", {
   expect_equal(unique(line_layer(p)$colour), "#000000")
 })
 
+test_that("cpb_col line_y_symbol: line, dot and dot-line", {
+  d <- line_data[line_data$g == "A", ]
+  geoms <- function(p) {
+    vapply(p$layers, function(l) class(l$geom)[1], "")
+  }
+  p <- cpb_col(d, x = x, y = y, line_y = total)
+  expect_equal(sum(geoms(p) == "GeomLine"), 1)
+  expect_equal(sum(geoms(p) == "GeomPoint"), 0)
+  p <- cpb_col(d, x = x, y = y, line_y = total, line_y_symbol = "dot")
+  expect_equal(sum(geoms(p) == "GeomLine"), 0)
+  expect_equal(sum(geoms(p) == "GeomPoint"), 1)
+  p <- cpb_col(d, x = x, y = y, line_y = total, line_y_symbol = "dot-line")
+  expect_equal(sum(geoms(p) == "GeomLine"), 1)
+  expect_equal(sum(geoms(p) == "GeomPoint"), 1)
+  expect_error(cpb_col(d, x = x, y = y, line_y = total,
+                       line_y_symbol = "square"), "should be one of")
+})
+
 test_that("cpb_col line_y: clear errors", {
   f <- function(...) {
     cpb_col(line_data, x = x, y = y, fill = g, line_y = total, ...)

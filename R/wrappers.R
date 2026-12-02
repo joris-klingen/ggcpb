@@ -1096,7 +1096,8 @@ cpb_dual_axis_labels <- function(sec_lab, style = "dutch") {
 # The line of cpb_col(line_y = ): a series on the same value axis as the
 # columns, with a legend key of its own.
 # @noRd
-cpb_add_line_y <- function(p, data, x, line_y, facet, lab, colour) {
+cpb_add_line_y <- function(p, data, x, line_y, facet, lab, colour,
+                           symbol = "line") {
   line_df <- as.data.frame(data)
   line_df[["cpb__line"]] <- rlang::eval_tidy(line_y, data)
   by <- data.frame(x = rlang::eval_tidy(x, data))
@@ -1107,13 +1108,18 @@ cpb_add_line_y <- function(p, data, x, line_y, facet, lab, colour) {
          call. = FALSE)
   }
   line_df <- line_df[once, , drop = FALSE]
+  mapping <- ggplot2::aes(x = !!x, y = .data[["cpb__line"]], colour = lab,
+                          group = 1)
+  # "line", "dot" (points only) or "dot-line"; the legend key shows the same
+  if (symbol != "dot") {
+    p <- p + ggplot2::geom_line(data = line_df, mapping = mapping,
+                                linewidth = 0.55, inherit.aes = FALSE)
+  }
+  if (symbol != "line") {
+    p <- p + ggplot2::geom_point(data = line_df, mapping = mapping,
+                                 size = 1.6, inherit.aes = FALSE)
+  }
   p +
-    ggplot2::geom_line(
-      data = line_df,
-      mapping = ggplot2::aes(x = !!x, y = .data[["cpb__line"]], colour = lab,
-                             group = 1),
-      linewidth = 0.55, inherit.aes = FALSE
-    ) +
     ggplot2::scale_colour_manual(values = stats::setNames(colour, lab),
                                  name = NULL)
 }
@@ -1610,6 +1616,9 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   second axis, use `sec_y`.
 #' @param line_y_legend_label Name of the `line_y` series in the legend.
 #'   `NULL` (default) uses the column name.
+#' @param line_y_symbol How the `line_y` series is drawn: `"line"` (default),
+#'   `"dot"` (points only, no line) or `"dot-line"` (a line with a point at
+#'   every value). The legend key shows the same.
 #' @param line_y_colour Colour of the `line_y` series. `NULL` (default) takes
 #'   the next colour.
 #' @param value_limits Optional length-2 numeric vector giving the span
@@ -1791,6 +1800,7 @@ cpb_col <- function(data, x, y, fill = NULL,
                     line_y = NULL,
                     line_y_legend_label = NULL,
                     line_y_colour = NULL,
+                    line_y_symbol = c("line", "dot", "dot-line"),
                     palette = "qualitative",
                     colour_index = NULL,
                     pct_axis = FALSE,
@@ -1836,6 +1846,7 @@ cpb_col <- function(data, x, y, fill = NULL,
   # passing width = NULL on would make ggplot2 warn about an empty aesthetic
   width_arg <- if (is.null(width)) list() else list(width = width)
   sec_type <- match.arg(sec_type)
+  line_y_symbol <- match.arg(line_y_symbol)
 
   x <- rlang::enquo(x)
   y <- rlang::enquo(y)
@@ -2037,7 +2048,8 @@ cpb_col <- function(data, x, y, fill = NULL,
 
   # drawn after the zero line, so the line stays on top
   if (has_line) {
-    p <- cpb_add_line_y(p, data, x, line_y, facet, line_lab, line_y_colour)
+    p <- cpb_add_line_y(p, data, x, line_y, facet, line_lab, line_y_colour,
+                        line_y_symbol)
   }
 
   bar_width <- width

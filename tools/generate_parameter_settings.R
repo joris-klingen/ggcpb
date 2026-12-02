@@ -59,6 +59,7 @@ literal_examples <- c(
   sec_legend_label = "name of the second series",
   line_y_legend_label = "name of the line",
   line_y_colour    = "#e6006e",
+  line_y_symbol    = "dot-line",
   sec_ylab         = "unit of the secondary axis",
   sec_limits       = "0;100",
   sec_linewidth    = "0.55",
@@ -141,6 +142,10 @@ descriptions <- c(
     "total. It takes the next colour."
   ),
   line_y_legend_label = "The name of the line of line_y in the legend.",
+  line_y_symbol = paste0(
+    "How line_y is drawn: `line`, `dot` (points only) or `dot-line` (a ",
+    "line with points)."
+  ),
   line_y_colour = paste0(
     "The colour of the line of line_y. Blank takes the next colour of the ",
     "series."
