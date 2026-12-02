@@ -897,6 +897,43 @@ The figures in this section need R. Every function returns a ggplot2 object,
 so you can add layers and scales with `+`. See also the section on ggplot2
 in the [introduction](introduction.html).
 
+## Lines over columns
+
+A line on the same axis as the columns is built into `cpb_col()`: `line_y`
+draws it, as shown in the section on a line over stacked columns. A second line
+is not built in, but `cpb_col()` returns a ggplot2 object, so you can add it
+with `+`. Here the columns are not stacked. The first line comes from `line_y`
+and is solid. The second line is added with `geom_line()` and `geom_point()`
+and is dashed with dots.
+
+Both lines are in the legend, next to the columns. `line_y_legend_label` names
+the first line. The second line gets its own legend entry when you map
+`colour` to a label inside `aes()`. `scale_colour_manual()` then replaces the
+colour scale of `line_y`, so it names the colours of both lines. ggplot2 tells
+you so in a message.
+
+```{r col-lines, echo = TRUE, out.width = "50%"}
+reeksen <- c("huishoudens", "bedrijven")
+inkomen <- tibble(
+  jaar      = rep(2019:2024, each = 2),
+  reeks     = factor(rep(reeksen, 6), levels = reeksen),
+  groei     = c(1.2, 0.8, 0.5, -0.4, 1.9, 1.1, -0.2, 0.6, 0.8, 1.4, 1.5, 0.9),
+  gemiddeld = rep(c(1.0, 0.05, 1.5, 0.2, 1.1, 1.2), each = 2)
+)
+trend <- tibble(jaar = 2019:2024, trend = c(0.6, 0.7, 0.8, 0.8, 0.9, 1.0))
+
+cpb_col(inkomen, x = jaar, y = groei, fill = reeks,
+        line_y = gemiddeld, line_y_legend_label = "gemiddelde",
+        title = "Inkomensgroei", ylab = "% mutatie") +
+  geom_line(aes(x = jaar, y = trend, colour = "trend", group = 1),
+            data = trend, inherit.aes = FALSE,
+            linewidth = 0.5, linetype = "dashed") +
+  geom_point(aes(x = jaar, y = trend, colour = "trend"),
+             data = trend, inherit.aes = FALSE, size = 1) +
+  scale_colour_manual(name = NULL,
+                      values = c(gemiddelde = "#820050", trend = "#193c69"))
+```
+
 ## Adding a forecast window manually
 
 The parameter `forecast_x` draws the forecast window for you, as shown in the
