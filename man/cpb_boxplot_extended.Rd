@@ -151,7 +151,10 @@ the thin strokes of the published CPB distributional figures.}
 \item{colour_index}{Which house colours the series get, as for
 \code{\link[=cpb_col]{cpb_col()}}. For the \code{"james"} and \code{"modern"} styles, which have no
 \code{fill} mapping, the positions colour the boxes instead: one position
-per \code{group}, or one per row of \code{data}, recycled.}
+per \code{group}, or one per row of \code{data}, recycled. With \code{group} and a
+\code{palette} of your own (and no \code{colour_index}), the boxes of a group
+share one colour of that palette, in the order of the groups. Without
+either, all boxes have one colour.}
 
 \item{pct_axis}{If \code{TRUE}, format the value axis with
 \code{\link[=label_pct_nl]{label_pct_nl()}}, for values already in percentage points. With

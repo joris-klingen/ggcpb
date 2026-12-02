@@ -2560,6 +2560,29 @@ test_that("cpb_box colours james boxes by palette position per group", {
   expect_true(all(unname(cpb_cols(c(7, 5, 2))) %in% cols))
 })
 
+test_that("cpb_box james boxes: a palette gives one colour per group", {
+  d <- data.frame(x = factor(letters[1:5], levels = letters[1:5]),
+                  g = factor(c("g1", "g1", "g2", "g3", "g4")),
+                  p5 = 0, p25 = 1, p50 = 2, p75 = 3, p95 = 4)
+  fills <- function(p) {
+    unique(unlist(lapply(ggplot2::ggplot_build(p)$data, function(l) l$fill)))
+  }
+  box <- function(...) {
+    cpb_box(d, x = x, p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
+            group = g, box_style = "james", ...)
+  }
+  # no palette: one colour for all boxes
+  expect_length(setdiff(fills(box()), NA), 1)
+  # 4 groups: the colours of the palette for four series
+  expect_setequal(fills(box(palette = "qualitative")),
+                  cpb_pal("qualitative")(4))
+  # fewer than 4 groups: the order of the palette for few series
+  d <- d[1:4, ]
+  d$g <- factor(c("g1", "g1", "g2", "g3"))
+  expect_setequal(fills(box(palette = "qualitative")),
+                  cpb_pal("qualitative")(3))
+})
+
 test_that("an option sets the legend of every figure at once", {
   df <- data.frame(x = rep(2021:2022, each = 2),
                    y = c(1, 2, 3, 4), g = rep(c("a", "b"), 2))

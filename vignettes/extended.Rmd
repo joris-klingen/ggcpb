@@ -370,7 +370,8 @@ repro("cpb_box", "box-modern", "6.11", "code-box-modern")
 `group` places the categories under bold group names. All boxes share one
 value axis. A group with one category of the same name, such as Totaal,
 takes one row. `colour_index` takes one colour per group, so the boxes of a
-group share a colour. `value_axis = top` puts the value axis along the top of
+group share a colour. Without `colour_index`, `palette` colours the groups
+instead, and all boxes have one colour when neither is set. `value_axis = top` puts the value axis along the top of
 the figure. This works for horizontal boxes. A grouped figure is taller, so
 this one is saved with `height = 11.4`.
 

@@ -1,5 +1,6 @@
 # ggcpb 0.3.1
 
+* `cpb_box()` with `group` and a `palette` of your own gives the boxes of a group one colour of that palette, in the order of the groups (the order for fewer than four series applies). Without `palette` or `colour_index` all boxes keep one colour. Also in `params.csv`.
 * **Breaking:** the palette `"discr"` is removed, and with it `colors_discr` of `cpb_tokens()`. It was a second palette for categories that nicerplot does not have. Use `"qualitative"`. The word `"discrete"` in `colour_index` still means `"qualitative"`.
 * A position in `colour_index` beyond the palette, such as 12 for `"qualitative"`, is now an error that names the number of colours. Before, that series got no colour, without a message. The same holds for `index` in `scale_fill_cpb_manual()` and `scale_colour_cpb_manual()`.
 * `cpb_col()` has `line_y`, a series drawn as a line on the same axis as the columns, such as the total of a decomposition. It counts as one more series and takes the next colour. `line_y_legend_label` names it and `line_y_colour` sets its colour. It also works in `params.csv`. `line_y_symbol` draws it as a `"line"` (default), as `"dot"` (points only) or as `"dot-line"`.

@@ -2932,7 +2932,10 @@ cpb_line <- function(data, x, y, colour = NULL,
 #' @param colour_index Which house colours the series get, as for
 #'   [cpb_col()]. For the `"james"` and `"modern"` styles, which have no
 #'   `fill` mapping, the positions colour the boxes instead: one position
-#'   per `group`, or one per row of `data`, recycled.
+#'   per `group`, or one per row of `data`, recycled. With `group` and a
+#'   `palette` of your own (and no `colour_index`), the boxes of a group
+#'   share one colour of that palette, in the order of the groups. Without
+#'   either, all boxes have one colour.
 #' @param value_axis Where the value axis is drawn: `"bottom"`
 #'   (default) or `"top"`. `"top"` places the numeric scale along the
 #'   top of the panel, the convention of the CPB koopkracht figures;
@@ -3058,6 +3061,8 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
   .cpb_idx <- cpb_resolve_index(colour_index, palette, !missing(palette),
                                 "colour_index")
   index <- .cpb_idx$index
+  # a palette of the caller's own (not the default) colours the groups
+  palette_chosen <- !missing(palette) || !identical(.cpb_idx$palette, palette)
   palette <- .cpb_idx$palette
   orientation <- match.arg(orientation)
   box_style <- match.arg(box_style)
@@ -3206,6 +3211,15 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     } else {
       rep_len(pal, nrow(data))
     }
+  }
+  # a palette without colour_index: one colour per group, from the palette
+  # (a palette has its own order for fewer than four groups). The boxes
+  # have no legend: the bold group names say what the colours mean.
+  if (box_style != "ggcpb" && is.null(fill_colour) && !has_fill &&
+        is.null(index) && has_group && palette_chosen) {
+    grp_val <- factor(rlang::eval_tidy(group, data))
+    pal <- cpb_pal(palette)(nlevels(grp_val))
+    fill_colour <- pal[as.integer(grp_val)]
   }
   if (box_style != "ggcpb" && length(fill_colour) > 1) {
     data <- as.data.frame(data)
