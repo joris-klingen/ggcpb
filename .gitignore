@@ -32,3 +32,4 @@ ggcpb.Rproj
 
 # Rendered vignettes are written to inst/doc/, not to vignettes/
 vignettes/*.html
+/Meta/

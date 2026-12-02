@@ -476,6 +476,50 @@ repro("cpb_boxplot_extended", "box-extended-grouped", "6.13",
       "code-box-extended-grouped")
 ```
 
+## Boxes with a fill per year
+
+Map `fill` for two boxes per category. This works with the default style
+`ggcpb` only.
+
+```{r data-box-dodged}
+kk2 <- expand_grid(kk, jaar = factor(c(2026, 2027))) |>
+  mutate(across(p5:p95, \(q) q + (jaar == "2027") * 0.8),
+         groep = factor(groep, levels = groepen,
+                        labels = c("boven 3x\nmodaal", "2 tot 3x\nmodaal",
+                                   "1,5 tot 2x\nmodaal", "1 tot 1,5x\nmodaal",
+                                   "120% wml\ntot modaal", "tot 120%\nwml")))
+```
+
+::: {.figrow}
+
+```{r box-dodged}
+cpb_box(kk2, x = groep,
+        p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
+        fill = jaar,
+        title = "Koopkracht per jaar, 2026 en 2027",
+        ylab = "% koopkrachtmutatie")
+```
+
+<div>
+
+#### Relevant parameters {-}
+
+```{r par-box-dodged}
+ptab(plot_type = "box",
+     title = "Koopkracht per jaar, 2026 en 2027",
+     x = "groep", p5 = "p5", p25 = "p25", p50 = "p50",
+     p75 = "p75", p95 = "p95", fill = "jaar",
+     ylab = "% koopkrachtmutatie")
+```
+
+</div>
+
+:::
+
+```{r, results = "asis"}
+repro("cpb_box", "box-dodged", "6.14", "code-box-dodged")
+```
+
 # Colours
 
 The colours of a figure follow from the parameters `colour` or `fill`. This
@@ -795,7 +839,7 @@ ptab(plot_type = "map", title = "Voorbeeldindex per gemeente",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_map", "map-numbers", "6.14", "code-map-numbers")
+repro("cpb_map", "map-numbers", "6.15", "code-map-numbers")
 ```
 
 ## Provinces
@@ -844,7 +888,7 @@ ptab(plot_type = "map",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_map", "map-provinces", "6.15", "code-map-provinces")
+repro("cpb_map", "map-provinces", "6.16", "code-map-provinces")
 ```
 
 # More possibilities in R
@@ -852,26 +896,6 @@ repro("cpb_map", "map-provinces", "6.15", "code-map-provinces")
 The figures in this section need R. Every function returns a ggplot2 object,
 so you can add layers and scales with `+`. See also the section on ggplot2
 in the [introduction](introduction.html).
-
-## Boxes with a fill per year
-
-Map `fill` for two boxes per category. This works with the default style
-`ggcpb` only.
-
-```{r box-dodged, echo = TRUE, out.width = "50%"}
-kk2 <- expand_grid(kk, jaar = factor(c(2026, 2027))) |>
-  mutate(across(p5:p95, \(q) q + (jaar == "2027") * 0.8),
-         groep = factor(groep, levels = groepen,
-                        labels = c("boven 3x\nmodaal", "2 tot 3x\nmodaal",
-                                   "1,5 tot 2x\nmodaal", "1 tot 1,5x\nmodaal",
-                                   "120% wml\ntot modaal", "tot 120%\nwml")))
-
-cpb_box(kk2, x = groep,
-        p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
-        fill = jaar,
-        title = "Koopkracht per jaar, 2026 en 2027",
-        ylab = "% koopkrachtmutatie")
-```
 
 ## Adding a forecast window manually
 
@@ -1018,6 +1042,13 @@ options(ggcpb.style = "dutch") # style of the whole publication
 ## Grouped boxes in the extended style
 
 ```{r code-box-extended-grouped, ref.label = c("data-box-extended-grouped", "box-extended-grouped"), echo = TRUE, eval = FALSE}
+```
+
+<a id="code-box-dodged"></a>
+
+## Boxes with a fill per year
+
+```{r code-box-dodged, ref.label = c("data-box-dodged", "box-dodged"), echo = TRUE, eval = FALSE}
 ```
 
 <a id="code-map-numbers"></a>

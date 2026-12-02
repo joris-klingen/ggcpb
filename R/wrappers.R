@@ -3171,11 +3171,11 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     mapping_box$group <- by_series
   }
   # With `fill` the boxes stand next to each other, and the whiskers have to
-  # move with them. The extra tenth leaves a small gap between the boxes. A
+  # move with them. The extra width leaves a gap between the boxes. A
   # position of the caller's own applies to both, through `...`.
   box_dodge <- list()
   if (has_fill && is.null(list(...)$position)) {
-    box_dodge <- list(position = ggplot2::position_dodge(width = width * 1.1))
+    box_dodge <- list(position = ggplot2::position_dodge(width = width * 1.25))
   }
 
   # A vector fill_colour gives every box its own colour (e.g. one
