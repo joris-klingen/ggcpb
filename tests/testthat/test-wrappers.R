@@ -2705,7 +2705,8 @@ test_that("cpb_col value_labels_text prints another column inside the bars", {
                value_labels_text = n, value_labels_position = "base",
                value_labels_colour = "white")
   lab <- text_layers(p)[[1]]
-  expect_setequal(lab$label, c("172.100", "197.000", "81.600", "88.400"))
+  expect_setequal(trimws(lab$label),
+               c("172.100", "197.000", "81.600", "88.400"))
   expect_equal(unique(lab$colour), "white")
 })
 
@@ -2719,6 +2720,8 @@ test_that("cpb_col value_labels at the base run along the bar", {
   v <- lab()
   expect_true(all(v$angle == 90))
   expect_true(all(v$hjust == 0))
+  # the gap to the base is two spaces, the same on any page
+  expect_true(all(startsWith(v$label, "  ")))
   # horizontal bars: the text stays level
   h <- lab(orientation = "horizontal")
   expect_true(all(h$angle == 0))
@@ -2729,7 +2732,8 @@ test_that("cpb_col value_labels_text prints text as it is", {
   d$status <- c("realisatie", "raming", "raming", "raming")
   p <- cpb_col(d, x = jaar, y = aandeel, value_labels = TRUE,
                value_labels_text = status, value_labels_position = "base")
-  expect_setequal(text_layers(p)[[1]]$label, c("realisatie", "raming"))
+  expect_setequal(trimws(text_layers(p)[[1]]$label),
+                    c("realisatie", "raming"))
 })
 
 test_that("bar_end_label and value_labels_text follow the style of the figure", {

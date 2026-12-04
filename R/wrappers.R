@@ -2272,9 +2272,21 @@ cpb_col <- function(data, x, y, fill = NULL,
     if (value_labels_position == "base" && position == "dodge") {
       # inside the bar, at its base: the value is printed on the bar, left
       # of where the bar ends
-      label_mapping <- ggplot2::aes(
-        x = !!x, y = sign(!!y) * label_gap, label = value_label(!!label_y)
-      )
+      label_mapping <- if (orientation == "horizontal") {
+        ggplot2::aes(
+          x = !!x, y = sign(!!y) * label_gap, label = value_label(!!label_y)
+        )
+      } else {
+        # the gap in value units would be smaller on a vertical axis, which
+        # is shorter on the page. Two spaces before the text (after it, for a
+        # negative bar) are the same distance on any page, and about the gap
+        # of a horizontal chart
+        ggplot2::aes(
+          x = !!x, y = 0,
+          label = ifelse(!!y < 0, paste0(value_label(!!label_y), "  "),
+                         paste0("  ", value_label(!!label_y)))
+        )
+      }
       # the text starts at the base of the bar and runs along it. In a
       # vertical chart that is bottom to top, so the number fits in a narrow
       # bar; the text is centred across the bar
