@@ -13,13 +13,13 @@ test_that("pct_axis still wins over the plain number formatter", {
   expect_match(sc$get_labels(c(10, 60))[[1]], "%")
 })
 
-test_that("forecast_x works on a discrete x axis", {
+test_that("forecast_from works on a discrete x axis", {
   d <- data.frame(jaar = factor(2023:2027), y = c(-0.3, -0.7, -1.6, -2.8, -2.1))
   # regression: this used to fail with "non-numeric argument to binary
-  # operator" when forecast_x named a category rather than a number
-  expect_no_error(cpb_col(d, x = jaar, y = y, forecast_x = "2026"))
+  # operator" when forecast_from named a category rather than a number
+  expect_no_error(cpb_col(d, x = jaar, y = y, forecast_from = "2026"))
 
-  p <- cpb_col(d, x = jaar, y = y, forecast_x = "2026")
+  p <- cpb_col(d, x = jaar, y = y, forecast_from = "2026")
   b <- ggplot2::ggplot_build(p)
   rect <- b$data[[which(vapply(p$layers, function(l) {
     inherits(l$geom, "GeomRect")
@@ -28,15 +28,15 @@ test_that("forecast_x works on a discrete x axis", {
   expect_equal(rect$xmin[[1]], 3.5)
 })
 
-test_that("forecast_x rejects a category that is not on the axis", {
+test_that("forecast_from rejects a category that is not on the axis", {
   d <- data.frame(jaar = factor(2023:2025), y = 1:3)
-  expect_error(cpb_col(d, x = jaar, y = y, forecast_x = "2031"),
+  expect_error(cpb_col(d, x = jaar, y = y, forecast_from = "2031"),
                "not one of the values on the x axis")
 })
 
-test_that("a numeric forecast_x is still passed through untouched", {
+test_that("a numeric forecast_from is still passed through untouched", {
   d <- data.frame(jaar = 2023:2027, y = c(-0.3, -0.7, -1.6, -2.8, -2.1))
-  p <- cpb_col(d, x = jaar, y = y, forecast_x = 2025.5)
+  p <- cpb_col(d, x = jaar, y = y, forecast_from = 2025.5)
   b <- ggplot2::ggplot_build(p)
   rect <- b$data[[which(vapply(p$layers, function(l) {
     inherits(l$geom, "GeomRect")

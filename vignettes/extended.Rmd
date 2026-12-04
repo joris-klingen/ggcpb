@@ -939,8 +939,8 @@ cpb_col(inkomen, x = jaar, y = groei, fill = reeks,
 
 ## Adding a forecast window manually
 
-The parameter `forecast_x` draws the forecast window for you, as shown in the
-introduction. You can also draw it yourself with `annotate()`. A white
+The parameter `forecast_from` draws the forecast window for you, as shown in
+the introduction. You can also draw it yourself with `annotate()`. A white
 rectangle covers the forecast years, a dashed line marks the start and a text
 names the window. The new `scale_x_continuous()` replaces the one of the
 function, and ggplot2 tells you so in a message.

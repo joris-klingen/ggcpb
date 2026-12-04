@@ -39,7 +39,7 @@ cpb_line(
   x_ticks_ends = FALSE,
   ymin = NULL,
   ymax = NULL,
-  forecast_x = NULL,
+  forecast_from = NULL,
   forecast_label = "raming",
   reverse_legend = FALSE,
   legend_ncol = NULL,
@@ -269,7 +269,7 @@ uncertainty band, drawn as a translucent ribbon underneath the
 line(s). With a \code{colour} mapping each series gets a band in its
 own colour; otherwise the band uses the line colour.}
 
-\item{forecast_x}{Optional x value where the forecast window
+\item{forecast_from}{Optional x value where the forecast window
 starts. Everything to its right is overlaid with a translucent
 white rectangle (drawn underneath the data) and labelled with
 \code{forecast_label}, the house convention for marking predicted

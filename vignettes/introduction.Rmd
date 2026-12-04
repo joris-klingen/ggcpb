@@ -244,7 +244,7 @@ groei <- tibble(jaar = 2015:2027,
 
 ```{r line-forecast}
 cpb_line(groei, x = jaar, y = groei, ymin = lo, ymax = hi,
-         forecast_x = 2023.5,
+         forecast_from = 2023.5,
          title = "Economische groei met onzekerheid", ylab = "%") +
   scale_x_continuous(breaks = seq(2015, 2027, 3), minor_breaks = 2015:2027,
                      guide = guide_axis(minor.ticks = TRUE))
@@ -257,7 +257,7 @@ cpb_line(groei, x = jaar, y = groei, ymin = lo, ymax = hi,
 ```{r par-line}
 ptab(plot_type = "line", title = "Economische groei met onzekerheid",
      x = "jaar", y = "groei", ymin = "lo", ymax = "hi",
-     forecast_x = 2023.5, ylab = "%")
+     forecast_from = 2023.5, ylab = "%")
 ```
 
 </div>

@@ -373,9 +373,9 @@ test_that("cpb_hist maps fill for grouped histograms", {
   expect_true(has_fill_scale)
 })
 
-test_that("forecast_x adds the raming window under the data, label on top", {
+test_that("forecast_from adds the raming window under the data, label on top", {
   df <- data.frame(jaar = 2020:2027, waarde = 1:8)
-  p <- cpb_line(df, x = jaar, y = waarde, forecast_x = 2024.5)
+  p <- cpb_line(df, x = jaar, y = waarde, forecast_from = 2024.5)
   geoms <- vapply(p$layers, geom_class1, character(1))
   expect_true("GeomRect" %in% geoms)
   expect_true("GeomText" %in% geoms)
@@ -388,16 +388,16 @@ test_that("forecast_x adds the raming window under the data, label on top", {
   expect_equal(lab$aes_params$label, "raming")
 
   # forecast_label = NULL suppresses the label
-  p2 <- cpb_line(df, x = jaar, y = waarde, forecast_x = 2024.5,
+  p2 <- cpb_line(df, x = jaar, y = waarde, forecast_from = 2024.5,
                  forecast_label = NULL)
   geoms2 <- vapply(p2$layers, geom_class1, character(1))
   expect_false("GeomText" %in% geoms2)
 
   # also available on columns and areas
   df$grp <- "a"
-  for (p3 in list(cpb_col(df, x = jaar, y = waarde, forecast_x = 2024.5),
+  for (p3 in list(cpb_col(df, x = jaar, y = waarde, forecast_from = 2024.5),
                   cpb_area(df, x = jaar, y = waarde, fill = grp,
-                           forecast_x = 2024.5))) {
+                           forecast_from = 2024.5))) {
     geoms3 <- vapply(p3$layers, geom_class1, character(1))
     expect_true(all(c("GeomRect", "GeomText") %in% geoms3))
   }
@@ -907,7 +907,7 @@ test_that("legend_nrow lays the legend out in the requested number of rows", {
 test_that("cpb_scatter draws the forecast window like cpb_line", {
   num <- data.frame(x = rep(2015:2019, 2), g = rep(c("s1", "s2"), each = 5),
                     y = c(1:5, 2:6))
-  p <- cpb_scatter(num, x = x, y = y, colour = g, forecast_x = 2017.5)
+  p <- cpb_scatter(num, x = x, y = y, colour = g, forecast_from = 2017.5)
   classes <- vapply(p$layers, geom_class1, character(1))
   rect_i  <- which(classes == "GeomRect")
   point_i <- which(classes == "GeomPoint")
@@ -1028,8 +1028,8 @@ test_that("cpb_col group validates its input", {
   df2 <- data.frame(cat = c("a", "b"), grp = c("g1", "g1"), y = 1:2)
   expect_no_error(cpb_col(df2, x = cat, y = y, group = grp,
                           orientation = "horizontal"))
-  expect_error(cpb_col(df2, x = cat, y = y, group = grp, forecast_x = 1.5),
-               "forecast_x")
+  expect_error(cpb_col(df2, x = cat, y = y, group = grp, forecast_from = 1.5),
+               "forecast_from")
 })
 
 test_that("cpb_box group builds heading rows on the category axis", {
@@ -2154,9 +2154,9 @@ test_that("cpb_line/cpb_area/cpb_col accept a Date or POSIXct x axis (#49)", {
     expect_s3_class(b$layout$panel_scales_x[[1]], "ScaleContinuousDate")
   }
 
-  p_date <- cpb_line(d, x = date, y = value, forecast_x = "2024-09-01")
+  p_date <- cpb_line(d, x = date, y = value, forecast_from = "2024-09-01")
   expect_no_warning(ggplot2::ggplot_build(p_date))
-  p_time <- cpb_line(d, x = time, y = value, forecast_x = "2024-09-01")
+  p_time <- cpb_line(d, x = time, y = value, forecast_from = "2024-09-01")
   expect_no_warning(ggplot2::ggplot_build(p_time))
   expect_no_error(ggplot2::ggplot_build(cpb_area(d, x = date, y = value,
                                                  fill = grp)))

@@ -48,7 +48,7 @@ cpb_col(
   x_lim = NULL,
   x_lim_follow_data = FALSE,
   x_ticks_ends = FALSE,
-  forecast_x = NULL,
+  forecast_from = NULL,
   forecast_label = "raming",
   reverse_legend = FALSE,
   legend_ncol = NULL,
@@ -326,7 +326,7 @@ when they fall on one. \code{TRUE} always labels the first and last
 month too, with at most 4 calendar breaks in between. Default
 \code{FALSE}. With \code{x_lim} both ends are always labelled.}
 
-\item{forecast_x}{Optional x value where the forecast window starts
+\item{forecast_from}{Optional x value where the forecast window starts
 (vertical charts with a numeric/time x-axis). Everything to its
 right is overlaid with a translucent white rectangle underneath
 the bars and labelled with \code{forecast_label}. Pick a value between

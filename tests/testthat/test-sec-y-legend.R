@@ -130,9 +130,9 @@ test_that("no sec_ylab leaves the subtitle row alone without title and ylab", {
 
 test_that("style = english toggles English labels for sec axis and forecast", {
   d <- data.frame(x = 2020:2025, y = 1:6, z = c(10, 20, 30, 40, 50, 60))
-  p_nl <- cpb_line(d, x = x, y = y, sec_y = z, forecast_x = 2023,
+  p_nl <- cpb_line(d, x = x, y = y, sec_y = z, forecast_from = 2023,
                    style = "dutch")
-  p_en <- cpb_line(d, x = x, y = y, sec_y = z, forecast_x = 2023,
+  p_en <- cpb_line(d, x = x, y = y, sec_y = z, forecast_from = 2023,
                    style = "english")
 
   # forecast label text check
@@ -153,9 +153,9 @@ test_that("style = 'english' reaches the cpb_scatter forecast label", {
     vapply(txt, function(l) l$aes_params$label, "")
   }
   expect_true("raming" %in% labels_of(cpb_scatter(d, x = x, y = y,
-                                                  forecast_x = 2023)))
+                                                  forecast_from = 2023)))
   expect_true("forecast" %in% labels_of(cpb_scatter(d, x = x, y = y,
-                                                    forecast_x = 2023,
+                                                    forecast_from = 2023,
                                                     style = "english")))
 })
 

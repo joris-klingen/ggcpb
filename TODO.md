@@ -93,7 +93,7 @@ or dropped.
   versioning/lifecycle policy, colour-blindness documentation for the
   palettes, an optional source-line/footer argument in `save_cpb()`.
 - **More chart types**: `cpb_scatter()` and `cpb_hist()` are done, as
-  are the forecast window (`forecast_x`, the nplot "raming" overlay)
+  are the forecast window (`forecast_from`, the nplot "raming" overlay)
   and the `cpb_line()` uncertainty band (`ymin`/`ymax`). cpb_box() supports three box styles (ggcpb, the legacy james
   construction, and the designer modern variant). Still open:
   heatmap (built from the core in the walkthrough for now), fan

@@ -1468,12 +1468,12 @@ cpb_extend_breaks <- function(breaks, needed, max_breaks = 25) {
 #'
 #' The house convention for marking the forecast part of a time axis
 #' (nicknamed the "raming" window): a translucent white rectangle from
-#' `forecast_x` to the right panel edge, drawn *underneath* the data,
+#' `forecast_from` to the right panel edge, drawn *underneath* the data,
 #' plus an italic grey label centred in the window at the top of the
 #' panel, drawn on top. Split in two helpers so the wrappers can layer
 #' them on either side of their geoms.
 #'
-#' Resolve `forecast_x` to a numeric position on the panel
+#' Resolve `forecast_from` to a numeric position on the panel
 #'
 #' A discrete scale places category `i` at position `i`, so a category
 #' name has to become its level index before any arithmetic. The window
@@ -1481,63 +1481,63 @@ cpb_extend_breaks <- function(breaks, needed, max_breaks = 25) {
 #' the shaded band covers the whole bar. Numeric x axes pass straight
 #' through.
 #' @noRd
-cpb_forecast_pos <- function(forecast_x, xvals) {
+cpb_forecast_pos <- function(forecast_from, xvals) {
   if (cpb_is_datetime(xvals)) {
     # kept in the axis's own class so it maps onto the date scale
     if (inherits(xvals, "POSIXt")) {
       tz <- attr(xvals, "tzone")
-      return(as.POSIXct(forecast_x, tz = if (is.null(tz)) "" else tz[[1]]))
+      return(as.POSIXct(forecast_from, tz = if (is.null(tz)) "" else tz[[1]]))
     }
-    return(as.Date(forecast_x))
+    return(as.Date(forecast_from))
   }
-  if (is.numeric(forecast_x)) return(forecast_x)
+  if (is.numeric(forecast_from)) return(forecast_from)
   levs <- if (is.factor(xvals)) {
     levels(xvals)
   } else {
     sort(unique(as.character(xvals)))
   }
-  pos <- match(as.character(forecast_x), levs)
+  pos <- match(as.character(forecast_from), levs)
   if (is.na(pos)) {
-    stop("`forecast_x` (\"", forecast_x, "\") is not one of the values on ",
-         "the x axis.", call. = FALSE)
+    stop("`forecast_from` (\"", forecast_from, "\") is not one of the values ",
+         "on the x axis.", call. = FALSE)
   }
   pos - 0.5
 }
 
-# The forecast window from forecast_x to the axis end. NULL, which
-# adds nothing to a plot, without a forecast_x.
+# The forecast window from forecast_from to the axis end. NULL, which
+# adds nothing to a plot, without a forecast_from.
 #' @noRd
-cpb_forecast_rect <- function(forecast_x, xvals) {
-  if (is.null(forecast_x)) return(NULL)
-  forecast_x <- cpb_forecast_pos(forecast_x, xvals)
-  # Inf kept in forecast_x's own class, so a date scale accepts it
+cpb_forecast_rect <- function(forecast_from, xvals) {
+  if (is.null(forecast_from)) return(NULL)
+  forecast_from <- cpb_forecast_pos(forecast_from, xvals)
+  # Inf kept in forecast_from's own class, so a date scale accepts it
   x_end <- Inf
-  if (cpb_is_datetime(forecast_x)) {
-    x_end <- structure(Inf, class = class(forecast_x),
-                       tzone = attr(forecast_x, "tzone"))
+  if (cpb_is_datetime(forecast_from)) {
+    x_end <- structure(Inf, class = class(forecast_from),
+                       tzone = attr(forecast_from, "tzone"))
   }
-  ggplot2::annotate("rect", xmin = forecast_x, xmax = x_end,
+  ggplot2::annotate("rect", xmin = forecast_from, xmax = x_end,
                     ymin = -Inf, ymax = Inf, fill = "white", alpha = 0.45)
 }
 
-# The window's label. NULL without a forecast_x or label.
+# The window's label. NULL without a forecast_from or label.
 #' @noRd
-cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
-  if (is.null(forecast_x) || is.null(label) || !nzchar(label)) return(NULL)
-  forecast_x <- cpb_forecast_pos(forecast_x, xvals)
+cpb_forecast_label <- function(forecast_from, xvals, label, style = "dutch") {
+  if (is.null(forecast_from) || is.null(label) || !nzchar(label)) return(NULL)
+  forecast_from <- cpb_forecast_pos(forecast_from, xvals)
   if (identical(label, "raming") && style == "english") label <- "forecast"
   x_max <- suppressWarnings(max(as.numeric(xvals), na.rm = TRUE))
-  if (is.finite(x_max) && x_max > as.numeric(forecast_x)) {
+  if (is.finite(x_max) && x_max > as.numeric(forecast_from)) {
     # centred in the window, as the legacy plotter does; on a date
     # axis the midpoint is taken numerically and restored to its class
-    label_x <- (as.numeric(forecast_x) + x_max) / 2
-    if (cpb_is_datetime(forecast_x)) {
-      label_x <- structure(label_x, class = class(forecast_x),
-                           tzone = attr(forecast_x, "tzone"))
+    label_x <- (as.numeric(forecast_from) + x_max) / 2
+    if (cpb_is_datetime(forecast_from)) {
+      label_x <- structure(label_x, class = class(forecast_from),
+                           tzone = attr(forecast_from, "tzone"))
     }
     hjust <- 0.5
   } else {
-    label_x <- forecast_x
+    label_x <- forecast_from
     hjust <- -0.15
   }
   ggplot2::annotate("text", x = label_x, y = Inf, label = label,
@@ -1778,7 +1778,7 @@ cpb_forecast_label <- function(forecast_x, xvals, label, style = "dutch") {
 #'   `"%"` (after the number) or `"€"` or `"euro"` (the euro sign, before the
 #'   number), as [label_pct_nl()] and [label_euro_nl()] write them. Data in
 #'   percentage points, such as 3.1, becomes "3,1%".
-#' @param forecast_x Optional x value where the forecast window starts
+#' @param forecast_from Optional x value where the forecast window starts
 #'   (vertical charts with a numeric/time x-axis). Everything to its
 #'   right is overlaid with a translucent white rectangle underneath
 #'   the bars and labelled with `forecast_label`. Pick a value between
@@ -1891,7 +1891,7 @@ cpb_col <- function(data, x, y, fill = NULL,
                     x_lim = NULL,
                     x_lim_follow_data = FALSE,
                     x_ticks_ends = FALSE,
-                    forecast_x = NULL,
+                    forecast_from = NULL,
                     forecast_label = "raming",
                     reverse_legend = FALSE,
                     legend_ncol = NULL,
@@ -1986,8 +1986,8 @@ cpb_col <- function(data, x, y, fill = NULL,
   if (has_group) {
     # a two-level category axis: categories in gapped group blocks on
     # one shared value axis, group names in bold under the categories
-    if (!is.null(forecast_x)) {
-      stop("`group` and `forecast_x` cannot be combined: the grouped ",
+    if (!is.null(forecast_from)) {
+      stop("`group` and `forecast_from` cannot be combined: the grouped ",
            "category axis is not a time axis.", call. = FALSE)
     }
     if (orientation == "horizontal") {
@@ -2015,7 +2015,7 @@ cpb_col <- function(data, x, y, fill = NULL,
   # horizontal: the first category at the top. An x_lim or a forecast window
   # counts along the axis from the bottom, so they keep that direction.
   top_down <- orientation == "horizontal" && is.null(x_lim) &&
-    is.null(forecast_x) && rlang::quo_is_symbol(x)
+    is.null(forecast_from) && rlang::quo_is_symbol(x)
   if (top_down) data <- cpb_discrete_x(data, x)
 
   # a secondary axis means two series share the panel: the primary bars
@@ -2047,7 +2047,7 @@ cpb_col <- function(data, x, y, fill = NULL,
   p <- ggplot2::ggplot(data, mapping)
 
   # the forecast window sits underneath the bars
-  p <- p + cpb_forecast_rect(forecast_x, rlang::eval_tidy(x, data))
+  p <- p + cpb_forecast_rect(forecast_from, rlang::eval_tidy(x, data))
 
   p <- p + if (has_fill || has_extra) {
     # fill is aes-mapped in both cases (a real column, or the dummy
@@ -2139,7 +2139,7 @@ cpb_col <- function(data, x, y, fill = NULL,
     p <- p + ggplot2::geom_hline(yintercept = 0, colour = "black",
                                  linewidth = 0.25)
   }
-  p <- p + cpb_forecast_label(forecast_x, rlang::eval_tidy(x, data),
+  p <- p + cpb_forecast_label(forecast_from, rlang::eval_tidy(x, data),
                               forecast_label, style = style)
 
   # drawn after the zero line, so the line stays on top
@@ -2388,7 +2388,7 @@ cpb_col <- function(data, x, y, fill = NULL,
 #'   the full range.
 #' @param reverse_legend If `TRUE`, reverse the fill legend
 #'   order via `guide_legend(reverse = TRUE)`. Defaults to `FALSE`.
-#' @param forecast_x Optional x value where the forecast window
+#' @param forecast_from Optional x value where the forecast window
 #'   starts; overlaid and labelled as in [cpb_line()].
 #' @param legend Legend position, forwarded to [theme_cpb()].
 #' @param zeroline If `TRUE` (default), draw a solid black line at
@@ -2438,7 +2438,7 @@ cpb_area <- function(data, x, y, fill,
                      x_lim = NULL,
                      x_lim_follow_data = FALSE,
                      x_ticks_ends = FALSE,
-                     forecast_x = NULL,
+                     forecast_from = NULL,
                      forecast_label = "raming",
                      reverse_legend = FALSE,
                      legend_ncol = NULL,
@@ -2477,7 +2477,7 @@ cpb_area <- function(data, x, y, fill,
   p <- ggplot2::ggplot(data, ggplot2::aes(x = !!x, y = !!y, fill = !!fill))
 
   # the forecast window sits underneath the areas
-  p <- p + cpb_forecast_rect(forecast_x, rlang::eval_tidy(x, data))
+  p <- p + cpb_forecast_rect(forecast_from, rlang::eval_tidy(x, data))
 
   # key_glyph = "rect": a plain colour square, CPB house style.
   # show.legend = c(fill = TRUE, ...) forces a key even for a
@@ -2506,7 +2506,7 @@ cpb_area <- function(data, x, y, fill,
     p <- p + ggplot2::geom_hline(yintercept = 0, colour = "black",
                                  linewidth = 0.25)
   }
-  p <- p + cpb_forecast_label(forecast_x, rlang::eval_tidy(x, data),
+  p <- p + cpb_forecast_label(forecast_from, rlang::eval_tidy(x, data),
                               forecast_label, style = style)
 
   scale_args <- cpb_value_scale(axis_values,
@@ -2651,7 +2651,7 @@ cpb_area <- function(data, x, y, fill,
 #'   uncertainty band, drawn as a translucent ribbon underneath the
 #'   line(s). With a `colour` mapping each series gets a band in its
 #'   own colour; otherwise the band uses the line colour.
-#' @param forecast_x Optional x value where the forecast window
+#' @param forecast_from Optional x value where the forecast window
 #'   starts. Everything to its right is overlaid with a translucent
 #'   white rectangle (drawn underneath the data) and labelled with
 #'   `forecast_label`, the house convention for marking predicted
@@ -2711,7 +2711,7 @@ cpb_line <- function(data, x, y, colour = NULL,
                      x_ticks_ends = FALSE,
                      ymin = NULL,
                      ymax = NULL,
-                     forecast_x = NULL,
+                     forecast_from = NULL,
                      forecast_label = "raming",
                      reverse_legend = FALSE,
                      legend_ncol = NULL,
@@ -2829,7 +2829,7 @@ cpb_line <- function(data, x, y, colour = NULL,
 
   # background layers first: the forecast window, then the zero line,
   # then the uncertainty band, so the data lines stay on top
-  p <- p + cpb_forecast_rect(forecast_x, rlang::eval_tidy(x, data))
+  p <- p + cpb_forecast_rect(forecast_from, rlang::eval_tidy(x, data))
   if (isTRUE(zeroline)) {
     p <- p + ggplot2::geom_hline(yintercept = 0, colour = "black",
                                  linewidth = 0.25)
@@ -2936,7 +2936,7 @@ cpb_line <- function(data, x, y, colour = NULL,
   }
 
   # the label sits on top of everything
-  p <- p + cpb_forecast_label(forecast_x, rlang::eval_tidy(x, data),
+  p <- p + cpb_forecast_label(forecast_from, rlang::eval_tidy(x, data),
                               forecast_label, style = style)
 
   p <- cpb_add_sec_ylab(p, has_sec, sec_ylab)
@@ -3757,7 +3757,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
 #'   [label_number_nl()]. Use this instead of adding your own
 #'   `scale_x_continuous()`, which replaces the ticks and with them the
 #'   labelled ends of the axis.
-#' @param forecast_x Optional x value where the forecast window
+#' @param forecast_from Optional x value where the forecast window
 #'   starts; overlaid and labelled as in [cpb_line()].
 #' @param reverse_legend If `TRUE`, reverse the colour legend order
 #'   via `guide_legend(reverse = TRUE)` (discrete `colour` only).
@@ -3797,7 +3797,7 @@ cpb_scatter <- function(data, x, y, colour = NULL,
                         x_lim = NULL,
                         x_lim_follow_data = FALSE,
                         x_labels = NULL,
-                        forecast_x = NULL,
+                        forecast_from = NULL,
                         forecast_label = "raming",
                         reverse_legend = FALSE,
                         legend_ncol = NULL,
@@ -3847,7 +3847,7 @@ cpb_scatter <- function(data, x, y, colour = NULL,
   p <- ggplot2::ggplot(data, mapping)
 
   # underneath the points: first the forecast window, then the zero line
-  p <- p + cpb_forecast_rect(forecast_x, rlang::eval_tidy(x, data))
+  p <- p + cpb_forecast_rect(forecast_from, rlang::eval_tidy(x, data))
   if (isTRUE(zeroline)) {
     p <- p + ggplot2::geom_hline(yintercept = 0, colour = "black",
                                  linewidth = 0.25)
@@ -3861,7 +3861,7 @@ cpb_scatter <- function(data, x, y, colour = NULL,
   }
 
   # the label sits on top of everything
-  p <- p + cpb_forecast_label(forecast_x, rlang::eval_tidy(x, data),
+  p <- p + cpb_forecast_label(forecast_from, rlang::eval_tidy(x, data),
                               forecast_label, style = style)
 
   # a numeric colour column gets the continuous gradient, anything

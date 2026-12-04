@@ -274,7 +274,7 @@ the transform maths and legend suffixing; `annotation.Rmd` section.
 
 - `cpb_forecast_rect`/`label` currently assume vertical time axes. For
   `orientation = "horizontal"` draw the window across the category rows
-  ≥ `forecast_x` and rotate the label 90° at the right edge (CEP fig
+  ≥ `forecast_from` and rotate the label 90° at the right edge (CEP fig
   2.3-right). Wire through `cpb_col`.
 - `value_labels` upgrades in `cpb_col`: `value_labels = "end"` places
   labels just beyond the bar end (the dominant published placement),

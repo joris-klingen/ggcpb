@@ -73,7 +73,7 @@ literal_examples <- c(
   value_breaks     = "0;25;50;75;100",
   value_limits     = "0;100",
   x_lim            = "2015;2025",
-  forecast_x       = "2025",
+  forecast_from       = "2025",
   legend_ncol      = "2",
   facet_ncol       = "2",
   bins             = "30",
@@ -224,7 +224,7 @@ descriptions <- c(
     "TRUE lets the x-axis follow the data when it runs past x_lim."
   ),
   x_ticks_ends = "TRUE also labels the first and last month of a monthly axis.",
-  forecast_x = paste0(
+  forecast_from = paste0(
     "The x value where the forecast starts. Everything after it is shaded."
   ),
   forecast_label = "The word shown in the forecast area.",

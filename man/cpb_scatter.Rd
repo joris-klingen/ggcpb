@@ -21,7 +21,7 @@ cpb_scatter(
   x_lim = NULL,
   x_lim_follow_data = FALSE,
   x_labels = NULL,
-  forecast_x = NULL,
+  forecast_from = NULL,
   forecast_label = "raming",
   reverse_legend = FALSE,
   legend_ncol = NULL,
@@ -133,7 +133,7 @@ labelled. Defaults to \code{FALSE}. Ignored when \code{x_lim} is set.}
 \code{scale_x_continuous()}, which replaces the ticks and with them the
 labelled ends of the axis.}
 
-\item{forecast_x}{Optional x value where the forecast window
+\item{forecast_from}{Optional x value where the forecast window
 starts; overlaid and labelled as in \code{\link[=cpb_line]{cpb_line()}}.}
 
 \item{forecast_label}{Label for the forecast window; defaults to

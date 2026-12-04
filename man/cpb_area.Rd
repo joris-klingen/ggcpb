@@ -33,7 +33,7 @@ cpb_area(
   x_lim = NULL,
   x_lim_follow_data = FALSE,
   x_ticks_ends = FALSE,
-  forecast_x = NULL,
+  forecast_from = NULL,
   forecast_label = "raming",
   reverse_legend = FALSE,
   legend_ncol = NULL,
@@ -237,7 +237,7 @@ when they fall on one. \code{TRUE} always labels the first and last
 month too, with at most 4 calendar breaks in between. Default
 \code{FALSE}. With \code{x_lim} both ends are always labelled.}
 
-\item{forecast_x}{Optional x value where the forecast window
+\item{forecast_from}{Optional x value where the forecast window
 starts; overlaid and labelled as in \code{\link[=cpb_line]{cpb_line()}}.}
 
 \item{forecast_label}{Label for the forecast window; defaults to

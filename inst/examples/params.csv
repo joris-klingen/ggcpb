@@ -5,7 +5,7 @@ x,jaar,jaar,jaar,jaar,groep,leeftijd,groep,,term,inkomen,maanden,,groep,,jaar,ca
 y,koopkracht,werkloosheid,groei,mld,aandeel,tarief,,aandeel,coef,energierekening,,,,share,waarde,pct,waarde,waarde,n,n,waarde,waarde,effect,share,bijdrage,,,,,,,,
 ymin,,,lo,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 ymax,,,hi,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-forecast_x,,,2023.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+forecast_from,,,2023.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 ylab,% mutatie,%,%,mld euro,inkomensgroep,% average rate,% koopkrachtmutatie,,,energierekening (euro per maand),aantal,,% koopkrachtmutatie,,mld euro,zakkans (%),%,%,aantal personen, x 1000,jaar,%,mld euro,% mutatie,inkomensgroep,%,% koopkrachtmutatie,% koopkrachtmutatie,size of inheritance,,,,% koopkrachtmutatie
 fill,groep,,,soort,jaar,,,bron,,,,,,bron,groep,serie,,,klasse,klasse,,sector,scenario,,component,,,,,,,,jaar
 sec_y,werkloosheid,,,heffing,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
