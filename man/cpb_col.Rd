@@ -276,7 +276,9 @@ text is printed as it is. \code{NULL} (default) prints \code{y}.}
 
 \item{value_labels_position}{Where \code{value_labels} stand: \code{"centre"}
 (default) in the middle of the bar, or \code{"base"}, inside the bar at its
-start (only for \code{position = "dodge"}).}
+start (only for \code{position = "dodge"}). In a vertical chart the text at
+the base is written upwards, along the bar. A bar shorter than its text
+leaves part of it outside the bar.}
 
 \item{value_labels_colour}{Colour of the value labels. Defaults to
 \code{"black"}; use \code{"white"} for labels at the base of dark bars.}

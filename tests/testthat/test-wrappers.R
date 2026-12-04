@@ -2709,6 +2709,21 @@ test_that("cpb_col value_labels_text prints another column inside the bars", {
   expect_equal(unique(lab$colour), "white")
 })
 
+test_that("cpb_col value_labels at the base run along the bar", {
+  d <- share_data
+  lab <- function(...) {
+    text_layers(cpb_col(d, x = jaar, y = aandeel, value_labels = TRUE,
+                        value_labels_position = "base", ...))[[1]]
+  }
+  # vertical bars: the text is written upwards, from the base
+  v <- lab()
+  expect_true(all(v$angle == 90))
+  expect_true(all(v$hjust == 0))
+  # horizontal bars: the text stays level
+  h <- lab(orientation = "horizontal")
+  expect_true(all(h$angle == 0))
+})
+
 test_that("cpb_col value_labels_text prints text as it is", {
   d <- share_data
   d$status <- c("realisatie", "raming", "raming", "raming")

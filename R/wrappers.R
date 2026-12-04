@@ -1767,7 +1767,9 @@ cpb_forecast_label <- function(forecast_from, xvals, label, style = "dutch") {
 #'   text is printed as it is. `NULL` (default) prints `y`.
 #' @param value_labels_position Where `value_labels` stand: `"centre"`
 #'   (default) in the middle of the bar, or `"base"`, inside the bar at its
-#'   start (only for `position = "dodge"`).
+#'   start (only for `position = "dodge"`). In a vertical chart the text at
+#'   the base is written upwards, along the bar. A bar shorter than its text
+#'   leaves part of it outside the bar.
 #' @param value_labels_colour Colour of the value labels. Defaults to
 #'   `"black"`; use `"white"` for labels at the base of dark bars.
 #' @param bar_end_label Optional column (tidy eval) printed in bold at the end
@@ -2270,15 +2272,19 @@ cpb_col <- function(data, x, y, fill = NULL,
     if (value_labels_position == "base" && position == "dodge") {
       # inside the bar, at its base: the value is printed on the bar, left
       # of where the bar ends
-      along <- if (orientation == "horizontal") "hjust" else "vjust"
       label_mapping <- ggplot2::aes(
         x = !!x, y = sign(!!y) * label_gap, label = value_label(!!label_y)
       )
-      label_mapping[[along]] <- rlang::quo(as.numeric(!!y < 0))
+      # the text starts at the base of the bar and runs along it. In a
+      # vertical chart that is bottom to top, so the number fits in a narrow
+      # bar; the text is centred across the bar
+      label_mapping$hjust <- rlang::quo(as.numeric(!!y < 0))
+      label_mapping$vjust <- 0.5
       label_mapping <- utils::modifyList(label_mapping, label_group)
       p <- p + ggplot2::geom_text(
         mapping = label_mapping,
         position = ggplot2::position_dodge(width = bar_width),
+        angle = if (orientation == "vertical") 90 else 0,
         size = font_size, family = cpb_font_family(),
         colour = value_labels_colour
       )
