@@ -86,7 +86,8 @@ mapped. Defaults to \code{NULL}, which resolves to the CPB primary blue
 
 \item{group}{Optional column (tidy eval) assigning each \code{x} category
 to a group; every group gets its name as a bold heading row above
-its categories, exactly as in \code{\link[=cpb_box]{cpb_box()}}.}
+its categories, exactly as in \code{\link[=cpb_box]{cpb_box()}}. The same category may
+stand in several groups, but only once per group (and colour).}
 
 \item{group_gap}{Extra gap between group blocks, in category widths;
 defaults to \code{0.7}.}

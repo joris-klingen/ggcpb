@@ -108,6 +108,9 @@ group gets its name as a bold heading row on the category axis
 above its categories, all boxes share one value axis. A group
 containing exactly one category with the same name as the group
 collapses onto its heading row (e.g. an "Alle huishoudens" total).
+The same category (such as "man") may stand in several groups, each
+group then has its own box for it. A category may occur only once per
+group (and fill level), since boxes cannot be stacked.
 Combines with a \code{fill} mapping (\code{"ggcpb"} style): pass a
 \code{position_dodge()} for e.g. two dodged years per category under
 the group headings. Typically used with

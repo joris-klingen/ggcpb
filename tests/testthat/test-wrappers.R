@@ -3068,3 +3068,80 @@ test_that("extra_y works in params.csv", {
   expect_equal(line_layer(p)$y, c(5, 9))
   expect_equal(unique(line_layer(p)$colour), unname(cpb_cols(8)))
 })
+
+test_that("boxes let the same category stand in several groups", {
+  df <- data.frame(
+    cat = rep(c("man", "vrouw"), 2),
+    grp = rep(c("Bevolkingsaantal", "Bevolkingsdichtheid"), each = 2),
+    p5 = c(0, 0, 1, 2), p25 = c(0.5, 1, 2, 3), p50 = c(1, 2, 3, 4),
+    p75 = c(1.5, 3, 4, 5), p95 = c(2, 4, 5, 6)
+  )
+  p <- cpb_box(df, x = cat, p5 = p5, p25 = p25, p50 = p50, p75 = p75,
+               p95 = p95, group = grp, orientation = "horizontal", title = "t")
+  sc <- p$scales$get_scales("x")
+  # one slot per group and category, the labels repeat
+  expect_equal(sc$labels, c("man", "vrouw", "man", "vrouw"))
+  expect_equal(length(unique(sc$breaks)), 4)
+  box <- ggplot2::ggplot_build(p)$data[[which(vapply(p$layers, function(l) {
+    inherits(l$geom, "GeomBoxplot")
+  }, logical(1)))]]
+  # four boxes, each on its own slot and with its own value
+  expect_equal(nrow(box), 4)
+  expect_equal(length(unique(box$x)), 4)
+  expect_equal(box$middle[order(-box$x)], c(1, 2, 3, 4))
+
+  e <- cpb_boxplot_extended(df, x = cat, p5 = p5, p25 = p25, p50 = p50,
+                            p75 = p75, p95 = p95, group = grp, title = "t")
+  esc <- e$scales$get_scales("x")
+  expect_equal(esc$labels, c("man", "vrouw", "man", "vrouw"))
+  expect_equal(length(unique(esc$breaks)), 4)
+})
+
+test_that("boxes refuse a repeated category within one group", {
+  df <- data.frame(
+    cat = c("man", "man", "vrouw"), grp = "Bevolkingsaantal",
+    p5 = 0, p25 = 0.5, p50 = 1, p75 = 1.5, p95 = 2
+  )
+  expect_error(
+    cpb_box(df, x = cat, p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
+            group = grp, title = "t"),
+    "`man` occurs more than once in group `Bevolkingsaantal`"
+  )
+  expect_error(
+    cpb_boxplot_extended(df, x = cat, p5 = p5, p25 = p25, p50 = p50,
+                         p75 = p75, p95 = p95, group = grp, title = "t"),
+    "occurs more than once"
+  )
+  # different fill levels in the same slot are fine, a repeated level is not
+  df$fl <- c("a", "b", "a")
+  expect_no_error(
+    cpb_box(df, x = cat, p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
+            group = grp, fill = fl, title = "t")
+  )
+  df$fl <- c("a", "a", "a")
+  expect_error(
+    cpb_box(df, x = cat, p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
+            group = grp, fill = fl, title = "t"),
+    "for fill level `a`"
+  )
+})
+
+test_that("cpb_dot lets the same category stand in several groups", {
+  df <- data.frame(
+    cat = rep(c("man", "vrouw"), 2),
+    grp = rep(c("Bevolkingsaantal", "Bevolkingsdichtheid"), each = 2),
+    est = 1:4, lo = 0:3, hi = 2:5
+  )
+  p <- cpb_dot(df, x = cat, y = est, lower = lo, upper = hi, group = grp,
+               title = "t")
+  sc <- p$scales$get_scales("x")
+  expect_equal(sc$labels, c("man", "vrouw", "man", "vrouw"))
+  expect_equal(length(unique(sc$breaks)), 4)
+  df$grp <- "Bevolkingsaantal"
+  df$cat <- c("man", "man", "vrouw", "vrouw")
+  expect_error(
+    cpb_dot(df, x = cat, y = est, lower = lo, upper = hi, group = grp,
+            title = "t"),
+    "occurs more than once"
+  )
+})

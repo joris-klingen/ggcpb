@@ -99,9 +99,10 @@ cpb_group_labels <- function(centres, cats) {
 # on its own row above its categories, all sharing one value axis).
 # Returns one row per slot: heading rows have heading = TRUE. Positions
 # descend from the first slot, so under coord_flip() the first group
-# reads from the top.
+# reads from the top. The same category may stand in several groups, so
+# a row of data finds its slot by group and category together.
 cpb_group_heading_positions <- function(cats, groups, gap = 0.7) {
-  map <- cpb_group_positions(cats, groups, gap = 0)$map
+  map <- cpb_group_positions(cats, groups, gap = 0, repeated = TRUE)$map
   out <- NULL
   pos <- 0
   for (g in unique(as.character(map$grp))) {
@@ -111,16 +112,16 @@ cpb_group_heading_positions <- function(cats, groups, gap = 0.7) {
       # a single-category group named after itself collapses onto its
       # heading row (e.g. the "Alle huishoudens" total)
       pos <- pos - 1
-      out <- rbind(out, data.frame(label = g, cat = cts,
+      out <- rbind(out, data.frame(label = g, grp = g, cat = cts,
                                    heading = TRUE, pos = pos))
       next
     }
     pos <- pos - 1
-    out <- rbind(out, data.frame(label = g, cat = NA_character_,
+    out <- rbind(out, data.frame(label = g, grp = g, cat = NA_character_,
                                  heading = TRUE, pos = pos))
     for (ct in cts) {
       pos <- pos - 1
-      out <- rbind(out, data.frame(label = ct, cat = ct,
+      out <- rbind(out, data.frame(label = ct, grp = g, cat = ct,
                                    heading = FALSE, pos = pos))
     }
   }
@@ -128,10 +129,36 @@ cpb_group_heading_positions <- function(cats, groups, gap = 0.7) {
   out
 }
 
+# The slot position of every data row, found by group and category together.
+# @noRd
+cpb_slot_positions <- function(slots, cats, groups) {
+  slot_key <- paste(slots$grp, slots$cat, sep = "\r")
+  slots$pos[match(paste(as.character(groups), as.character(cats), sep = "\r"),
+                  slot_key)]
+}
+
+# A box has no sum, so two rows for the same group, category and fill level
+# can only be a mistake in the data.
+# @noRd
+cpb_check_box_duplicates <- function(cats, groups, fills = NULL) {
+  key <- data.frame(cat = as.character(cats), grp = as.character(groups))
+  if (!is.null(fills)) key$fill <- as.character(fills)
+  dup <- duplicated(key)
+  if (any(dup)) {
+    first <- key[which(dup)[1], ]
+    stop("category `", first$cat, "` occurs more than once in group `",
+         first$grp, "`",
+         if (!is.null(fills)) paste0(" for fill level `", first$fill, "`"),
+         ". Boxes cannot be stacked. Remove the duplicate row or add a ",
+         "`fill` variable to tell the rows apart.", call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
 # Grouped category rows of a horizontal chart: a bold heading row per group,
-# with its categories below it. Unlike cpb_group_heading_positions(), the
-# same category (such as a year) may be in several groups. One row per slot;
-# positions descend from the first slot, so the first group is at the top.
+# with its categories below it. As in cpb_group_heading_positions(), the
+# same category (such as a year) may be in several groups. One row per slot.
+# Positions descend from the first slot, so the first group is at the top.
 # @noRd
 cpb_group_rows <- function(cats, groups, gap = 0.8) {
   cats <- as.factor(cats)
@@ -3103,6 +3130,9 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'   above its categories, all boxes share one value axis. A group
 #'   containing exactly one category with the same name as the group
 #'   collapses onto its heading row (e.g. an "Alle huishoudens" total).
+#'   The same category (such as "man") may stand in several groups, each
+#'   group then has its own box for it. A category may occur only once per
+#'   group (and fill level), since boxes cannot be stacked.
 #'   Combines with a `fill` mapping (`"ggcpb"` style): pass a
 #'   `position_dodge()` for e.g. two dodged years per category under
 #'   the group headings. Typically used with
@@ -3344,8 +3374,12 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
                                          rlang::eval_tidy(group, data),
                                          gap = group_gap)
     data <- as.data.frame(data)
-    data[["cpb__x"]] <- slots$pos[match(as.character(rlang::eval_tidy(x, data)),
-                                        slots$cat)]
+    cpb_check_box_duplicates(
+      rlang::eval_tidy(x, data), rlang::eval_tidy(group, data),
+      if (has_fill) rlang::eval_tidy(fill, data)
+    )
+    data[["cpb__x"]] <- cpb_slot_positions(slots, rlang::eval_tidy(x, data),
+                                           rlang::eval_tidy(group, data))
     x <- rlang::quo(.data[["cpb__x"]])
   }
 
@@ -4248,7 +4282,8 @@ cpb_hist <- function(data, x, fill = NULL,
 #'   (`cpb_cols(6)`, `"#005faf"`).
 #' @param group Optional column (tidy eval) assigning each `x` category
 #'   to a group; every group gets its name as a bold heading row above
-#'   its categories, exactly as in [cpb_box()].
+#'   its categories, exactly as in [cpb_box()]. The same category may
+#'   stand in several groups, but only once per group (and colour).
 #' @param group_gap Extra gap between group blocks, in category widths;
 #'   defaults to `0.7`.
 #' @param symbol_size Symbol size; defaults to `1.4`.
@@ -4433,8 +4468,12 @@ cpb_dot <- function(data, x, y, lower, upper,
                                          rlang::eval_tidy(group, data),
                                          gap = group_gap)
     data <- as.data.frame(data)
-    data[["cpb__x"]] <- slots$pos[match(as.character(rlang::eval_tidy(x, data)),
-                                        slots$cat)]
+    cpb_check_box_duplicates(
+      rlang::eval_tidy(x, data), rlang::eval_tidy(group, data),
+      if (has_colour) rlang::eval_tidy(colour, data)
+    )
+    data[["cpb__x"]] <- cpb_slot_positions(slots, rlang::eval_tidy(x, data),
+                                           rlang::eval_tidy(group, data))
     x <- rlang::quo(.data[["cpb__x"]])
   }
 
