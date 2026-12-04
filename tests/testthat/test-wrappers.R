@@ -2704,8 +2704,7 @@ test_that("cpb_col bar_end_label stands clear of the bar in both orientations", 
 
 test_that("cpb_col value_labels_text prints another column inside the bars", {
   p <- cpb_col(share_data, x = jaar, y = aandeel, value_labels = TRUE,
-               value_labels_text = n, value_labels_position = "base",
-               value_labels_colour = "white")
+               value_labels_text = n, value_labels_colour = "white")
   lab <- text_layers(p)[[1]]
   expect_setequal(trimws(lab$label),
                c("172.100", "197.000", "114.400", "124.700"))
@@ -2716,14 +2715,14 @@ test_that("cpb_col value_labels at the base run along the bar", {
   d <- share_data
   lab <- function(...) {
     text_layers(cpb_col(d, x = jaar, y = aandeel, value_labels = TRUE,
-                        value_labels_position = "base", ...))[[1]]
+                        ...))[[1]]
   }
   # vertical bars: the text is written upwards, from the base
   v <- lab()
   expect_true(all(v$angle == 90))
   expect_true(all(v$hjust == 0))
-  # the gap to the base is two spaces, the same on any page
-  expect_true(all(startsWith(v$label, "  ")))
+  # the gap to the base is three spaces, the same on any page
+  expect_true(all(startsWith(v$label, "   ")))
   # horizontal bars: the text stays level
   h <- lab(orientation = "horizontal")
   expect_true(all(h$angle == 0))
@@ -2733,7 +2732,7 @@ test_that("cpb_col value_labels_text prints text as it is", {
   d <- share_data
   d$status <- c("realisatie", "raming", "raming", "raming")
   p <- cpb_col(d, x = jaar, y = aandeel, value_labels = TRUE,
-               value_labels_text = status, value_labels_position = "base")
+               value_labels_text = status)
   expect_setequal(trimws(text_layers(p)[[1]]$label),
                     c("realisatie", "raming"))
 })
@@ -2744,13 +2743,13 @@ test_that("bar_end_label and value_labels_text follow the style of the figure", 
                value_labels_text = n, style = "english")
   labs <- lapply(text_layers(p), function(l) l$label)
   expect_true(any(vapply(labs, function(l) "2.1%" %in% l, TRUE)))
-  expect_true(any(vapply(labs, function(l) "172,100" %in% l, TRUE)))
+  expect_true(any(vapply(labs, function(l) "172,100" %in% trimws(l), TRUE)))
   p <- cpb_col(share_data, x = jaar, y = aandeel, bar_end_label = aandeel,
                bar_end_label_symbol = "%", value_labels = TRUE,
                value_labels_text = n, style = "dutch")
   labs <- lapply(text_layers(p), function(l) l$label)
   expect_true(any(vapply(labs, function(l) "2,1%" %in% l, TRUE)))
-  expect_true(any(vapply(labs, function(l) "172.100" %in% l, TRUE)))
+  expect_true(any(vapply(labs, function(l) "172.100" %in% trimws(l), TRUE)))
 })
 
 test_that("cpb_col group works for vertical bars with repeated categories", {

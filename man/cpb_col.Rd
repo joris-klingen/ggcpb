@@ -41,7 +41,6 @@ cpb_col(
   value_crop = FALSE,
   value_labels = FALSE,
   value_labels_text = NULL,
-  value_labels_position = c("centre", "base"),
   value_labels_colour = "black",
   bar_end_label = NULL,
   bar_end_label_symbol = c("none", "\%", "€"),
@@ -266,18 +265,16 @@ values outside are cut off at the edge. A warning says when not all
 data is shown. Needs \code{value_limits}. Default \code{FALSE}.}
 
 \item{value_labels}{If \code{TRUE}, add \code{\link[ggplot2:geom_text]{ggplot2::geom_text()}} value
-labels using \code{y}, positioned to match \code{position}.}
+labels using \code{y}. With \code{position = "dodge"} they stand inside the bar at
+its start, all at the same distance from it. In a vertical chart the text
+is written upwards, along the bar. A bar shorter than its text leaves
+part of it outside the bar. With \code{"stack"} and \code{"fill"} they stand in the
+middle of each part.}
 
 \item{value_labels_text}{Optional column (tidy eval) that \code{value_labels}
 prints instead of \code{y}, such as the number of persons in a bar that is
 as long as their share. Numbers are written in the style of the figure;
 text is printed as it is. \code{NULL} (default) prints \code{y}.}
-
-\item{value_labels_position}{Where \code{value_labels} stand: \code{"centre"}
-(default) in the middle of the bar, or \code{"base"}, inside the bar at its
-start (only for \code{position = "dodge"}). In a vertical chart the text at
-the base is written upwards, along the bar. A bar shorter than its text
-leaves part of it outside the bar.}
 
 \item{value_labels_colour}{Colour of the value labels. Defaults to
 \code{"black"}; use \code{"white"} for labels at the base of dark bars.}

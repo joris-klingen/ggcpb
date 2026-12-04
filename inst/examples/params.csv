@@ -67,5 +67,4 @@ bar_end_label,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aandeel
 bar_end_label_symbol,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,%
 value_labels,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,TRUE
 value_labels_text,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aantal
-value_labels_position,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,base
 value_labels_colour,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,white

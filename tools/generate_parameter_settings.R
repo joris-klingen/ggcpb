@@ -62,7 +62,6 @@ literal_examples <- c(
   extra_y_legend_label = "name of the line",
   extra_y_colour    = "#e6006e",
   extra_y_symbol    = "dot-line",
-  value_labels_position = "base",
   value_labels_colour = "white",
   bar_end_label_symbol = "%",
   sec_ylab         = "unit of the secondary axis",
@@ -207,9 +206,6 @@ descriptions <- c(
   value_labels_text = paste0(
     "The column value_labels prints instead of the values of y. Numbers ",
     "get the style of the figure, text is printed as it is."
-  ),
-  value_labels_position = paste0(
-    "Where value_labels stand: in the `centre` of the bar or at its `base`."
   ),
   value_labels_colour = "The colour of the value labels.",
   bar_end_label = paste0(

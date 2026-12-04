@@ -1801,16 +1801,15 @@ cpb_forecast_label <- function(forecast_from, xvals, label, style = "dutch") {
 #'   their own step until they cover it, so the axis still ends on a
 #'   labelled gridline and no value is hidden.
 #' @param value_labels If `TRUE`, add [ggplot2::geom_text()] value
-#'   labels using `y`, positioned to match `position`.
+#'   labels using `y`. With `position = "dodge"` they stand inside the bar at
+#'   its start, all at the same distance from it. In a vertical chart the text
+#'   is written upwards, along the bar. A bar shorter than its text leaves
+#'   part of it outside the bar. With `"stack"` and `"fill"` they stand in the
+#'   middle of each part.
 #' @param value_labels_text Optional column (tidy eval) that `value_labels`
 #'   prints instead of `y`, such as the number of persons in a bar that is
 #'   as long as their share. Numbers are written in the style of the figure;
 #'   text is printed as it is. `NULL` (default) prints `y`.
-#' @param value_labels_position Where `value_labels` stand: `"centre"`
-#'   (default) in the middle of the bar, or `"base"`, inside the bar at its
-#'   start (only for `position = "dodge"`). In a vertical chart the text at
-#'   the base is written upwards, along the bar. A bar shorter than its text
-#'   leaves part of it outside the bar.
 #' @param value_labels_colour Colour of the value labels. Defaults to
 #'   `"black"`; use `"white"` for labels at the base of dark bars.
 #' @param bar_end_label Optional column (tidy eval) printed in bold at the end
@@ -1928,7 +1927,6 @@ cpb_col <- function(data, x, y, fill = NULL,
                     value_crop = FALSE,
                     value_labels = FALSE,
                     value_labels_text = NULL,
-                    value_labels_position = c("centre", "base"),
                     value_labels_colour = "black",
                     bar_end_label = NULL,
                     bar_end_label_symbol = c("none", "%", "\u20ac"),
@@ -1970,7 +1968,6 @@ cpb_col <- function(data, x, y, fill = NULL,
   width_arg <- if (is.null(width)) list() else list(width = width)
   sec_type <- match.arg(sec_type)
   extra_y_symbol <- match.arg(extra_y_symbol)
-  value_labels_position <- match.arg(value_labels_position)
   if (identical(bar_end_label_symbol, "euro")) bar_end_label_symbol <- "\u20ac"
   bar_end_label_symbol <- match.arg(bar_end_label_symbol,
                                    c("none", "%", "\u20ac"))
@@ -2301,6 +2298,8 @@ cpb_col <- function(data, x, y, fill = NULL,
   }
   value_span <- diff(range(value_limits_visual))
   label_gap <- 0.012 * value_span
+  # the text on the bars stands a little further from the base of the bar
+  base_gap <- 0.025 * value_span
   font_size <- cpb_font_pt / ggplot2::.pt
   # the text printed on and at the end of the bars is a point smaller
   bar_text_size <- (cpb_font_pt - 1) / ggplot2::.pt
@@ -2323,22 +2322,22 @@ cpb_col <- function(data, x, y, fill = NULL,
     } else {
       value_labels_text
     }
-    if (value_labels_position == "base" && position == "dodge") {
+    if (position == "dodge") {
       # inside the bar, at its base: the value is printed on the bar, left
       # of where the bar ends
       label_mapping <- if (orientation == "horizontal") {
         ggplot2::aes(
-          x = !!x, y = sign(!!y) * label_gap, label = value_label(!!label_y)
+          x = !!x, y = sign(!!y) * base_gap, label = value_label(!!label_y)
         )
       } else {
         # the gap in value units would be smaller on a vertical axis, which
-        # is shorter on the page. Two spaces before the text (after it, for a
-        # negative bar) are the same distance on any page, and about the gap
+        # is shorter on the page. Three spaces before the text (after it, for
+        # a negative bar) are the same distance on any page, and about the gap
         # of a horizontal chart
         ggplot2::aes(
           x = !!x, y = 0,
-          label = ifelse(!!y < 0, paste0(value_label(!!label_y), "  "),
-                         paste0("  ", value_label(!!label_y)))
+          label = ifelse(!!y < 0, paste0(value_label(!!label_y), "   "),
+                         paste0("   ", value_label(!!label_y)))
         )
       }
       # the text starts at the base of the bar and runs along it. In a

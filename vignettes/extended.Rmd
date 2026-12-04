@@ -281,7 +281,7 @@ repro("cpb_col", "col-line", "code-col-line")
 colour of the bar. It can be any column, with numbers or text. The symbol is
 set by `bar_end_label_symbol`: `%` after the number or `euro` before it. With
 `value_labels`, `value_labels_text` prints any column inside the bar, at its
-base (`value_labels_position`) and in white (`value_labels_colour`). Numbers
+base, and `value_labels_colour` sets the colour, such as white. Numbers
 follow the `style` of the figure: a decimal comma in Dutch, a decimal point in
 English. `group` puts the years under the bold names of the two groups, also
 for horizontal bars. The text at the end of the bars stands outside them. Set
@@ -306,7 +306,7 @@ cpb_col(auto, x = jaar, y = aandeel, fill = type, group = groep,
         orientation = "horizontal",
         bar_end_label = aandeel, bar_end_label_symbol = "%",
         value_labels = TRUE, value_labels_text = aantal,
-        value_labels_position = "base", value_labels_colour = "white",
+        value_labels_colour = "white",
         title = "Elektrische auto's",
         ylab = "aandeel huishoudens met een elektrische auto (% van alle huishoudens)")
 ```
@@ -320,8 +320,7 @@ ptab(plot_type = "col", title = "Elektrische auto's", x = "jaar", y = "aandeel",
      fill = "type", group = "groep", orientation = "horizontal",
      bar_end_label = "aandeel",
      bar_end_label_symbol = "%", value_labels = "TRUE",
-     value_labels_text = "aantal", value_labels_position = "base",
-     value_labels_colour = "white",
+     value_labels_text = "aantal", value_labels_colour = "white",
      ylab = "aandeel huishoudens met een elektrische auto (% van alle huishoudens)")
 ```
 
