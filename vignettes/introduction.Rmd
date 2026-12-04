@@ -333,8 +333,7 @@ zonnepanelen <- expand_grid(
 
 ```{r col-horizontal}
 cpb_col(zonnepanelen, x = groep, y = aandeel, fill = jaar,
-        orientation = "horizontal",
-        value_limits = c(0, 70), width = 0.85,
+        orientation = "horizontal", width = 0.85,
         title = "Zonnepanelen naar inkomen",
         ylab  = "inkomensgroep", xlab = "aandeel binnen inkomensgroep (%)")
 ```
@@ -347,7 +346,7 @@ cpb_col(zonnepanelen, x = groep, y = aandeel, fill = jaar,
 ptab(plot_type = "col", title = "Zonnepanelen naar inkomen",
      x = "groep", y = "aandeel", fill = "jaar",
      orientation = "horizontal",
-     value_limits = "0;70", ylab = "inkomensgroep",
+     ylab = "inkomensgroep",
      xlab = "aandeel binnen inkomensgroep (%)")
 ```
 
@@ -379,7 +378,7 @@ tarieven <- expand_grid(
 
 ```{r line-points}
 cpb_line(tarieven, x = leeftijd, y = tarief, colour = erfenis,
-         points = TRUE, value_limits = c(0, 30), style = "english",
+         points = TRUE, style = "english",
          title = "Preferred tax rate by age", ylab = "% average rate")
 ```
 
@@ -390,7 +389,7 @@ cpb_line(tarieven, x = leeftijd, y = tarief, colour = erfenis,
 ```{r par-points}
 ptab(plot_type = "line", title = "Preferred tax rate by age",
      x = "leeftijd", y = "tarief", colour = "erfenis", points = "TRUE",
-     value_limits = "0;30", style = "english", ylab = "% average rate")
+     style = "english", ylab = "% average rate")
 ```
 
 </div>
@@ -601,11 +600,8 @@ energie2 <- tibble(
 ::: {.figrow}
 
 ```{r donut-leader, warning = FALSE}
-# leader_length is shortened from its 0.15 default: on this narrower
-# canvas the default lines push their labels past the figure's edge
 cpb_donut(energie2, fill = bron, y = share,
           label_style    = "leader",
-          leader_length  = 0.08,
           label_accuracy = 0.01,
           palette        = "qualitative",
           title = "Energiemix, met lijnlabels")
@@ -618,7 +614,7 @@ cpb_donut(energie2, fill = bron, y = share,
 ```{r par-donut-leader}
 ptab(plot_type = "donut", title = "Energiemix, met lijnlabels",
      fill = "bron", y = "share", label_style = "leader",
-     leader_length = 0.08, label_accuracy = 0.01, palette = "qualitative")
+     label_accuracy = 0.01, palette = "qualitative")
 ```
 
 </div>
@@ -829,8 +825,6 @@ zakkans <- tibble(
 
 ```{r col-grouped}
 cpb_col(zakkans, x = cat, y = pct, fill = serie, group = grp,
-        width = 0.75,
-        value_breaks = seq(0, 12, 2), value_limits = c(0, 12),
         title = "VWO", ylab = "zakkans (%)")
 ```
 
@@ -840,9 +834,7 @@ cpb_col(zakkans, x = cat, y = pct, fill = serie, group = grp,
 
 ```{r par-col-grouped}
 ptab(plot_type = "col", title = "VWO", x = "cat", y = "pct", fill = "serie",
-     group = "grp", width = 0.75,
-     value_breaks = "0;2;4;6;8;10;12", value_limits = "0;12",
-     ylab = "zakkans (%)")
+     group = "grp", ylab = "zakkans (%)")
 ```
 
 </div>

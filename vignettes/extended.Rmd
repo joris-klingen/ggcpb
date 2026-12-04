@@ -204,7 +204,7 @@ auto <- tibble(
 ```{r col-limits}
 cpb_col(auto, x = inkomensgroep, y = share,
         orientation = "horizontal", pct_axis = TRUE,
-        value_limits = c(0, 100), width = 0.6,
+        value_limits = c(0, 100),
         title = "Huishoudens zonder auto", ylab = "inkomensgroep",
         xlab = "aandeel huishoudens")
 ```
@@ -216,7 +216,7 @@ cpb_col(auto, x = inkomensgroep, y = share,
 ```{r par-col-limits}
 ptab(plot_type = "col", title = "Huishoudens zonder auto",
      x = "inkomensgroep", y = "share", orientation = "horizontal",
-     pct_axis = "TRUE", value_limits = "0;100", width = 0.6,
+     pct_axis = "TRUE", value_limits = "0;100",
      ylab = "inkomensgroep", xlab = "aandeel huishoudens")
 ```
 
@@ -252,7 +252,7 @@ dec <- expand_grid(
 ```{r col-line}
 cpb_col(dec, x = jaar, y = bijdrage, fill = component,
         extra_y = totaal, extra_y_legend_label = "arbeidsproductiviteit",
-        position = "stack", width = 0.75,
+        position = "stack",
         title = "Opbouw productiviteitsgroei", ylab = "%")
 ```
 
@@ -264,7 +264,7 @@ cpb_col(dec, x = jaar, y = bijdrage, fill = component,
 ptab(plot_type = "col", title = "Opbouw productiviteitsgroei",
      x = "jaar", y = "bijdrage", fill = "component", extra_y = "totaal",
      extra_y_legend_label = "arbeidsproductiviteit", position = "stack",
-     width = 0.75, ylab = "%")
+     ylab = "%")
 ```
 
 </div>
@@ -457,7 +457,7 @@ cpb_box(ink, x = cat, p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
         group = grp, box_style = "james", orientation = "horizontal",
         value_axis = "top",
         colour_index = c("endeavour", "anakiwa", "siren"),
-        width = 0.45, title = "Inkomenseffecten plannen stelsel",
+        title = "Inkomenseffecten plannen stelsel",
         ylab = "verandering in 2025 (%)")
 ```
 
@@ -471,7 +471,7 @@ ptab(plot_type = "box", title = "Inkomenseffecten plannen stelsel",
      p95 = "p95", group = "grp", box_style = "james",
      orientation = "horizontal", value_axis = "top",
      colour_index = "endeavour;anakiwa;siren",
-     width = 0.45, ylab = "verandering in 2025 (%)", height = 11.4)
+     ylab = "verandering in 2025 (%)", height = 11.4)
 ```
 
 </div>
