@@ -46,15 +46,17 @@ ptab <- function(...) {
                escape = FALSE, table.attr = 'class="ptab"')
 }
 
-# One standard sentence under every figure. `section` is the number of the
-# example code at the end, which the sentence links to (`id` is its anchor).
-repro <- function(fun, dataset, section, id) {
+# One standard sentence under every figure. It links to the example code at
+# the end (`id` is its anchor). The link has no section number: pandoc
+# numbers the headings after R has run, so a typed number would go wrong
+# whenever a section is added.
+repro <- function(fun, dataset, id) {
   cat("<span class=\"repro-title\">**How to reproduce this figure:**</span> ",
       "copy `params.csv`, `generate_plot.bat` ",
       "and the folder `data` with `", dataset, ".csv` to a personal folder. ",
       "Fill in the parameters above in `params.csv` and start the script. ",
-      "In R you can call `", fun, "()` instead. Follow the example code in ",
-      "[section ", section, "](#", id, ") to create the plot in R. ",
+      "In R you can call `", fun, "()` instead. Follow the ",
+      "[example code](#", id, ") to create the plot in R. ",
       "Alternatively, the csv file can be read with `read.csv()` and used ",
       "as input to `", fun, "()`.\n", sep = "")
   # said once, under the first figure
@@ -138,7 +140,7 @@ ptab(plot_type = "col", title = "Toegevoegde waarde per sector",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_col", "col-stacked", "6.6", "code-col-stacked")
+repro("cpb_col", "col-stacked", "code-col-stacked")
 ```
 
 ## Dodged columns
@@ -177,7 +179,7 @@ ptab(plot_type = "col", title = "Effect per regio en scenario",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_col", "col-dodged", "6.7", "code-col-dodged")
+repro("cpb_col", "col-dodged", "code-col-dodged")
 ```
 
 ## Limits and percentages
@@ -223,7 +225,7 @@ ptab(plot_type = "col", title = "Huishoudens zonder auto",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_col", "col-limits", "6.8", "code-col-limits")
+repro("cpb_col", "col-limits", "code-col-limits")
 ```
 
 ## A line over stacked columns
@@ -270,7 +272,7 @@ ptab(plot_type = "col", title = "Opbouw productiviteitsgroei",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_col", "col-line", "6.9", "code-col-line")
+repro("cpb_col", "col-line", "code-col-line")
 ```
 
 # Boxplot styles
@@ -324,7 +326,7 @@ ptab(plot_type = "box", title = "Koopkracht per inkomensgroep",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_box", "box-james", "6.10", "code-box-james")
+repro("cpb_box", "box-james", "code-box-james")
 ```
 
 ## Modern style
@@ -362,7 +364,7 @@ ptab(plot_type = "box", title = "Koopkracht per inkomensgroep",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_box", "box-modern", "6.11", "code-box-modern")
+repro("cpb_box", "box-modern", "code-box-modern")
 ```
 
 ## Grouped boxes
@@ -420,7 +422,7 @@ ptab(plot_type = "box", title = "Inkomenseffecten plannen stelsel",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_box", "box-grouped", "6.12", "code-box-grouped")
+repro("cpb_box", "box-grouped", "code-box-grouped")
 ```
 
 
@@ -473,7 +475,7 @@ ptab(plot_type = "boxplot_extended",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_boxplot_extended", "box-extended-grouped", "6.13",
+repro("cpb_boxplot_extended", "box-extended-grouped",
       "code-box-extended-grouped")
 ```
 
@@ -518,7 +520,7 @@ ptab(plot_type = "box",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_box", "box-dodged", "6.14", "code-box-dodged")
+repro("cpb_box", "box-dodged", "code-box-dodged")
 ```
 
 # Colours
@@ -567,7 +569,7 @@ ptab(plot_type = "line", title = "Standaardkleuren van reeksen",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_line", "colour-default", "6.1", "code-colour-default")
+repro("cpb_line", "colour-default", "code-colour-default")
 ```
 
 ## Colour palettes {#colour-palettes}
@@ -673,7 +675,7 @@ ptab(plot_type = "line", title = "Gekozen kleuren op positie",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_line", "colour-positions", "6.2", "code-colour-positions")
+repro("cpb_line", "colour-positions", "code-colour-positions")
 ```
 
 ## Ordered classes
@@ -719,7 +721,7 @@ ptab(plot_type = "col", title = "Geordende klassen",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_col", "colour-ramp", "6.3", "code-colour-ramp")
+repro("cpb_col", "colour-ramp", "code-colour-ramp")
 ```
 
 ## Another palette
@@ -753,7 +755,7 @@ ptab(plot_type = "col", title = "Een ander palet",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_col", "colour-palette", "6.4", "code-colour-palette")
+repro("cpb_col", "colour-palette", "code-colour-palette")
 ```
 
 ## One colour
@@ -788,7 +790,7 @@ ptab(plot_type = "line", title = "Een reeks in een gekozen kleur",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_line", "colour-single", "6.5", "code-colour-single")
+repro("cpb_line", "colour-single", "code-colour-single")
 ```
 
 # Maps
@@ -840,7 +842,7 @@ ptab(plot_type = "map", title = "Voorbeeldindex per gemeente",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_map", "map-numbers", "6.15", "code-map-numbers")
+repro("cpb_map", "map-numbers", "code-map-numbers")
 ```
 
 ## Provinces
@@ -889,7 +891,7 @@ ptab(plot_type = "map",
 :::
 
 ```{r, results = "asis"}
-repro("cpb_map", "map-provinces", "6.16", "code-map-provinces")
+repro("cpb_map", "map-provinces", "code-map-provinces")
 ```
 
 # More possibilities in R
