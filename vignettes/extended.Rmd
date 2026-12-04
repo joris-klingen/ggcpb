@@ -275,6 +275,65 @@ ptab(plot_type = "col", title = "Opbouw productiviteitsgroei",
 repro("cpb_col", "col-line", "code-col-line")
 ```
 
+## Extra information at the end of the bars
+
+`extra_info` prints another column in bold at the end of each bar, in the
+colour of the bar. It can be any column, with numbers or text. The symbol is
+set by `extra_info_symbol`: `%` after the number or `euro` before it. With
+`value_labels`, `value_labels_y` prints any column inside the bar, at its
+base (`value_labels_position`) and in white (`value_labels_colour`). Numbers
+follow the `style` of the figure: a decimal comma in Dutch, a decimal point in
+English. `group` puts the years under the bold names of the two groups, also
+for horizontal bars. The text at the end of the bars stands outside them, so
+`value_limits` leaves room for it.
+
+```{r data-col-extra-info}
+schulden <- tibble(
+  groep = factor(rep(c("totaal", "huurders"), each = 4),
+                 levels = c("totaal", "huurders")),
+  jaar = rep(2023:2026, 2),
+  type = factor(rep(c("realisatie", "raming", "raming", "raming"), 2),
+                levels = c("realisatie", "raming")),
+  aantal = c(172100, 197000, 189300, 164000, 81600, 88400, 85000, 74800),
+  aandeel = c(2.1, 2.4, 2.3, 2.0, 2.4, 2.6, 2.5, 2.2)
+)
+```
+
+::: {.figrow}
+
+```{r col-extra-info, fig.height = 9 / 2.54}
+cpb_col(schulden, x = jaar, y = aandeel, fill = type, group = groep,
+        orientation = "horizontal", width = 0.7, value_limits = c(0, 4),
+        extra_info = aandeel, extra_info_symbol = "%",
+        value_labels = TRUE, value_labels_y = aantal,
+        value_labels_position = "base", value_labels_colour = "white",
+        title = "Problematische schulden",
+        ylab = "aandeel huishoudens met problematische schulden (% van de groep)")
+```
+
+<div>
+
+#### Relevant parameters {-}
+
+```{r par-col-extra-info}
+ptab(plot_type = "col", title = "Problematische schulden", x = "jaar", y = "aandeel",
+     fill = "type", group = "groep", orientation = "horizontal",
+     width = 0.7, value_limits = "0;4", extra_info = "aandeel",
+     extra_info_symbol = "%", value_labels = "TRUE",
+     value_labels_y = "aantal", value_labels_position = "base",
+     value_labels_colour = "white",
+     ylab = "aandeel huishoudens met problematische schulden (% van de groep)",
+     height = 9)
+```
+
+</div>
+
+:::
+
+```{r, results = "asis"}
+repro("cpb_col", "col-extra-info", "code-col-extra-info")
+```
+
 # Boxplot styles
 
 The introduction shows the default style of `cpb_box()` and the extended
@@ -1054,6 +1113,13 @@ options(ggcpb.style = "dutch") # style of the whole publication
 ## A line over stacked columns
 
 ```{r code-col-line, ref.label = c("data-col-line", "col-line"), echo = TRUE, eval = FALSE}
+```
+
+<a id="code-col-extra-info"></a>
+
+## Extra information at the end of the bars
+
+```{r code-col-extra-info, ref.label = c("data-col-extra-info", "col-extra-info"), echo = TRUE, eval = FALSE}
 ```
 
 <a id="code-box-james"></a>

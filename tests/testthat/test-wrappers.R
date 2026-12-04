@@ -2690,6 +2690,29 @@ test_that("cpb_col value_labels_y prints another column inside the bars", {
   expect_equal(unique(lab$colour), "white")
 })
 
+test_that("cpb_col value_labels_y prints text as it is", {
+  d <- share_data
+  d$status <- c("realisatie", "raming", "raming", "raming")
+  p <- cpb_col(d, x = jaar, y = aandeel, value_labels = TRUE,
+               value_labels_y = status, value_labels_position = "base")
+  expect_setequal(text_layers(p)[[1]]$label, c("realisatie", "raming"))
+})
+
+test_that("extra_info and value_labels_y follow the style of the figure", {
+  p <- cpb_col(share_data, x = jaar, y = aandeel, extra_info = aandeel,
+               extra_info_symbol = "%", value_labels = TRUE,
+               value_labels_y = n, style = "english")
+  labs <- lapply(text_layers(p), function(l) l$label)
+  expect_true(any(vapply(labs, function(l) "2.1%" %in% l, TRUE)))
+  expect_true(any(vapply(labs, function(l) "172,100" %in% l, TRUE)))
+  p <- cpb_col(share_data, x = jaar, y = aandeel, extra_info = aandeel,
+               extra_info_symbol = "%", value_labels = TRUE,
+               value_labels_y = n, style = "dutch")
+  labs <- lapply(text_layers(p), function(l) l$label)
+  expect_true(any(vapply(labs, function(l) "2,1%" %in% l, TRUE)))
+  expect_true(any(vapply(labs, function(l) "172.100" %in% l, TRUE)))
+})
+
 test_that("cpb_col group works for horizontal bars with repeated categories", {
   p <- cpb_col(share_data, x = jaar, y = aandeel, group = groep,
                orientation = "horizontal")

@@ -205,8 +205,8 @@ descriptions <- c(
   ),
   value_labels = "TRUE prints the value on each bar.",
   value_labels_y = paste0(
-    "The column whose numbers value_labels prints instead of the values of ",
-    "y."
+    "The column value_labels prints instead of the values of y. Numbers ",
+    "get the style of the figure, text is printed as it is."
   ),
   value_labels_position = paste0(
     "Where value_labels stand: in the `centre` of the bar or at its `base`."

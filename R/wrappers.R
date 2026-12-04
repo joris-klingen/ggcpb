@@ -1761,9 +1761,10 @@ cpb_forecast_label <- function(forecast_from, xvals, label, style = "dutch") {
 #'   labelled gridline and no value is hidden.
 #' @param value_labels If `TRUE`, add [ggplot2::geom_text()] value
 #'   labels using `y`, positioned to match `position`.
-#' @param value_labels_y Optional column (tidy eval) whose numbers
-#'   `value_labels` prints instead of `y`, such as the number of persons in a
-#'   bar that is as long as their share. `NULL` (default) prints `y`.
+#' @param value_labels_y Optional column (tidy eval) that `value_labels`
+#'   prints instead of `y`, such as the number of persons in a bar that is
+#'   as long as their share. Numbers are written in the style of the figure;
+#'   text is printed as it is. `NULL` (default) prints `y`.
 #' @param value_labels_position Where `value_labels` stand: `"centre"`
 #'   (default) in the middle of the bar, or `"base"`, inside the bar at its
 #'   start (only for `position = "dodge"`).
@@ -2249,7 +2250,11 @@ cpb_col <- function(data, x, y, fill = NULL,
   font_size <- cpb_font_pt / ggplot2::.pt
 
   if (isTRUE(value_labels)) {
-    value_label <- label_number_nl(style = style)
+    # numbers in the style of the figure; text (or a factor) as it is
+    number_label <- label_number_nl(style = style)
+    value_label <- function(v) {
+      if (is.numeric(v)) number_label(v) else as.character(v)
+    }
     # the number printed in the bar: y, unless value_labels_y names another
     label_y <- if (rlang::quo_is_null(value_labels_y)) y else value_labels_y
     if (value_labels_position == "base" && position == "dodge") {

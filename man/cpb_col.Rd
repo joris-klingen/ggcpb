@@ -269,9 +269,10 @@ data is shown. Needs \code{value_limits}. Default \code{FALSE}.}
 \item{value_labels}{If \code{TRUE}, add \code{\link[ggplot2:geom_text]{ggplot2::geom_text()}} value
 labels using \code{y}, positioned to match \code{position}.}
 
-\item{value_labels_y}{Optional column (tidy eval) whose numbers
-\code{value_labels} prints instead of \code{y}, such as the number of persons in a
-bar that is as long as their share. \code{NULL} (default) prints \code{y}.}
+\item{value_labels_y}{Optional column (tidy eval) that \code{value_labels}
+prints instead of \code{y}, such as the number of persons in a bar that is
+as long as their share. Numbers are written in the style of the figure;
+text is printed as it is. \code{NULL} (default) prints \code{y}.}
 
 \item{value_labels_position}{Where \code{value_labels} stand: \code{"centre"}
 (default) in the middle of the bar, or \code{"base"}, inside the bar at its
