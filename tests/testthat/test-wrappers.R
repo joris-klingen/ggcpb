@@ -2801,6 +2801,20 @@ test_that("cpb_col value_labels at the base run along the bar", {
   expect_true(all(h$angle == 0))
 })
 
+test_that("value labels of stack and fill have the size and font of dodge", {
+  d <- data.frame(j = rep(c("a", "b"), 2), g = rep(c("p", "q"), each = 2),
+                  y = 1:4)
+  dodge <- text_layers(cpb_col(d, x = j, y = y, fill = g,
+                               value_labels = TRUE))[[1]]
+  for (pos in c("stack", "fill")) {
+    lab <- text_layers(cpb_col(d, x = j, y = y, fill = g, position = pos,
+                               value_labels = TRUE))[[1]]
+    expect_equal(unique(lab$size), unique(dodge$size))
+    expect_equal(unique(lab$family), unique(dodge$family))
+  }
+  expect_equal(unique(dodge$size), 6 / ggplot2::.pt)
+})
+
 test_that("cpb_col value_labels_text prints text as it is", {
   d <- share_data
   d$status <- c("realisatie", "raming", "raming", "raming")

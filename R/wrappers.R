@@ -2384,15 +2384,17 @@ cpb_col <- function(data, x, y, fill = NULL,
         colour = value_labels_colour
       )
     } else {
+      # stack and fill: the text in the middle of each part, in the same
+      # size and font as the text at the base of a dodged bar
       label_position <- switch(position,
         stack = ggplot2::position_stack(vjust = 0.5, reverse = TRUE),
-        fill  = ggplot2::position_fill(vjust = 0.5, reverse = TRUE),
-        dodge = ggplot2::position_dodge2(width = 0.9)
+        fill  = ggplot2::position_fill(vjust = 0.5, reverse = TRUE)
       )
       p <- p + ggplot2::geom_text(
         mapping  = ggplot2::aes(label = value_label(!!label_y)),
         position = label_position,
-        size     = 7 / ggplot2::.pt,
+        vjust    = bar_text_vjust,
+        size     = bar_text_size, family = cpb_font_family(),
         colour   = value_labels_colour
       )
     }
