@@ -9,7 +9,7 @@
 # keyed by plot_type (the cpb_ name without its prefix)
 cpb_import_col_args <- list(
   col     = c("x", "y", "fill", "group", "facet", "sec_y",
-              "extra_y", "extra_info", "value_labels_text"),
+              "extra_y", "bar_end_label", "value_labels_text"),
   area    = c("x", "y", "fill", "facet", "sec_y"),
   line    = c("x", "y", "colour", "ymin", "ymax", "facet", "sec_y"),
   box     = c("x", "p5", "p25", "p50", "p75", "p95", "mean", "fill", "group",

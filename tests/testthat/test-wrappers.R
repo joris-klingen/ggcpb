@@ -2665,19 +2665,19 @@ text_layers <- function(p) {
   out
 }
 
-test_that("cpb_col extra_info prints another column at the end of the bars", {
-  p <- cpb_col(share_data, x = jaar, y = aandeel, extra_info = aandeel,
-               extra_info_symbol = "%", orientation = "horizontal")
+test_that("cpb_col bar_end_label prints another column at the end of the bars", {
+  p <- cpb_col(share_data, x = jaar, y = aandeel, bar_end_label = aandeel,
+               bar_end_label_symbol = "%", orientation = "horizontal")
   lab <- text_layers(p)[[1]]
   expect_setequal(lab$label, c("2,1%", "2,4%", "2,6%", "2,2%"))
   expect_true(all(lab$y > c(2.1, 2.4, 2.6, 2.2)[match(lab$label,
     c("2,1%", "2,4%", "2,6%", "2,2%"))]))
-  p <- cpb_col(share_data, x = jaar, y = aandeel, extra_info = n,
-               extra_info_symbol = "euro")
+  p <- cpb_col(share_data, x = jaar, y = aandeel, bar_end_label = n,
+               bar_end_label_symbol = "euro")
   expect_true(all(startsWith(text_layers(p)[[1]]$label, "\u20ac")))
-  p <- cpb_col(share_data, x = jaar, y = aandeel, extra_info = aandeel)
+  p <- cpb_col(share_data, x = jaar, y = aandeel, bar_end_label = aandeel)
   expect_equal(sort(text_layers(p)[[1]]$label), c("2,1", "2,2", "2,4", "2,6"))
-  expect_error(cpb_col(share_data, x = jaar, y = aandeel, extra_info = n,
+  expect_error(cpb_col(share_data, x = jaar, y = aandeel, bar_end_label = n,
                        position = "stack"), "position = \"dodge\"")
 })
 
@@ -2698,15 +2698,15 @@ test_that("cpb_col value_labels_text prints text as it is", {
   expect_setequal(text_layers(p)[[1]]$label, c("realisatie", "raming"))
 })
 
-test_that("extra_info and value_labels_text follow the style of the figure", {
-  p <- cpb_col(share_data, x = jaar, y = aandeel, extra_info = aandeel,
-               extra_info_symbol = "%", value_labels = TRUE,
+test_that("bar_end_label and value_labels_text follow the style of the figure", {
+  p <- cpb_col(share_data, x = jaar, y = aandeel, bar_end_label = aandeel,
+               bar_end_label_symbol = "%", value_labels = TRUE,
                value_labels_text = n, style = "english")
   labs <- lapply(text_layers(p), function(l) l$label)
   expect_true(any(vapply(labs, function(l) "2.1%" %in% l, TRUE)))
   expect_true(any(vapply(labs, function(l) "172,100" %in% l, TRUE)))
-  p <- cpb_col(share_data, x = jaar, y = aandeel, extra_info = aandeel,
-               extra_info_symbol = "%", value_labels = TRUE,
+  p <- cpb_col(share_data, x = jaar, y = aandeel, bar_end_label = aandeel,
+               bar_end_label_symbol = "%", value_labels = TRUE,
                value_labels_text = n, style = "dutch")
   labs <- lapply(text_layers(p), function(l) l$label)
   expect_true(any(vapply(labs, function(l) "2,1%" %in% l, TRUE)))
@@ -2723,13 +2723,13 @@ test_that("cpb_col group works for horizontal bars with repeated categories", {
   expect_equal(bars$y[order(-bars$x)], c(2.1, 2.4, 2.6, 2.2))
 })
 
-test_that("extra_info works in params.csv", {
+test_that("bar_end_label works in params.csv", {
   dir <- withr::local_tempdir()
   dir.create(file.path(dir, "data"))
   writeLines(c("jaar,aandeel", "2023,2.1", "2024,2.4"),
              file.path(dir, "data", "data.csv"))
-  writeLines(c("plot_type,col", "x,jaar", "y,aandeel", "extra_info,aandeel",
-               "extra_info_symbol,%"), file.path(dir, "params.csv"))
+  writeLines(c("plot_type,col", "x,jaar", "y,aandeel", "bar_end_label,aandeel",
+               "bar_end_label_symbol,%"), file.path(dir, "params.csv"))
   utils::capture.output(p <- figures_from_csv(file.path(dir, "params.csv")))
   expect_setequal(text_layers(p)[[1]]$label, c("2,1%", "2,4%"))
 })

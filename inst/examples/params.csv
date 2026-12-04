@@ -1,5 +1,5 @@
 plot_type,col,line,line,col,col,line,box,donut,dot,scatter,hist,map,boxplot_extended,donut,col,col,line,line,col,col,line,col,col,col,col,box,box,box,box,map,map,boxplot_extended,box,col
-data,koopkracht,werkloosheid,line-forecast,col-secaxis,col-horizontal,line-points,box,donut,dot,scatter,hist,map,box-extended,donut-leader,facets,col-grouped,colour-default,colour-positions,colour-ramp,colour-palette,colour-single,col-stacked,col-dodged,col-limits,col-line,box-james,box-modern,box-dot,box-grouped,map-numbers,map-provinces,box-extended-grouped,box-dodged,col-extra-info
+data,koopkracht,werkloosheid,line-forecast,col-secaxis,col-horizontal,line-points,box,donut,dot,scatter,hist,map,box-extended,donut-leader,facets,col-grouped,colour-default,colour-positions,colour-ramp,colour-palette,colour-single,col-stacked,col-dodged,col-limits,col-line,box-james,box-modern,box-dot,box-grouped,map-numbers,map-provinces,box-extended-grouped,box-dodged,col-bar-end-label
 title,Koopkrachtontwikkeling naar groep,Werkloosheid,Economische groei met onzekerheid,Erfenissen en erfbelasting,Zonnepanelen naar inkomen,Preferred tax rate by age,Koopkracht per inkomensgroep,Energiemix van huishoudens,Samenhang met voorkeurstarieven,Energierekening naar inkomen,Verdeling van de duur,Aandeel huishoudens met zonnepanelen,Koopkracht per inkomensgroep,"Energiemix, met lijnlabels",Ontwikkeling per regio,VWO,Standaardkleuren van reeksen,Gekozen kleuren op positie,Geordende klassen,Een ander palet,Een reeks in een gekozen kleur,Toegevoegde waarde per sector,Effect per regio en scenario,Huishoudens zonder auto,Opbouw productiviteitsgroei,Koopkracht per inkomensgroep,Koopkracht per inkomensgroep,Preferred tax rates inheritance tax,Inkomenseffecten plannen stelsel,Voorbeeldindex per gemeente,Grootste sector per\nprovincie,Koopkracht naar inkomensgroep en -bron,"Koopkracht per jaar, 2026 en 2027",Problematische schulden
 x,jaar,jaar,jaar,jaar,groep,leeftijd,groep,,term,inkomen,maanden,,groep,,jaar,cat,jaar,jaar,jaar,jaar,jaar,jaar,regio,inkomensgroep,jaar,groep,groep,erfenis,cat,,,cat,groep,jaar
 y,koopkracht,werkloosheid,groei,mld,aandeel,tarief,,aandeel,coef,energierekening,,,,share,waarde,pct,waarde,waarde,n,n,waarde,waarde,effect,share,bijdrage,,,,,,,,,aandeel
@@ -63,8 +63,8 @@ dot_labels,,,,,,,,,,,,,,,,,,,,,,,,,,,,p5:5th percentile;iqr:25th to 75th percent
 na_fill,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 extra_y,,,,,,,,,,,,,,,,,,,,,,,,,totaal,,,,,,,,,
 extra_y_legend_label,,,,,,,,,,,,,,,,,,,,,,,,,arbeidsproductiviteit,,,,,,,,,
-extra_info,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aandeel
-extra_info_symbol,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,%
+bar_end_label,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aandeel
+bar_end_label_symbol,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,%
 value_labels,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,TRUE
 value_labels_text,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aantal
 value_labels_position,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,base

@@ -159,11 +159,11 @@ cpb_group_rows <- function(cats, groups, gap = 0.8) {
   out
 }
 
-# The text of `extra_info`: numbers in the style of the figure, with the
+# The text of `bar_end_label`: numbers in the style of the figure, with the
 # symbol after them (%) or before them (euro), as label_pct_nl() and
 # label_euro_nl() do. All labels have the same number of decimals.
 # @noRd
-cpb_extra_info_labels <- function(values, symbol = "none", style = "dutch") {
+cpb_bar_end_labels <- function(values, symbol = "none", style = "dutch") {
   if (is.numeric(values)) {
     acc <- cpb_accuracy(values)
     switch(symbol,
@@ -1770,14 +1770,14 @@ cpb_forecast_label <- function(forecast_from, xvals, label, style = "dutch") {
 #'   start (only for `position = "dodge"`).
 #' @param value_labels_colour Colour of the value labels. Defaults to
 #'   `"black"`; use `"white"` for labels at the base of dark bars.
-#' @param extra_info Optional column (tidy eval) printed in bold at the end
+#' @param bar_end_label Optional column (tidy eval) printed in bold at the end
 #'   of each bar, in the colour of the bar, such as the share of the group
 #'   next to a number of persons. Numbers are written in the style of the
 #'   figure (a decimal comma in Dutch). Only for `position = "dodge"`. The
 #'   text stands outside the bars, so leave room with `value_limits`.
-#' @param extra_info_symbol The symbol of `extra_info`: `"none"` (default),
-#'   `"%"` (after the number) or `"€"` or `"euro"` (the euro sign, before the
-#'   number), as [label_pct_nl()] and [label_euro_nl()] write them. Data in
+#' @param bar_end_label_symbol The symbol of `bar_end_label`: `"none"`
+#'   (default), `"%"` (after the number) or `"€"` or `"euro"` (the euro
+#'   sign, before the number), as [label_pct_nl()] and [label_euro_nl()] write them. Data in
 #'   percentage points, such as 3.1, becomes "3,1%".
 #' @param forecast_from Optional x value where the forecast window starts
 #'   (vertical charts with a numeric/time x-axis). Everything to its
@@ -1887,8 +1887,8 @@ cpb_col <- function(data, x, y, fill = NULL,
                     value_labels_text = NULL,
                     value_labels_position = c("centre", "base"),
                     value_labels_colour = "black",
-                    extra_info = NULL,
-                    extra_info_symbol = c("none", "%", "\u20ac"),
+                    bar_end_label = NULL,
+                    bar_end_label_symbol = c("none", "%", "\u20ac"),
                     x_lim = NULL,
                     x_lim_follow_data = FALSE,
                     x_ticks_ends = FALSE,
@@ -1928,8 +1928,9 @@ cpb_col <- function(data, x, y, fill = NULL,
   sec_type <- match.arg(sec_type)
   extra_y_symbol <- match.arg(extra_y_symbol)
   value_labels_position <- match.arg(value_labels_position)
-  if (identical(extra_info_symbol, "euro")) extra_info_symbol <- "\u20ac"
-  extra_info_symbol <- match.arg(extra_info_symbol, c("none", "%", "\u20ac"))
+  if (identical(bar_end_label_symbol, "euro")) bar_end_label_symbol <- "\u20ac"
+  bar_end_label_symbol <- match.arg(bar_end_label_symbol,
+                                   c("none", "%", "\u20ac"))
 
   x <- rlang::enquo(x)
   y <- rlang::enquo(y)
@@ -1938,9 +1939,9 @@ cpb_col <- function(data, x, y, fill = NULL,
   facet <- rlang::enquo(facet)
   sec_y <- rlang::enquo(sec_y)
   extra_y <- rlang::enquo(extra_y)
-  extra_info <- rlang::enquo(extra_info)
+  bar_end_label <- rlang::enquo(bar_end_label)
   value_labels_text <- rlang::enquo(value_labels_text)
-  has_extra_info <- !rlang::quo_is_null(extra_info)
+  has_bar_end_label <- !rlang::quo_is_null(bar_end_label)
   has_line <- !rlang::quo_is_null(extra_y)
   has_fill <- !rlang::quo_is_null(fill)
   has_group <- !rlang::quo_is_null(group)
@@ -1977,9 +1978,9 @@ cpb_col <- function(data, x, y, fill = NULL,
            "shows shares.", call. = FALSE)
     }
   }
-  if (has_extra_info && position != "dodge") {
-    stop("`extra_info` needs position = \"dodge\": it is printed at the end ",
-         "of each bar.", call. = FALSE)
+  if (has_bar_end_label && position != "dodge") {
+    stop("`bar_end_label` needs position = \"dodge\": it is printed at the ",
+         "end of each bar.", call. = FALSE)
   }
   # a second series, on either axis, needs a legend key next to the bars'
   has_extra <- has_sec || has_line
@@ -2176,8 +2177,8 @@ cpb_col <- function(data, x, y, fill = NULL,
   # either way (see cpb_flush_scale_args()), so this never strips
   # anything from it
   clip <- cpb_clip(x_lim, scale_args)
-  # the extra info is printed past the end of the bars
-  if (has_extra_info) clip <- "off"
+  # the bar end label is printed past the end of the bars
+  if (has_bar_end_label) clip <- "off"
   expand <- is.null(flush_xlim)
 
   if (has_group && orientation == "horizontal") {
@@ -2291,11 +2292,11 @@ cpb_col <- function(data, x, y, fill = NULL,
     }
   }
 
-  if (has_extra_info) {
+  if (has_bar_end_label) {
     # printed past the end of each bar, in the colour of the bar
     extra_df <- as.data.frame(data)
-    extra_df[["cpb__info"]] <- cpb_extra_info_labels(
-      rlang::eval_tidy(extra_info, data), extra_info_symbol, style
+    extra_df[["cpb__info"]] <- cpb_bar_end_labels(
+      rlang::eval_tidy(bar_end_label, data), bar_end_label_symbol, style
     )
     extra_df[["cpb__end"]] <- rlang::eval_tidy(y, data) +
       sign(rlang::eval_tidy(y, data)) * label_gap

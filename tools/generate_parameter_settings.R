@@ -25,7 +25,7 @@ column_examples <- c(
   facet   = "region",
   sec_y   = "unemployment",
   extra_y  = "total",
-  extra_info = "share",
+  bar_end_label = "share",
   value_labels_text = "number",
   label   = "name",
   lower   = "lower_bound",
@@ -64,7 +64,7 @@ literal_examples <- c(
   extra_y_symbol    = "dot-line",
   value_labels_position = "base",
   value_labels_colour = "white",
-  extra_info_symbol = "%",
+  bar_end_label_symbol = "%",
   sec_ylab         = "unit of the secondary axis",
   sec_limits       = "0;100",
   sec_linewidth    = "0.55",
@@ -212,11 +212,11 @@ descriptions <- c(
     "Where value_labels stand: in the `centre` of the bar or at its `base`."
   ),
   value_labels_colour = "The colour of the value labels.",
-  extra_info = paste0(
+  bar_end_label = paste0(
     "The column printed in bold at the end of each bar, such as a share."
   ),
-  extra_info_symbol = paste0(
-    "The symbol after (`%`) or before (`euro`) the numbers of extra_info. ",
+  bar_end_label_symbol = paste0(
+    "The symbol after (`%`) or before (`euro`) the numbers of bar_end_label. ",
     "Blank prints no symbol."
   ),
   x_lim = "The first and last value shown on the x-axis.",

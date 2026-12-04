@@ -43,8 +43,8 @@ cpb_col(
   value_labels_text = NULL,
   value_labels_position = c("centre", "base"),
   value_labels_colour = "black",
-  extra_info = NULL,
-  extra_info_symbol = c("none", "\%", "€"),
+  bar_end_label = NULL,
+  bar_end_label_symbol = c("none", "\%", "€"),
   x_lim = NULL,
   x_lim_follow_data = FALSE,
   x_ticks_ends = FALSE,
@@ -281,13 +281,13 @@ start (only for \code{position = "dodge"}).}
 \item{value_labels_colour}{Colour of the value labels. Defaults to
 \code{"black"}; use \code{"white"} for labels at the base of dark bars.}
 
-\item{extra_info}{Optional column (tidy eval) printed in bold at the end
+\item{bar_end_label}{Optional column (tidy eval) printed in bold at the end
 of each bar, in the colour of the bar, such as the share of the group
 next to a number of persons. Numbers are written in the style of the
 figure (a decimal comma in Dutch). Only for \code{position = "dodge"}. The
 text stands outside the bars, so leave room with \code{value_limits}.}
 
-\item{extra_info_symbol}{The symbol of \code{extra_info}: \code{"none"} (default),
+\item{bar_end_label_symbol}{The symbol of \code{bar_end_label}: \code{"none"} (default),
 \code{"\%"} (after the number) or \code{"€"} or \code{"euro"} (the euro sign, before the
 number), as \code{\link[=label_pct_nl]{label_pct_nl()}} and \code{\link[=label_euro_nl]{label_euro_nl()}} write them. Data in
 percentage points, such as 3.1, becomes "3,1\%".}
