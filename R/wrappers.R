@@ -3204,7 +3204,8 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'   to [label_number_nl()]; defaults to `0.1` (one decimal, Dutch
 #'   comma).
 #' @param width Box width; the errorbar width is drawn at half this
-#'   value. Defaults to `0.5`.
+#'   value. `NULL` (default) is `0.5`, and `0.25` for `box_style = "modern"`,
+#'   whose numbers need more room between the boxes.
 #' @param linewidth Stroke width of the box outlines, median line and
 #'   errorbars in the `"ggcpb"` style. Defaults to `0.25`, matching
 #'   the thin strokes of the published CPB distributional figures.
@@ -3289,7 +3290,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
                     dot_labels = NULL,
                     box_labels = NULL,
                     label_accuracy = 0.1,
-                    width = 0.5,
+                    width = NULL,
                     linewidth = 0.25,
                     palette = "qualitative",
                     colour_index = NULL,
@@ -3350,6 +3351,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
   palette <- .cpb_idx$palette
   orientation <- match.arg(orientation)
   box_style <- match.arg(box_style)
+  if (is.null(width)) width <- if (box_style == "modern") 0.25 else 0.5
   value_axis <- match.arg(value_axis)
   sec_type <- match.arg(sec_type)
 
@@ -3676,23 +3678,35 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
 
     if (isTRUE(box_labels)) {
       # labels are offset along the category axis: the median value
-      # above the box, the quartile values (modern) below it
+      # beyond the end of the median line, the quartile values (modern)
+      # beside the box
+      med_end <- width * (0.5 + sty$med_ext) + 0.04
+      vertical <- orientation == "vertical"
       p <- p + ggplot2::geom_text(
         ggplot2::aes(x = !!x, y = !!p50, label = fmt(!!p50)),
-        nudge_x = width * 0.95, size = sty$med_lab_size,
+        nudge_x = med_end,
+        # the text starts where the offset ends: right of the line in a
+        # vertical chart and above it in a horizontal one
+        hjust = if (vertical) 0 else 0.5, vjust = if (vertical) 0.5 else 0,
+        size = sty$med_lab_size,
         colour = sty$med_lab_col, fontface = sty$med_lab_face,
         family = cpb_font_family()
       )
       if (isTRUE(sty$q_labels)) {
+        # a vertical chart has both quartile values right-aligned at one
+        # distance from the box. A horizontal chart has them below the box,
+        # each on its own side of its end
+        q_nudge <- if (vertical) -(width / 2 + 0.04) else -width * 0.85
+        q_hjust <- if (vertical) c(1, 1) else c(0.8, 0.2)
         p <- p +
           ggplot2::geom_text(
             ggplot2::aes(x = !!x, y = !!p25, label = fmt(!!p25)),
-            nudge_x = -width * 0.85, hjust = 0.8, size = sty$q_lab_size,
+            nudge_x = q_nudge, hjust = q_hjust[1], size = sty$q_lab_size,
             colour = sty$q_lab_col, family = cpb_font_family()
           ) +
           ggplot2::geom_text(
             ggplot2::aes(x = !!x, y = !!p75, label = fmt(!!p75)),
-            nudge_x = -width * 0.85, hjust = 0.2, size = sty$q_lab_size,
+            nudge_x = q_nudge, hjust = q_hjust[2], size = sty$q_lab_size,
             colour = sty$q_lab_col, family = cpb_font_family()
           )
       }

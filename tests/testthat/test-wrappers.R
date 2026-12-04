@@ -463,6 +463,15 @@ test_that("cpb_box box_style = 'james' and 'modern' build the legacy box", {
   # james one; box_labels = FALSE drops them
   expect_equal(sum(gm == "GeomText"), 3)
   expect_equal(sum(gj == "GeomText"), 1)
+  # modern boxes are narrower by default, the other styles keep 0.5
+  box_width <- function(pl) {
+    ggplot2::ggplot_build(pl)$data[[which(vapply(pl$layers, geom_class1,
+      character(1)) == "GeomBoxplot")]]
+  }
+  wm <- box_width(pm)
+  expect_equal(wm$xmax - wm$xmin, rep(0.25, nrow(wm)))
+  wj <- box_width(pj)
+  expect_equal(wj$xmax - wj$xmin, rep(0.5, nrow(wj)))
   p0 <- cpb_box(df, x = groep, p5 = p5, p25 = p25, p50 = p50,
                 p75 = p75, p95 = p95,
                 box_style = "modern", box_labels = FALSE)

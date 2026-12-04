@@ -214,7 +214,7 @@
 "box","dot_labels","literal","","p5:bottom 5%;p95:top 5%","Names for the dots of the dot style, as name:text pairs."
 "box","box_labels","literal","","TRUE","TRUE prints the values of the box."
 "box","label_accuracy","literal","0.1","0.1","The rounding of the printed percentages. 0.01 allows for two decimals."
-"box","width","literal","0.5","0.5","The width of the bars or boxes, as a share of the space."
+"box","width","literal","","0.75","The width of the bars or boxes, as a share of the space."
 "box","linewidth","literal","0.25","0.25","The width of the line."
 "box","palette","literal","qualitative","`qualitative`, `sequential`, `blues`, `extended` or `kansrijk`","The colour set used for the categories. `kansrijk` is a nominal palette. `extended` is for testing only, not for publication. In map a blank chooses: sequential for the classes of `cut`, qualitative for other categories."
 "box","colour_index","literal","","`2;6`, `siren;cold_turkey`, `continuous`","Which house colours to use, by number or by name. The first is for the first category. The names are in `cpb_cols()`, for example `siren`. `continuous` gives a ramp from light to dark, for ordered classes."
