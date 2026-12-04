@@ -2711,6 +2711,20 @@ test_that("cpb_col bar_end_label stands clear of the bar in both orientations", 
   expect_true(any(h$y > 3) && any(h$y < -2))
 })
 
+test_that("a variable in the session does not reach the wrapper theme", {
+  d <- data.frame(k = c("a", "b"), y = 1:2)
+  margin_l <- function(p) {
+    grid::convertWidth(p$theme$axis.text.y.left$margin[4], "cm",
+                       valueOnly = TRUE)
+  }
+  plain <- margin_l(cpb_col(d, x = k, y = y, orientation = "horizontal"))
+  # a global with the name of an internal variable changes nothing
+  assign("heading_overhang_cm", 3, envir = globalenv())
+  on.exit(rm("heading_overhang_cm", envir = globalenv()), add = TRUE)
+  expect_equal(margin_l(cpb_col(d, x = k, y = y, orientation = "horizontal")),
+               plain)
+})
+
 test_that("horizontal charts run top down for an expression too", {
   d <- data.frame(k = factor(c("p", "q", "r")), y = 1:3, lo = 0, hi = 4)
   # the labels from the bottom up

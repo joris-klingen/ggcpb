@@ -27,7 +27,8 @@ cpb_wrapper_theme <- function(env = parent.frame()) {
   th <- do.call(theme_cpb, args)
   # a wrapper with group names wider than its category labels sets the
   # overhang (cpb_heading_overhang_cm()), which the labels get room for
-  overhang <- get0("heading_overhang_cm", envir = env, ifnotfound = 0)
+  overhang <- get0("heading_overhang_cm", envir = env, inherits = FALSE,
+                   ifnotfound = 0)
   if (overhang > 0) {
     right <- grid::convertWidth(th$axis.text.y.left$margin[2], "cm",
                                 valueOnly = TRUE)
@@ -45,16 +46,19 @@ cpb_wrapper_theme <- function(env = parent.frame()) {
 # legend on its grid. save_cpb() and print.cpb_plot() apply them to the
 # built gtable. A legend that is not flush keeps ggplot2's own layout.
 cpb_wrapper_layout <- function(p, env = parent.frame()) {
-  if (isTRUE(get0("flush_legend", envir = env, ifnotfound = TRUE))) {
-    nrow <- get0("legend_nrow", envir = env)
-    if (!is.null(get0("legend_title", envir = env)) &&
+  if (isTRUE(get0("flush_legend", envir = env, inherits = FALSE,
+                 ifnotfound = TRUE))) {
+    nrow <- get0("legend_nrow", envir = env, inherits = FALSE)
+    if (!is.null(get0("legend_title", envir = env, inherits = FALSE)) &&
           !is.null(nrow) && nrow > 2) {
       stop("`legend_nrow` can be at most 2 with a `legend_title`: the title ",
            "takes the first of the legend's 3 rows.", call. = FALSE)
     }
     attr(p, "cpb_legend") <- get("legend", envir = env)
-    attr(p, "cpb_legend_grid") <- list(ncol = get0("legend_ncol", envir = env),
-                                       nrow = get0("legend_nrow", envir = env))
+    attr(p, "cpb_legend_grid") <- list(
+      ncol = get0("legend_ncol", envir = env, inherits = FALSE),
+      nrow = get0("legend_nrow", envir = env, inherits = FALSE)
+    )
     class(p) <- union("cpb_plot", class(p))
     # so save_cpb()'s default last_plot() is this marked plot
     ggplot2::set_last_plot(p)
