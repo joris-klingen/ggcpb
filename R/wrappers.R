@@ -1148,18 +1148,18 @@ cpb_dual_axis_labels <- function(sec_lab, style = "dutch") {
   }
 }
 
-# The line of cpb_col(line_y = ): a series on the same value axis as the
+# The line of cpb_col(extra_y = ): a series on the same value axis as the
 # columns, with a legend key of its own.
 # @noRd
-cpb_add_line_y <- function(p, data, x, line_y, facet, lab, colour,
+cpb_add_extra_y <- function(p, data, x, extra_y, facet, lab, colour,
                            symbol = "line") {
   line_df <- as.data.frame(data)
-  line_df[["cpb__line"]] <- rlang::eval_tidy(line_y, data)
+  line_df[["cpb__line"]] <- rlang::eval_tidy(extra_y, data)
   by <- data.frame(x = rlang::eval_tidy(x, data))
   if (!rlang::quo_is_null(facet)) by$facet <- rlang::eval_tidy(facet, data)
   once <- !duplicated(data.frame(by, line = line_df[["cpb__line"]]))
   if (anyDuplicated(by[once, , drop = FALSE])) {
-    stop("`line_y` needs one value per `x`, but some have several.",
+    stop("`extra_y` needs one value per `x`, but some have several.",
          call. = FALSE)
   }
   line_df <- line_df[once, , drop = FALSE]
@@ -1665,18 +1665,18 @@ cpb_forecast_label <- function(forecast_from, xvals, label, style = "dutch") {
 #'   matching `sec_at`/the auto-computed breaks one-for-one, or a
 #'   labelling function such as [scales::label_number()]). `NULL`
 #'   (default) uses [label_number_nl()], like the primary axis.
-#' @param line_y Optional column (tidy eval) with a series drawn as a line
+#' @param extra_y Optional column (tidy eval) with a series drawn as a line
 #'   against the **same** value axis as the columns, such as the total of a
 #'   decomposition. One value per `x` (and per panel). It counts as one more
 #'   series and takes the next colour of the order in [cpb_pal()]. Cannot be
 #'   combined with `sec_y`, `group` or `position = "fill"`. For a line on a
 #'   second axis, use `sec_y`.
-#' @param line_y_legend_label Name of the `line_y` series in the legend.
+#' @param extra_y_legend_label Name of the `extra_y` series in the legend.
 #'   `NULL` (default) uses the column name.
-#' @param line_y_symbol How the `line_y` series is drawn: `"line"` (default),
+#' @param extra_y_symbol How the `extra_y` series is drawn: `"line"` (default),
 #'   `"dot"` (points only, no line) or `"dot-line"` (a line with a point at
 #'   every value). The legend key shows the same.
-#' @param line_y_colour Colour of the `line_y` series. `NULL` (default) takes
+#' @param extra_y_colour Colour of the `extra_y` series. `NULL` (default) takes
 #'   the next colour.
 #' @param value_limits Optional length-2 numeric vector giving the span
 #'   the value axis must *at least* cover -- typically to force it wider
@@ -1761,7 +1761,7 @@ cpb_forecast_label <- function(forecast_from, xvals, label, style = "dutch") {
 #'   labelled gridline and no value is hidden.
 #' @param value_labels If `TRUE`, add [ggplot2::geom_text()] value
 #'   labels using `y`, positioned to match `position`.
-#' @param value_labels_y Optional column (tidy eval) that `value_labels`
+#' @param value_labels_text Optional column (tidy eval) that `value_labels`
 #'   prints instead of `y`, such as the number of persons in a bar that is
 #'   as long as their share. Numbers are written in the style of the figure;
 #'   text is printed as it is. `NULL` (default) prints `y`.
@@ -1872,10 +1872,10 @@ cpb_col <- function(data, x, y, fill = NULL,
                     sec_scale_auto = TRUE,
                     sec_at = NULL,
                     sec_axis_labels = NULL,
-                    line_y = NULL,
-                    line_y_legend_label = NULL,
-                    line_y_colour = NULL,
-                    line_y_symbol = c("line", "dot", "dot-line"),
+                    extra_y = NULL,
+                    extra_y_legend_label = NULL,
+                    extra_y_colour = NULL,
+                    extra_y_symbol = c("line", "dot", "dot-line"),
                     palette = "qualitative",
                     colour_index = NULL,
                     pct_axis = FALSE,
@@ -1884,7 +1884,7 @@ cpb_col <- function(data, x, y, fill = NULL,
                     value_limits = NULL,
                     value_crop = FALSE,
                     value_labels = FALSE,
-                    value_labels_y = NULL,
+                    value_labels_text = NULL,
                     value_labels_position = c("centre", "base"),
                     value_labels_colour = "black",
                     extra_info = NULL,
@@ -1926,7 +1926,7 @@ cpb_col <- function(data, x, y, fill = NULL,
   # passing width = NULL on would make ggplot2 warn about an empty aesthetic
   width_arg <- if (is.null(width)) list() else list(width = width)
   sec_type <- match.arg(sec_type)
-  line_y_symbol <- match.arg(line_y_symbol)
+  extra_y_symbol <- match.arg(extra_y_symbol)
   value_labels_position <- match.arg(value_labels_position)
   if (identical(extra_info_symbol, "euro")) extra_info_symbol <- "\u20ac"
   extra_info_symbol <- match.arg(extra_info_symbol, c("none", "%", "\u20ac"))
@@ -1937,11 +1937,11 @@ cpb_col <- function(data, x, y, fill = NULL,
   group <- rlang::enquo(group)
   facet <- rlang::enquo(facet)
   sec_y <- rlang::enquo(sec_y)
-  line_y <- rlang::enquo(line_y)
+  extra_y <- rlang::enquo(extra_y)
   extra_info <- rlang::enquo(extra_info)
-  value_labels_y <- rlang::enquo(value_labels_y)
+  value_labels_text <- rlang::enquo(value_labels_text)
   has_extra_info <- !rlang::quo_is_null(extra_info)
-  has_line <- !rlang::quo_is_null(line_y)
+  has_line <- !rlang::quo_is_null(extra_y)
   has_fill <- !rlang::quo_is_null(fill)
   has_group <- !rlang::quo_is_null(group)
   has_sec <- !rlang::quo_is_null(sec_y)
@@ -1966,14 +1966,14 @@ cpb_col <- function(data, x, y, fill = NULL,
 
   if (has_line) {
     if (has_sec) {
-      stop("`line_y` and `sec_y` cannot be combined: draw the line on one ",
+      stop("`extra_y` and `sec_y` cannot be combined: draw the line on one ",
            "of the two axes.", call. = FALSE)
     }
     if (has_group) {
-      stop("`line_y` and `group` cannot be combined.", call. = FALSE)
+      stop("`extra_y` and `group` cannot be combined.", call. = FALSE)
     }
     if (position == "fill") {
-      stop("`line_y` cannot be combined with position = \"fill\": the axis ",
+      stop("`extra_y` cannot be combined with position = \"fill\": the axis ",
            "shows shares.", call. = FALSE)
     }
   }
@@ -2088,7 +2088,7 @@ cpb_col <- function(data, x, y, fill = NULL,
     dodge = c(rlang::eval_tidy(y, data), 0)
   )
   if (has_line) {
-    axis_values <- c(axis_values, rlang::eval_tidy(line_y, data))
+    axis_values <- c(axis_values, rlang::eval_tidy(extra_y, data))
   }
   scale_args <- cpb_value_scale(axis_values,
                                 pct_scale = if (position == "fill") 100 else 1)
@@ -2118,13 +2118,13 @@ cpb_col <- function(data, x, y, fill = NULL,
 
   # the line counts as one more series: it takes the next colour
   if (has_line) {
-    line_lab <- if (is.null(line_y_legend_label)) {
-      rlang::as_label(line_y)
+    line_lab <- if (is.null(extra_y_legend_label)) {
+      rlang::as_label(extra_y)
     } else {
-      line_y_legend_label
+      extra_y_legend_label
     }
-    line_y_colour <- cpb_sec_colour(
-      line_y_colour, palette, index = index,
+    extra_y_colour <- cpb_sec_colour(
+      extra_y_colour, palette, index = index,
       n_primary = if (has_fill) {
         cpb_n_series(rlang::eval_tidy(fill, data))
       } else {
@@ -2145,8 +2145,8 @@ cpb_col <- function(data, x, y, fill = NULL,
 
   # drawn after the zero line, so the line stays on top
   if (has_line) {
-    p <- cpb_add_line_y(p, data, x, line_y, facet, line_lab, line_y_colour,
-                        line_y_symbol)
+    p <- cpb_add_extra_y(p, data, x, extra_y, facet, line_lab, extra_y_colour,
+                        extra_y_symbol)
   }
 
   bar_width <- width
@@ -2255,8 +2255,12 @@ cpb_col <- function(data, x, y, fill = NULL,
     value_label <- function(v) {
       if (is.numeric(v)) number_label(v) else as.character(v)
     }
-    # the number printed in the bar: y, unless value_labels_y names another
-    label_y <- if (rlang::quo_is_null(value_labels_y)) y else value_labels_y
+    # the number printed in the bar: y, unless value_labels_text names another
+    label_y <- if (rlang::quo_is_null(value_labels_text)) {
+      y
+    } else {
+      value_labels_text
+    }
     if (value_labels_position == "base" && position == "dodge") {
       # inside the bar, at its base: the value is printed on the bar, left
       # of where the bar ends

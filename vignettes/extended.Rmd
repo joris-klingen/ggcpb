@@ -231,8 +231,8 @@ repro("cpb_col", "col-limits", "code-col-limits")
 ## A line over stacked columns
 
 A decomposition has stacked columns and the total as a line. The parameter
-`line_y` draws that line on the same axis as the columns. The line counts as
-a series, so it gets the next colour. `line_y_legend_label` names it in the
+`extra_y` draws that line on the same axis as the columns. The line counts as
+a series, so it gets the next colour. `extra_y_legend_label` names it in the
 legend. For a line on a second axis, use `sec_y`.
 
 ```{r data-col-line}
@@ -251,7 +251,7 @@ dec <- expand_grid(
 
 ```{r col-line}
 cpb_col(dec, x = jaar, y = bijdrage, fill = component,
-        line_y = totaal, line_y_legend_label = "arbeidsproductiviteit",
+        extra_y = totaal, extra_y_legend_label = "arbeidsproductiviteit",
         position = "stack", width = 0.75,
         title = "Opbouw productiviteitsgroei", ylab = "%")
 ```
@@ -262,8 +262,8 @@ cpb_col(dec, x = jaar, y = bijdrage, fill = component,
 
 ```{r par-col-line}
 ptab(plot_type = "col", title = "Opbouw productiviteitsgroei",
-     x = "jaar", y = "bijdrage", fill = "component", line_y = "totaal",
-     line_y_legend_label = "arbeidsproductiviteit", position = "stack",
+     x = "jaar", y = "bijdrage", fill = "component", extra_y = "totaal",
+     extra_y_legend_label = "arbeidsproductiviteit", position = "stack",
      width = 0.75, ylab = "%")
 ```
 
@@ -280,7 +280,7 @@ repro("cpb_col", "col-line", "code-col-line")
 `extra_info` prints another column in bold at the end of each bar, in the
 colour of the bar. It can be any column, with numbers or text. The symbol is
 set by `extra_info_symbol`: `%` after the number or `euro` before it. With
-`value_labels`, `value_labels_y` prints any column inside the bar, at its
+`value_labels`, `value_labels_text` prints any column inside the bar, at its
 base (`value_labels_position`) and in white (`value_labels_colour`). Numbers
 follow the `style` of the figure: a decimal comma in Dutch, a decimal point in
 English. `group` puts the years under the bold names of the two groups, also
@@ -305,7 +305,7 @@ schulden <- tibble(
 cpb_col(schulden, x = jaar, y = aandeel, fill = type, group = groep,
         orientation = "horizontal", width = 0.7, value_limits = c(0, 4),
         extra_info = aandeel, extra_info_symbol = "%",
-        value_labels = TRUE, value_labels_y = aantal,
+        value_labels = TRUE, value_labels_text = aantal,
         value_labels_position = "base", value_labels_colour = "white",
         title = "Problematische schulden",
         ylab = "aandeel huishoudens met problematische schulden (% van de groep)")
@@ -320,7 +320,7 @@ ptab(plot_type = "col", title = "Problematische schulden", x = "jaar", y = "aand
      fill = "type", group = "groep", orientation = "horizontal",
      width = 0.7, value_limits = "0;4", extra_info = "aandeel",
      extra_info_symbol = "%", value_labels = "TRUE",
-     value_labels_y = "aantal", value_labels_position = "base",
+     value_labels_text = "aantal", value_labels_position = "base",
      value_labels_colour = "white",
      ylab = "aandeel huishoudens met problematische schulden (% van de groep)",
      height = 9)
@@ -961,17 +961,17 @@ in the [introduction](introduction.html).
 
 ## Lines over columns
 
-A line on the same axis as the columns is built into `cpb_col()`: `line_y`
+A line on the same axis as the columns is built into `cpb_col()`: `extra_y`
 draws it, as shown in the section on a line over stacked columns. A second line
 is not built in, but `cpb_col()` returns a ggplot2 object, so you can add it
-with `+`. Here the columns are not stacked. The first line comes from `line_y`
+with `+`. Here the columns are not stacked. The first line comes from `extra_y`
 and is solid. The second line is added with `geom_line()` and `geom_point()`
 and is dashed with dots.
 
-Both lines are in the legend, next to the columns. `line_y_legend_label` names
+Both lines are in the legend, next to the columns. `extra_y_legend_label` names
 the first line. The second line gets its own legend entry when you map
 `colour` to a label inside `aes()`. `scale_colour_manual()` then replaces the
-colour scale of `line_y`, so it names the colours of both lines. ggplot2 tells
+colour scale of `extra_y`, so it names the colours of both lines. ggplot2 tells
 you so in a message.
 
 ```{r col-lines, echo = TRUE, out.width = "50%"}
@@ -985,7 +985,7 @@ inkomen <- tibble(
 trend <- tibble(jaar = 2019:2024, trend = c(0.6, 0.7, 0.8, 0.8, 0.9, 1.0))
 
 cpb_col(inkomen, x = jaar, y = groei, fill = reeks,
-        line_y = gemiddeld, line_y_legend_label = "gemiddelde",
+        extra_y = gemiddeld, extra_y_legend_label = "gemiddelde",
         title = "Inkomensgroei", ylab = "% mutatie") +
   geom_line(aes(x = jaar, y = trend, colour = "trend", group = 1),
             data = trend, inherit.aes = FALSE,

@@ -51,13 +51,13 @@ test_that("value_limits narrower than the data widen the axis, no cropping", {
   b <- ggplot2::ggplot_build(p)
   expect_equal(b$layout$coord$clip, "off")
 
-  line_y <- b$data[[which(vapply(p$layers,
+  extra_y <- b$data[[which(vapply(p$layers,
                                  function(l) {
                                    inherits(l$geom,
                                             "GeomLine")
                                  }, TRUE))]]$y
-  expect_false(anyNA(line_y))
-  expect_equal(line_y, d$y)
+  expect_false(anyNA(extra_y))
+  expect_equal(extra_y, d$y)
 
   yr <- b$layout$panel_params[[1]]$y.range
   expect_lte(yr[1], min(d$y))

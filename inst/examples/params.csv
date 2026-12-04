@@ -61,11 +61,11 @@ level,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,provincie,,,
 border_colour,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,white,,,
 dot_labels,,,,,,,,,,,,,,,,,,,,,,,,,,,,p5:5th percentile;iqr:25th to 75th percentile;p50:median;p95:95th percentile;mean:mean,,,,,,
 na_fill,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-line_y,,,,,,,,,,,,,,,,,,,,,,,,,totaal,,,,,,,,,
-line_y_legend_label,,,,,,,,,,,,,,,,,,,,,,,,,arbeidsproductiviteit,,,,,,,,,
+extra_y,,,,,,,,,,,,,,,,,,,,,,,,,totaal,,,,,,,,,
+extra_y_legend_label,,,,,,,,,,,,,,,,,,,,,,,,,arbeidsproductiviteit,,,,,,,,,
 extra_info,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aandeel
 extra_info_symbol,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,%
 value_labels,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,TRUE
-value_labels_y,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aantal
+value_labels_text,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aantal
 value_labels_position,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,base
 value_labels_colour,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,white

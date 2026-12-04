@@ -28,10 +28,10 @@ cpb_col(
   sec_scale_auto = TRUE,
   sec_at = NULL,
   sec_axis_labels = NULL,
-  line_y = NULL,
-  line_y_legend_label = NULL,
-  line_y_colour = NULL,
-  line_y_symbol = c("line", "dot", "dot-line"),
+  extra_y = NULL,
+  extra_y_legend_label = NULL,
+  extra_y_colour = NULL,
+  extra_y_symbol = c("line", "dot", "dot-line"),
   palette = "qualitative",
   colour_index = NULL,
   pct_axis = FALSE,
@@ -40,7 +40,7 @@ cpb_col(
   value_limits = NULL,
   value_crop = FALSE,
   value_labels = FALSE,
-  value_labels_y = NULL,
+  value_labels_text = NULL,
   value_labels_position = c("centre", "base"),
   value_labels_colour = "black",
   extra_info = NULL,
@@ -193,20 +193,20 @@ matching \code{sec_at}/the auto-computed breaks one-for-one, or a
 labelling function such as \code{\link[scales:label_number]{scales::label_number()}}). \code{NULL}
 (default) uses \code{\link[=label_number_nl]{label_number_nl()}}, like the primary axis.}
 
-\item{line_y}{Optional column (tidy eval) with a series drawn as a line
+\item{extra_y}{Optional column (tidy eval) with a series drawn as a line
 against the \strong{same} value axis as the columns, such as the total of a
 decomposition. One value per \code{x} (and per panel). It counts as one more
 series and takes the next colour of the order in \code{\link[=cpb_pal]{cpb_pal()}}. Cannot be
 combined with \code{sec_y}, \code{group} or \code{position = "fill"}. For a line on a
 second axis, use \code{sec_y}.}
 
-\item{line_y_legend_label}{Name of the \code{line_y} series in the legend.
+\item{extra_y_legend_label}{Name of the \code{extra_y} series in the legend.
 \code{NULL} (default) uses the column name.}
 
-\item{line_y_colour}{Colour of the \code{line_y} series. \code{NULL} (default) takes
+\item{extra_y_colour}{Colour of the \code{extra_y} series. \code{NULL} (default) takes
 the next colour.}
 
-\item{line_y_symbol}{How the \code{line_y} series is drawn: \code{"line"} (default),
+\item{extra_y_symbol}{How the \code{extra_y} series is drawn: \code{"line"} (default),
 \code{"dot"} (points only, no line) or \code{"dot-line"} (a line with a point at
 every value). The legend key shows the same.}
 
@@ -269,7 +269,7 @@ data is shown. Needs \code{value_limits}. Default \code{FALSE}.}
 \item{value_labels}{If \code{TRUE}, add \code{\link[ggplot2:geom_text]{ggplot2::geom_text()}} value
 labels using \code{y}, positioned to match \code{position}.}
 
-\item{value_labels_y}{Optional column (tidy eval) that \code{value_labels}
+\item{value_labels_text}{Optional column (tidy eval) that \code{value_labels}
 prints instead of \code{y}, such as the number of persons in a bar that is
 as long as their share. Numbers are written in the style of the figure;
 text is printed as it is. \code{NULL} (default) prints \code{y}.}

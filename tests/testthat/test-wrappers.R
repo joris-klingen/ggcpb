@@ -2681,33 +2681,33 @@ test_that("cpb_col extra_info prints another column at the end of the bars", {
                        position = "stack"), "position = \"dodge\"")
 })
 
-test_that("cpb_col value_labels_y prints another column inside the bars", {
+test_that("cpb_col value_labels_text prints another column inside the bars", {
   p <- cpb_col(share_data, x = jaar, y = aandeel, value_labels = TRUE,
-               value_labels_y = n, value_labels_position = "base",
+               value_labels_text = n, value_labels_position = "base",
                value_labels_colour = "white")
   lab <- text_layers(p)[[1]]
   expect_setequal(lab$label, c("172.100", "197.000", "81.600", "88.400"))
   expect_equal(unique(lab$colour), "white")
 })
 
-test_that("cpb_col value_labels_y prints text as it is", {
+test_that("cpb_col value_labels_text prints text as it is", {
   d <- share_data
   d$status <- c("realisatie", "raming", "raming", "raming")
   p <- cpb_col(d, x = jaar, y = aandeel, value_labels = TRUE,
-               value_labels_y = status, value_labels_position = "base")
+               value_labels_text = status, value_labels_position = "base")
   expect_setequal(text_layers(p)[[1]]$label, c("realisatie", "raming"))
 })
 
-test_that("extra_info and value_labels_y follow the style of the figure", {
+test_that("extra_info and value_labels_text follow the style of the figure", {
   p <- cpb_col(share_data, x = jaar, y = aandeel, extra_info = aandeel,
                extra_info_symbol = "%", value_labels = TRUE,
-               value_labels_y = n, style = "english")
+               value_labels_text = n, style = "english")
   labs <- lapply(text_layers(p), function(l) l$label)
   expect_true(any(vapply(labs, function(l) "2.1%" %in% l, TRUE)))
   expect_true(any(vapply(labs, function(l) "172,100" %in% l, TRUE)))
   p <- cpb_col(share_data, x = jaar, y = aandeel, extra_info = aandeel,
                extra_info_symbol = "%", value_labels = TRUE,
-               value_labels_y = n, style = "dutch")
+               value_labels_text = n, style = "dutch")
   labs <- lapply(text_layers(p), function(l) l$label)
   expect_true(any(vapply(labs, function(l) "2,1%" %in% l, TRUE)))
   expect_true(any(vapply(labs, function(l) "172.100" %in% l, TRUE)))
@@ -2948,8 +2948,8 @@ line_layer <- function(p) {
   ggplot2::layer_data(p, i)
 }
 
-test_that("cpb_col line_y: the line counts as a series on the same axis", {
-  p <- cpb_col(line_data, x = x, y = y, fill = g, line_y = total,
+test_that("cpb_col extra_y: the line counts as a series on the same axis", {
+  p <- cpb_col(line_data, x = x, y = y, fill = g, extra_y = total,
                position = "stack")
   hex <- unname(cpb_cols(6, 5, 2, 1))
   bars <- ggplot2::layer_data(p, 1)
@@ -2965,55 +2965,55 @@ test_that("cpb_col line_y: the line counts as a series on the same axis", {
   expect_equal(ggplot2::get_guide_data(p, "colour")$.label, "total")
 })
 
-test_that("cpb_col line_y: one column series, own name and colour", {
+test_that("cpb_col extra_y: one column series, own name and colour", {
   d <- line_data[line_data$g == "A", ]
-  p <- cpb_col(d, x = x, y = y, line_y = total, line_y_legend_label = "som")
+  p <- cpb_col(d, x = x, y = y, extra_y = total, extra_y_legend_label = "som")
   expect_equal(unique(ggplot2::layer_data(p, 1)$fill), unname(cpb_cols(6)))
   expect_equal(unique(line_layer(p)$colour), unname(cpb_cols(2)))
   expect_equal(ggplot2::get_guide_data(p, "colour")$.label, "som")
-  p <- cpb_col(d, x = x, y = y, line_y = total, line_y_colour = "#000000",
+  p <- cpb_col(d, x = x, y = y, extra_y = total, extra_y_colour = "#000000",
                orientation = "horizontal")
   expect_equal(unique(line_layer(p)$colour), "#000000")
 })
 
-test_that("cpb_col line_y_symbol: line, dot and dot-line", {
+test_that("cpb_col extra_y_symbol: line, dot and dot-line", {
   d <- line_data[line_data$g == "A", ]
   geoms <- function(p) {
     vapply(p$layers, function(l) class(l$geom)[1], "")
   }
-  p <- cpb_col(d, x = x, y = y, line_y = total)
+  p <- cpb_col(d, x = x, y = y, extra_y = total)
   expect_equal(sum(geoms(p) == "GeomLine"), 1)
   expect_equal(sum(geoms(p) == "GeomPoint"), 0)
-  p <- cpb_col(d, x = x, y = y, line_y = total, line_y_symbol = "dot")
+  p <- cpb_col(d, x = x, y = y, extra_y = total, extra_y_symbol = "dot")
   expect_equal(sum(geoms(p) == "GeomLine"), 0)
   expect_equal(sum(geoms(p) == "GeomPoint"), 1)
-  p <- cpb_col(d, x = x, y = y, line_y = total, line_y_symbol = "dot-line")
+  p <- cpb_col(d, x = x, y = y, extra_y = total, extra_y_symbol = "dot-line")
   expect_equal(sum(geoms(p) == "GeomLine"), 1)
   expect_equal(sum(geoms(p) == "GeomPoint"), 1)
-  expect_error(cpb_col(d, x = x, y = y, line_y = total,
-                       line_y_symbol = "square"), "should be one of")
+  expect_error(cpb_col(d, x = x, y = y, extra_y = total,
+                       extra_y_symbol = "square"), "should be one of")
 })
 
-test_that("cpb_col line_y: clear errors", {
+test_that("cpb_col extra_y: clear errors", {
   f <- function(...) {
-    cpb_col(line_data, x = x, y = y, fill = g, line_y = total, ...)
+    cpb_col(line_data, x = x, y = y, fill = g, extra_y = total, ...)
   }
   expect_error(f(sec_y = total), "cannot be combined")
   expect_error(f(position = "fill"), "shares")
   expect_error(f(group = g), "cannot be combined")
   d <- transform(line_data, total = seq_along(total))
-  expect_error(cpb_col(d, x = x, y = y, fill = g, line_y = total),
+  expect_error(cpb_col(d, x = x, y = y, fill = g, extra_y = total),
                "one value per `x`")
 })
 
-test_that("line_y works in params.csv", {
+test_that("extra_y works in params.csv", {
   dir <- withr::local_tempdir()
   dir.create(file.path(dir, "data"))
   writeLines(c("jaar,groep,waarde,totaal", "2020,A,2,5", "2020,B,3,5",
                "2021,A,4,9", "2021,B,5,9"),
              file.path(dir, "data", "data.csv"))
   writeLines(c("plot_type,col", "x,jaar", "y,waarde", "fill,groep",
-               "line_y,totaal", "position,stack"),
+               "extra_y,totaal", "position,stack"),
              file.path(dir, "params.csv"))
   utils::capture.output(p <- figures_from_csv(file.path(dir, "params.csv")))
   expect_equal(line_layer(p)$y, c(5, 9))

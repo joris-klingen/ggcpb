@@ -24,9 +24,9 @@ column_examples <- c(
   group   = "sector",
   facet   = "region",
   sec_y   = "unemployment",
-  line_y  = "total",
+  extra_y  = "total",
   extra_info = "share",
-  value_labels_y = "number",
+  value_labels_text = "number",
   label   = "name",
   lower   = "lower_bound",
   upper   = "upper_bound",
@@ -59,9 +59,9 @@ literal_examples <- c(
   symbol_colour    = "#e6006e",
   sec_colour       = "#e6006e",
   sec_legend_label = "name of the second series",
-  line_y_legend_label = "name of the line",
-  line_y_colour    = "#e6006e",
-  line_y_symbol    = "dot-line",
+  extra_y_legend_label = "name of the line",
+  extra_y_colour    = "#e6006e",
+  extra_y_symbol    = "dot-line",
   value_labels_position = "base",
   value_labels_colour = "white",
   extra_info_symbol = "%",
@@ -142,17 +142,17 @@ descriptions <- c(
   ),
   orientation = "Draws the figure upright (vertical) or turned (horizontal).",
   sec_y = "The column drawn on a secondary axis.",
-  line_y = paste0(
+  extra_y = paste0(
     "The column drawn as a line on the same axis as the columns, such as a ",
     "total. It takes the next colour."
   ),
-  line_y_legend_label = "The name of the line of line_y in the legend.",
-  line_y_symbol = paste0(
-    "How line_y is drawn: `line`, `dot` (points only) or `dot-line` (a ",
+  extra_y_legend_label = "The name of the line of extra_y in the legend.",
+  extra_y_symbol = paste0(
+    "How extra_y is drawn: `line`, `dot` (points only) or `dot-line` (a ",
     "line with points)."
   ),
-  line_y_colour = paste0(
-    "The colour of the line of line_y. Blank takes the next colour of the ",
+  extra_y_colour = paste0(
+    "The colour of the line of extra_y. Blank takes the next colour of the ",
     "series."
   ),
   sec_type = "How the second series is drawn.",
@@ -204,7 +204,7 @@ descriptions <- c(
     "TRUE cuts off the data outside the value limits, with a warning."
   ),
   value_labels = "TRUE prints the value on each bar.",
-  value_labels_y = paste0(
+  value_labels_text = paste0(
     "The column value_labels prints instead of the values of y. Numbers ",
     "get the style of the figure, text is printed as it is."
   ),
