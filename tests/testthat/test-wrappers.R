@@ -2711,6 +2711,36 @@ test_that("cpb_col bar_end_label stands clear of the bar in both orientations", 
   expect_true(any(h$y > 3) && any(h$y < -2))
 })
 
+test_that("horizontal charts run top down for an expression too", {
+  d <- data.frame(k = factor(c("p", "q", "r")), y = 1:3, lo = 0, hi = 4)
+  # the labels from the bottom up
+  rows <- function(p) {
+    ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y$get_labels()
+  }
+  expect_equal(rows(cpb_col(d, x = factor(k), y = y,
+                            orientation = "horizontal")),
+               c("r", "q", "p"))
+  expect_equal(rows(cpb_dot(d, x = factor(k), y = y, lower = lo, upper = hi,
+                            orientation = "horizontal")),
+               c("r", "q", "p"))
+})
+
+test_that("horizontal charts write numbers and dates as on a continuous axis", {
+  rows <- function(d, ...) {
+    p <- cpb_col(d, x = x, y = y, orientation = "horizontal", ...)
+    ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y$get_labels()
+  }
+  expect_equal(rows(data.frame(x = as.Date(c("2020-01-01", "2020-07-01")),
+                               y = 1:2)),
+               c("2020-07", "2020-01"))
+  expect_equal(rows(data.frame(x = c(1e6, 2e6), y = 1:2)),
+               c("2000000", "1000000"))
+  expect_equal(rows(data.frame(x = c(0.5, 1), y = 1:2)), c("1,0", "0,5"))
+  expect_equal(rows(data.frame(x = c(0.5, 1), y = 1:2), style = "english"),
+               c("1.0", "0.5"))
+  expect_equal(rows(data.frame(x = 2023:2024, y = 1:2)), c("2024", "2023"))
+})
+
 test_that("grouped bars are one slot wide with one category per group", {
   d <- data.frame(x = c("a", "b", "c"), g = c("G1", "G2", "G3"), y = 1:3)
   for (o in c("horizontal", "vertical")) {

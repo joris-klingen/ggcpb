@@ -780,15 +780,30 @@ cpb_rev_levels <- function(values) {
   factor(f, levels = rev(levels(f)))
 }
 
-# A numeric or date category axis becomes a discrete one, so it can run from
-# the top down.
-cpb_discrete_x <- function(data, x) {
+# The category axis of a horizontal chart becomes a discrete one, so it can
+# run from the top down. Numbers and dates keep their order and are written
+# as on a continuous axis: dates as short as they allow, numbers in full with
+# the decimal mark of the style. An expression for `x`, such as
+# reorder(k, y), is stored in a column of its own, so it gets the same order
+# as a bare column name. Returns the data and the new `x`.
+# @noRd
+cpb_discrete_x <- function(data, x, style = "dutch") {
   values <- rlang::eval_tidy(x, data)
   if (is.numeric(values) || cpb_is_datetime(values)) {
-    data <- as.data.frame(data)
-    data[[rlang::as_name(x)]] <- factor(values)
+    lev <- sort(unique(values))
+    fmt <- function(v) {
+      if (cpb_is_datetime(v)) return(cpb_date_labels(v))
+      format(v, scientific = FALSE, trim = TRUE,
+             decimal.mark = if (style == "english") "." else ",")
+    }
+    values <- factor(fmt(values), levels = unique(fmt(lev)))
+  } else if (rlang::quo_is_symbol(x)) {
+    return(list(data = data, x = x))
   }
-  data
+  data <- as.data.frame(data)
+  name <- if (rlang::quo_is_symbol(x)) rlang::as_name(x) else "cpb__cat"
+  data[[name]] <- values
+  list(data = data, x = rlang::quo(.data[[!!name]]))
 }
 
 # Turns the discrete category axis of a horizontal chart upside down. It
@@ -2067,8 +2082,12 @@ cpb_col <- function(data, x, y, fill = NULL,
   # horizontal: the first category at the top. An x_lim or a forecast window
   # counts along the axis from the bottom, so they keep that direction.
   top_down <- orientation == "horizontal" && is.null(x_lim) &&
-    is.null(forecast_from) && rlang::quo_is_symbol(x)
-  if (top_down) data <- cpb_discrete_x(data, x)
+    is.null(forecast_from) && !has_group
+  if (top_down) {
+    dx <- cpb_discrete_x(data, x, style)
+    data <- dx$data
+    x <- dx$x
+  }
 
   # a secondary axis means two series share the panel: the primary bars
   # need their own legend key too, not just the secondary one, so
@@ -3404,9 +3423,12 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
   primary_lab <- rlang::as_label(p50)
 
   # horizontal: the first category at the top (a group layout does so itself)
-  top_down <- orientation == "horizontal" && is.null(x_lim) && !has_group &&
-    rlang::quo_is_symbol(x)
-  if (top_down) data <- cpb_discrete_x(data, x)
+  top_down <- orientation == "horizontal" && is.null(x_lim) && !has_group
+  if (top_down) {
+    dx <- cpb_discrete_x(data, x, style)
+    data <- dx$data
+    x <- dx$x
+  }
 
   slots <- NULL
   if (has_group) {
@@ -4514,9 +4536,12 @@ cpb_dot <- function(data, x, y, lower, upper,
   primary_lab <- if (is.null(ylab)) rlang::as_label(y) else ylab
 
   # horizontal: the first category at the top (a group layout does so itself)
-  top_down <- orientation == "horizontal" && is.null(x_lim) && !has_group &&
-    rlang::quo_is_symbol(x)
-  if (top_down) data <- cpb_discrete_x(data, x)
+  top_down <- orientation == "horizontal" && is.null(x_lim) && !has_group
+  if (top_down) {
+    dx <- cpb_discrete_x(data, x, style)
+    data <- dx$data
+    x <- dx$x
+  }
 
   slots <- NULL
   if (has_group) {
