@@ -2302,6 +2302,14 @@ cpb_col <- function(data, x, y, fill = NULL,
   value_span <- diff(range(value_limits_visual))
   label_gap <- 0.012 * value_span
   font_size <- cpb_font_pt / ggplot2::.pt
+  # the text printed on and at the end of the bars is a point smaller
+  bar_text_size <- (cpb_font_pt - 1) / ggplot2::.pt
+  # the figures of the house font hang below the line, so the text looks low
+  # when its box is centred on the bar. A vjust below 0.5 lifts it to the
+  # middle of the bar
+  bar_text_vjust <- 0.3
+  # the end label holds a comma and a percent sign, so it sits a little lower
+  bar_end_vjust <- 0.42
 
   if (isTRUE(value_labels)) {
     # numbers in the style of the figure; text (or a factor) as it is
@@ -2337,13 +2345,13 @@ cpb_col <- function(data, x, y, fill = NULL,
       # vertical chart that is bottom to top, so the number fits in a narrow
       # bar; the text is centred across the bar
       label_mapping$hjust <- rlang::quo(as.numeric(!!y < 0))
-      label_mapping$vjust <- 0.5
+      label_mapping$vjust <- bar_text_vjust
       label_mapping <- utils::modifyList(label_mapping, label_group)
       p <- p + ggplot2::geom_text(
         mapping = label_mapping,
         position = ggplot2::position_dodge(width = bar_width),
         angle = if (orientation == "vertical") 90 else 0,
-        size = font_size, family = cpb_font_family(),
+        size = bar_text_size, family = cpb_font_family(),
         colour = value_labels_colour
       )
     } else {
@@ -2385,6 +2393,12 @@ cpb_col <- function(data, x, y, fill = NULL,
     )
     info_mapping[[along]] <- rlang::quo(.data[["cpb__side"]])
     info_mapping <- utils::modifyList(info_mapping, label_group)
+    # across the bar the text is centred on it. Along the bar vjust is the gap
+    info_across <- if (orientation == "horizontal") {
+      list(vjust = bar_end_vjust)
+    } else {
+      list()
+    }
     info_colour <- if (has_fill) {
       info_mapping$colour <- rlang::quo(ggplot2::after_scale(fill))
       list()
@@ -2394,8 +2408,8 @@ cpb_col <- function(data, x, y, fill = NULL,
     p <- p + rlang::exec(
       ggplot2::geom_text, data = extra_df, mapping = info_mapping,
       position = ggplot2::position_dodge(width = bar_width),
-      size = font_size * 1.15, fontface = "bold", family = cpb_font_family(),
-      show.legend = FALSE, !!!info_colour
+      size = bar_text_size, fontface = "bold", family = cpb_font_family(),
+      show.legend = FALSE, !!!info_across, !!!info_colour
     )
   }
 
