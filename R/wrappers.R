@@ -2055,6 +2055,13 @@ cpb_col <- function(data, x, y, fill = NULL,
       data[["cpb__x"]] <- grp$map$pos[match(key, map_key)]
     }
     x <- rlang::quo(.data[["cpb__x"]])
+    # Every slot is one unit wide. Without this the bars take their width
+    # from the distance between the positions, which is wider than a slot
+    # when every group has one category.
+    if (is.null(width)) {
+      width <- 0.9
+      width_arg <- list(width = width)
+    }
   }
 
   # horizontal: the first category at the top. An x_lim or a forecast window
