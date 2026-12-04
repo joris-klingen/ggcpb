@@ -1187,6 +1187,41 @@ The size of the axis text, in points.
 </tr>
 <tr>
 <td style="text-align:left;">
+bar_<wbr>end_<wbr>label
+</td>
+<td style="text-align:left;">
+col
+</td>
+<td style="text-align:left;">
+none
+</td>
+<td style="text-align:left;">
+share
+</td>
+<td style="text-align:left;">
+The column printed in bold at the end of each bar, such as a share.
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+bar_<wbr>end_<wbr>label_<wbr>symbol
+</td>
+<td style="text-align:left;">
+col
+</td>
+<td style="text-align:left;">
+none
+</td>
+<td style="text-align:left;">
+<code>none</code>, <code>%</code> or <code>€</code>
+</td>
+<td style="text-align:left;">
+The symbol after (<code>%</code>) or before (<code>euro</code>) the
+numbers of bar_<wbr>end_<wbr>label. Blank prints no symbol.
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
 bins
 </td>
 <td style="text-align:left;">
@@ -1437,6 +1472,77 @@ The sharpness of the saved image, in dots per inch.
 </tr>
 <tr>
 <td style="text-align:left;">
+extra_<wbr>y
+</td>
+<td style="text-align:left;">
+col
+</td>
+<td style="text-align:left;">
+none
+</td>
+<td style="text-align:left;">
+total
+</td>
+<td style="text-align:left;">
+The column drawn as a line on the same axis as the columns, such as a
+total. It takes the next colour.
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+extra_<wbr>y_<wbr>colour
+</td>
+<td style="text-align:left;">
+col
+</td>
+<td style="text-align:left;">
+none
+</td>
+<td style="text-align:left;">
+#e6006e
+</td>
+<td style="text-align:left;">
+The colour of the line of extra_<wbr>y. Blank takes the next colour of
+the series.
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+extra_<wbr>y_<wbr>legend_<wbr>label
+</td>
+<td style="text-align:left;">
+col
+</td>
+<td style="text-align:left;">
+none
+</td>
+<td style="text-align:left;">
+name of the line
+</td>
+<td style="text-align:left;">
+The name of the line of extra_<wbr>y in the legend.
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+extra_<wbr>y_<wbr>symbol
+</td>
+<td style="text-align:left;">
+col
+</td>
+<td style="text-align:left;">
+line
+</td>
+<td style="text-align:left;">
+<code>line</code>, <code>dot</code> or <code>dot-line</code>
+</td>
+<td style="text-align:left;">
+How extra_<wbr>y is drawn: <code>line</code>, <code>dot</code> (points
+only) or <code>dot-line</code> (a line with points).
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
 facet
 </td>
 <td style="text-align:left;">
@@ -1543,6 +1649,23 @@ TRUE places the legend at the left edge of the figure.
 </tr>
 <tr>
 <td style="text-align:left;">
+forecast_<wbr>from
+</td>
+<td style="text-align:left;">
+col, line, scatter
+</td>
+<td style="text-align:left;">
+none
+</td>
+<td style="text-align:left;">
+2025
+</td>
+<td style="text-align:left;">
+The x value where the forecast starts. Everything after it is shaded.
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
 forecast_<wbr>label
 </td>
 <td style="text-align:left;">
@@ -1556,23 +1679,6 @@ raming
 </td>
 <td style="text-align:left;">
 The word shown in the forecast area.
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-forecast_<wbr>x
-</td>
-<td style="text-align:left;">
-col, line, scatter
-</td>
-<td style="text-align:left;">
-none
-</td>
-<td style="text-align:left;">
-2025
-</td>
-<td style="text-align:left;">
-The x value where the forecast starts. Everything after it is shaded.
 </td>
 </tr>
 <tr>
@@ -1894,59 +2000,6 @@ not set.
 </tr>
 <tr>
 <td style="text-align:left;">
-line_<wbr>y
-</td>
-<td style="text-align:left;">
-col
-</td>
-<td style="text-align:left;">
-none
-</td>
-<td style="text-align:left;">
-total
-</td>
-<td style="text-align:left;">
-The column drawn as a line on the same axis as the columns, such as a
-total. It takes the next colour.
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-line_<wbr>y_<wbr>colour
-</td>
-<td style="text-align:left;">
-col
-</td>
-<td style="text-align:left;">
-none
-</td>
-<td style="text-align:left;">
-#e6006e
-</td>
-<td style="text-align:left;">
-The colour of the line of line_<wbr>y. Blank takes the next colour of
-the series.
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-line_<wbr>y_<wbr>legend_<wbr>label
-</td>
-<td style="text-align:left;">
-col
-</td>
-<td style="text-align:left;">
-none
-</td>
-<td style="text-align:left;">
-name of the line
-</td>
-<td style="text-align:left;">
-The name of the line of line_<wbr>y in the legend.
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
 linewidth
 </td>
 <td style="text-align:left;">
@@ -2221,10 +2274,10 @@ qualitative: rest
 <code>extended</code> or <code>kansrijk</code>
 </td>
 <td style="text-align:left;">
-The colour set used for the categories. <code>kansrijk</code> has the
-colours of that palette in nicerplot. <code>extended</code> is for
-testing only, not for publication. In map a blank chooses: sequential
-for the classes of <code>cut</code>, qualitative for other categories.
+The colour set used for the categories. <code>kansrijk</code> is a
+nominal palette. <code>extended</code> is for testing only, not for
+publication. In map a blank chooses: sequential for the classes of
+<code>cut</code>, qualitative for other categories.
 </td>
 </tr>
 <tr>
@@ -2393,9 +2446,13 @@ FALSE: rest
 FALSE
 </td>
 <td style="text-align:left;">
-TRUE reverses the legend order and FALSE keeps it. In map a blank
-chooses: classes on sequential or blues in a vertical legend run from
-high at the top to low at the bottom.
+TRUE reverses the order of the legend and FALSE keeps it. By default the
+legend lists the series in their original order. In cpb_<wbr>map you can
+leave it empty. Then cpb_<wbr>map decides. With the palette sequential
+or blues and a vertical legend, the classes run from high at the top to
+low at the bottom. Classes made with cut get the palette sequential by
+default. Text classes get qualitative unless you set the palette
+yourself.
 </td>
 </tr>
 <tr>
@@ -2925,6 +2982,59 @@ FALSE
 </td>
 <td style="text-align:left;">
 TRUE prints the value on each bar.
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+value_<wbr>labels_<wbr>colour
+</td>
+<td style="text-align:left;">
+col
+</td>
+<td style="text-align:left;">
+black
+</td>
+<td style="text-align:left;">
+black
+</td>
+<td style="text-align:left;">
+The colour of the value labels.
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+value_<wbr>labels_<wbr>position
+</td>
+<td style="text-align:left;">
+col
+</td>
+<td style="text-align:left;">
+centre
+</td>
+<td style="text-align:left;">
+<code>centre</code> or <code>base</code>
+</td>
+<td style="text-align:left;">
+Where value_<wbr>labels stand: in the <code>centre</code> of the bar or
+at its <code>base</code>.
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+value_<wbr>labels_<wbr>text
+</td>
+<td style="text-align:left;">
+col
+</td>
+<td style="text-align:left;">
+none
+</td>
+<td style="text-align:left;">
+number
+</td>
+<td style="text-align:left;">
+The column value_<wbr>labels prints instead of the values of y. Numbers
+get the style of the figure, text is printed as it is.
 </td>
 </tr>
 <tr>

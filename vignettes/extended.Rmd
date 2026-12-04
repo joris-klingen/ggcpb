@@ -284,8 +284,8 @@ set by `bar_end_label_symbol`: `%` after the number or `euro` before it. With
 base (`value_labels_position`) and in white (`value_labels_colour`). Numbers
 follow the `style` of the figure: a decimal comma in Dutch, a decimal point in
 English. `group` puts the years under the bold names of the two groups, also
-for horizontal bars. The text at the end of the bars stands outside them, so
-`value_limits` leaves room for it.
+for horizontal bars. The text at the end of the bars stands outside them. Set
+`value_limits` if the axis has no room for it.
 
 ```{r data-col-bar-end-label}
 auto <- tibble(
@@ -303,7 +303,7 @@ auto <- tibble(
 
 ```{r col-bar-end-label}
 cpb_col(auto, x = jaar, y = aandeel, fill = type, group = groep,
-        orientation = "horizontal", width = 0.7, value_limits = c(0, 4),
+        orientation = "horizontal",
         bar_end_label = aandeel, bar_end_label_symbol = "%",
         value_labels = TRUE, value_labels_text = aantal,
         value_labels_position = "base", value_labels_colour = "white",
@@ -318,7 +318,7 @@ cpb_col(auto, x = jaar, y = aandeel, fill = type, group = groep,
 ```{r par-col-bar-end-label}
 ptab(plot_type = "col", title = "Elektrische auto's", x = "jaar", y = "aandeel",
      fill = "type", group = "groep", orientation = "horizontal",
-     width = 0.7, value_limits = "0;4", bar_end_label = "aandeel",
+     bar_end_label = "aandeel",
      bar_end_label_symbol = "%", value_labels = "TRUE",
      value_labels_text = "aantal", value_labels_position = "base",
      value_labels_colour = "white",
