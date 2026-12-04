@@ -1051,13 +1051,15 @@ test_that("cpb_box group builds heading rows on the category axis", {
   # first group reads from the top under coord_flip()
   expect_equal(sc$labels, c("1-20%", "21-40%", "Werkenden"))
   expect_true(all(diff(sc$breaks) < 0))
-  # the category ticks are kept on the category axis (y under flip)
-  expect_s3_class(p$theme$axis.ticks.y, "element_line")
+  # the category axis (y under flip) has its line but no ticks
+  expect_null(p$theme$axis.ticks.y)
+  expect_s3_class(p$theme$axis.line.y, "element_line")
   # the 3 headings (2 group headings + the collapsed "Alle huishoudens"
   # total) are drawn as a bold text annotation, not as axis labels
   txt <- p$layers[[length(p$layers)]]
   expect_s3_class(txt$geom, "GeomText")
-  expect_equal(sort(txt$aes_params$label),
+  # the names end in spaces: they stand as far from the axis as the labels
+  expect_equal(sort(trimws(txt$aes_params$label)),
                sort(c("Alle huishoudens", "Inkomensgroepen", "Inkomensbron")))
   expect_equal(txt$aes_params$fontface, "bold")
   # the collapsed total still carries its box, above the first break
@@ -1095,7 +1097,7 @@ test_that("cpb_box group combines with a fill mapping (dodged boxes)", {
   # the heading rows are still bold text annotations
   txt <- p$layers[[length(p$layers)]]
   expect_s3_class(txt$geom, "GeomText")
-  expect_equal(sort(txt$aes_params$label), c("G1", "G2"))
+  expect_equal(sort(trimws(txt$aes_params$label)), c("G1", "G2"))
 })
 
 test_that("vector fill_colour tracks rows in james/modern boxes", {
@@ -1407,7 +1409,7 @@ test_that("cpb_dot lays groups out under bold headings", {
   expect_equal(length(sc$get_labels()), 4L)
   txt <- p$layers[[length(p$layers)]]
   expect_s3_class(txt$geom, "GeomText")
-  expect_equal(sort(txt$aes_params$label), c("een", "twee"))
+  expect_equal(sort(trimws(txt$aes_params$label)), c("een", "twee"))
   expect_equal(txt$aes_params$fontface, "bold")
   expect_equal(p$coordinates$clip, "off")
 })

@@ -50,7 +50,7 @@ cpb_dot(
   facet_scales = "fixed",
   legend = getOption("ggcpb.legend", "bottom"),
   minor = FALSE,
-  ticks = TRUE,
+  ticks = NULL,
   flush_legend = TRUE,
   axis_text_size = 7,
   grid_colour = "black",

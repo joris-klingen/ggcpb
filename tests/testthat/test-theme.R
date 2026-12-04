@@ -76,9 +76,19 @@ test_that("theme_cpb draws ticks and an axis line on the category axis", {
   expect_equal(th_v$axis.ticks.x$colour, "black")
   expect_s3_class(th_v$axis.line.x, "element_line")
 
+  # a horizontal chart keeps the axis line but has no ticks, and its labels
+  # stand further out; ticks = TRUE brings the ticks back
   th_h <- theme_cpb(orientation = "horizontal")
-  expect_s3_class(th_h$axis.ticks.y, "element_line")
+  expect_null(th_h$axis.ticks.y)
   expect_s3_class(th_h$axis.line.y, "element_line")
+  th_ht <- theme_cpb(orientation = "horizontal", ticks = TRUE)
+  expect_s3_class(th_ht$axis.ticks.y, "element_line")
+  expect_s3_class(th_ht$axis.line.y, "element_line")
+  gap <- function(th) {
+    grid::convertWidth(th$axis.text.y.left$margin[2], "cm", valueOnly = TRUE)
+  }
+  expect_gt(gap(th_h), gap(th_ht))
+  expect_equal(gap(theme_cpb(orientation = "vertical")), gap(th_ht))
 
   th_off <- theme_cpb(ticks = FALSE)
   expect_null(th_off$axis.ticks.x)

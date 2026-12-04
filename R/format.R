@@ -10,8 +10,19 @@ cpb_page_height_cm   <- c(half = 7.5, full = 7.5, small = 6.8)
 # figure edge to the titles, the legend and the axis titles, left and right
 cpb_labels_margin_cm <- 0.45
 cpb_margin_east_cm   <- 0.635 # figure edge to the plot area, on the right
-# tick labels to the plot area: 1.5% of the figure width
-cpb_y_lab_gap_cm <- function(width_cm) 0.015 * width_cm
+# tick labels to the plot area: 1.5% of the figure width. The category
+# labels of a horizontal chart have no ticks to stand clear of them and stand
+# further out, at a fixed distance: the bold group names are drawn as text
+# with spaces after it (cpb_heading_labels()) and must end where the labels do
+cpb_horizontal_lab_gap_cm <- 0.24
+cpb_y_lab_gap_cm <- function(width_cm, horizontal = FALSE) {
+  if (horizontal) cpb_horizontal_lab_gap_cm else 0.015 * width_cm
+}
+
+# The bold group names of a horizontal chart end at the same place as the
+# category labels: at the plot area, less the gap, which is a number of spaces
+# wide. `hjust = 1` then right-aligns them
+cpb_heading_labels <- function(labels) paste0(labels, strrep(" ", 5))
 
 # The figure top, in cm: the plot area starts 1.3 cm below the figure's
 # top edge (0.7 cm without a title), with the title centred 0.5 cm

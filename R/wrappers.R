@@ -1905,7 +1905,7 @@ cpb_col <- function(data, x, y, fill = NULL,
                     legend = getOption("ggcpb.legend", "bottom"),
                     zeroline = TRUE,
                     minor = FALSE,
-                    ticks = TRUE,
+                    ticks = NULL,
                     flush_legend = TRUE,
                     axis_text_size = 7,
                     grid_colour = "black",
@@ -2196,8 +2196,8 @@ cpb_col <- function(data, x, y, fill = NULL,
       # the bold group names stand left of the category labels, like the
       # group headings of cpb_box()
       ggplot2::annotate("text", x = head_rows$pos, y = -Inf,
-                        label = head_rows$label, hjust = 1.03, vjust = 0.5,
-                        fontface = "bold", size = cpb_font_pt / ggplot2::.pt,
+                        label = cpb_heading_labels(head_rows$label),
+                        hjust = 1, vjust = 0.5, fontface = "bold", size = cpb_font_pt / ggplot2::.pt,
                         family = cpb_font_family()) +
       ggplot2::coord_flip(ylim = value_limits_visual, clip = "off")
   } else if (has_group) {
@@ -3263,7 +3263,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
                     legend_nrow = NULL,
                     zeroline = NULL,
                     minor = FALSE,
-                    ticks = TRUE,
+                    ticks = NULL,
                     flush_legend = TRUE,
                     axis_text_size = 7,
                     grid_colour = "black",
@@ -3709,8 +3709,8 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     if (nrow(head_rows)) {
       p <- p + if (orientation == "horizontal") {
         ggplot2::annotate("text", x = head_rows$pos, y = -Inf,
-                          label = head_rows$label, hjust = 1.03, vjust = 0.5,
-                          fontface = "bold", size = cpb_font_pt / ggplot2::.pt,
+                          label = cpb_heading_labels(head_rows$label),
+                          hjust = 1, vjust = 0.5, fontface = "bold", size = cpb_font_pt / ggplot2::.pt,
                           family = cpb_font_family())
       } else {
         ggplot2::annotate("text", x = head_rows$pos, y = -Inf,
@@ -4364,7 +4364,7 @@ cpb_dot <- function(data, x, y, lower, upper,
                     facet_scales = "fixed",
                     legend = getOption("ggcpb.legend", "bottom"),
                     minor = FALSE,
-                    ticks = TRUE,
+                    ticks = NULL,
                     flush_legend = TRUE,
                     axis_text_size = 7,
                     grid_colour = "black",
@@ -4527,8 +4527,8 @@ cpb_dot <- function(data, x, y, lower, upper,
     if (nrow(head_rows)) {
       p <- p + if (orientation == "horizontal") {
         ggplot2::annotate("text", x = head_rows$pos, y = -Inf,
-                          label = head_rows$label, hjust = 1.03, vjust = 0.5,
-                          fontface = "bold", size = cpb_font_pt / ggplot2::.pt,
+                          label = cpb_heading_labels(head_rows$label),
+                          hjust = 1, vjust = 0.5, fontface = "bold", size = cpb_font_pt / ggplot2::.pt,
                           family = cpb_font_family())
       } else {
         ggplot2::annotate("text", x = head_rows$pos, y = -Inf,

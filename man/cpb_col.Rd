@@ -59,7 +59,7 @@ cpb_col(
   legend = getOption("ggcpb.legend", "bottom"),
   zeroline = TRUE,
   minor = FALSE,
-  ticks = TRUE,
+  ticks = NULL,
   flush_legend = TRUE,
   axis_text_size = 7,
   grid_colour = "black",
@@ -289,9 +289,9 @@ next to a number of persons. Numbers are written in the style of the
 figure (a decimal comma in Dutch). Only for \code{position = "dodge"}. The
 text stands outside the bars, so leave room with \code{value_limits}.}
 
-\item{bar_end_label_symbol}{The symbol of \code{bar_end_label}: \code{"none"} (default),
-\code{"\%"} (after the number) or \code{"€"} or \code{"euro"} (the euro sign, before the
-number), as \code{\link[=label_pct_nl]{label_pct_nl()}} and \code{\link[=label_euro_nl]{label_euro_nl()}} write them. Data in
+\item{bar_end_label_symbol}{The symbol of \code{bar_end_label}: \code{"none"}
+(default), \code{"\%"} (after the number) or \code{"€"} or \code{"euro"} (the euro
+sign, before the number), as \code{\link[=label_pct_nl]{label_pct_nl()}} and \code{\link[=label_euro_nl]{label_euro_nl()}} write them. Data in
 percentage points, such as 3.1, becomes "3,1\%".}
 
 \item{x_lim}{Optional length-2 vector zooming the category (\code{x})

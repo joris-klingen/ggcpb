@@ -57,7 +57,7 @@ cpb_box(
   legend_nrow = NULL,
   zeroline = NULL,
   minor = FALSE,
-  ticks = TRUE,
+  ticks = NULL,
   flush_legend = TRUE,
   axis_text_size = 7,
   grid_colour = "black",

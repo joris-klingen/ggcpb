@@ -47,10 +47,12 @@
 #' @param minor If `TRUE`, minor gridlines are drawn (matching the
 #'   major gridlines). Defaults to `FALSE`: gridlines appear only at
 #'   labelled breaks.
-#' @param ticks If `TRUE` (default), draw black axis tick marks, and
-#'   the axis line they hang from, on the *category* axis (the x-axis
-#'   when `orientation = "vertical"`, the y-axis when
-#'   `"horizontal"`).
+#' @param ticks Black axis tick marks on the *category* axis (the x-axis
+#'   when `orientation = "vertical"`, the y-axis when `"horizontal"`), with
+#'   the axis line they hang from. `NULL` (default) draws them in a vertical
+#'   chart and leaves them out of a horizontal one, which keeps the axis
+#'   line and puts its category labels further from it. `TRUE` draws them in
+#'   both, `FALSE` draws neither ticks nor axis line.
 #' @param flush_legend If `TRUE` (default), anchor the legend to the
 #'   left edge of the full plot area (`legend.location = "plot"` plus
 #'   a left justification) and stack its keys vertically -- the fixed
@@ -78,13 +80,23 @@ theme_cpb <- function(base_family = cpb_font_family(),
                       grid = c("value", "both", "none", "x", "y"),
                       legend = getOption("ggcpb.legend", "bottom"),
                       minor = FALSE,
-                      ticks = TRUE,
+                      ticks = NULL,
                       flush_legend = TRUE,
                       axis_text_size = 7,
                       grid_colour = "black",
                       grid_linewidth = 0.1) {
   orientation <- match.arg(orientation)
   grid <- match.arg(grid)
+  # ticks on the category axis: by default a vertical chart has them, a
+  # horizontal one only its axis line
+  line_only <- is.null(ticks) && orientation == "horizontal"
+  if (is.null(ticks)) ticks <- orientation == "vertical"
+  # the labels of a horizontal chart's category axis stand further out
+  # when there are no ticks to clear
+  wide_gap <- orientation == "horizontal" && !isTRUE(ticks)
+  y_gap <- function(width_cm) {
+    cpb_y_lab_gap_cm(width_cm, horizontal = wide_gap)
+  }
 
   value_axis <- if (orientation == "vertical") "y" else "x"
 
@@ -158,7 +170,7 @@ theme_cpb <- function(base_family = cpb_font_family(),
     # is the half-page value, save_cpb() sets it for the actual width.
     axis.text.y.left   = ggplot2::element_text(
       margin = ggplot2::margin(
-        r = cpb_y_lab_gap_cm(cpb_page_width_cm[["half"]]), unit = "cm"
+        r = y_gap(cpb_page_width_cm[["half"]]), unit = "cm"
       ),
       inherit.blank = TRUE
     ),
@@ -233,6 +245,11 @@ theme_cpb <- function(base_family = cpb_font_family(),
       "axis.ticks.length.x"
     }
     theme_args[[untick]] <- grid::unit(0, "pt")
+  } else if (line_only) {
+    # no ticks, but the axis line stays
+    theme_args$axis.line.y <- ggplot2::element_line(colour = "black",
+                                                    linewidth = 0.1)
+    theme_args$axis.ticks.length <- grid::unit(0, "pt")
   } else {
     theme_args$axis.ticks.length <- grid::unit(0, "pt")
   }

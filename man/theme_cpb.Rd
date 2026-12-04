@@ -11,7 +11,7 @@ theme_cpb(
   grid = c("value", "both", "none", "x", "y"),
   legend = getOption("ggcpb.legend", "bottom"),
   minor = FALSE,
-  ticks = TRUE,
+  ticks = NULL,
   flush_legend = TRUE,
   axis_text_size = 7,
   grid_colour = "black",
@@ -52,10 +52,12 @@ to the panel.}
 major gridlines). Defaults to \code{FALSE}: gridlines appear only at
 labelled breaks.}
 
-\item{ticks}{If \code{TRUE} (default), draw black axis tick marks, and
-the axis line they hang from, on the \emph{category} axis (the x-axis
-when \code{orientation = "vertical"}, the y-axis when
-\code{"horizontal"}).}
+\item{ticks}{Black axis tick marks on the \emph{category} axis (the x-axis
+when \code{orientation = "vertical"}, the y-axis when \code{"horizontal"}), with
+the axis line they hang from. \code{NULL} (default) draws them in a vertical
+chart and leaves them out of a horizontal one, which keeps the axis
+line and puts its category labels further from it. \code{TRUE} draws them in
+both, \code{FALSE} draws neither ticks nor axis line.}
 
 \item{flush_legend}{If \code{TRUE} (default), anchor the legend to the
 left edge of the full plot area (\code{legend.location = "plot"} plus

@@ -142,20 +142,26 @@ cpb_print_exact <- function(x, newpage = TRUE, vp = NULL) {
 # @noRd
 cpb_scale_y_lab_gap <- function(plot, width_cm) {
   el <- plot$theme$axis.text.y.left
-  half <- grid::unit(cpb_y_lab_gap_cm(cpb_page_width_cm[["half"]]), "cm")
-  if (!inherits(el, "element_text") || length(el$margin) != 4 ||
-        !isTRUE(all.equal(grid::convertWidth(el$margin[2], "cm",
-                                             valueOnly = TRUE),
-                          grid::convertWidth(half, "cm", valueOnly = TRUE)))) {
-    return(plot)
+  if (!inherits(el, "element_text") || length(el$margin) != 4) return(plot)
+  have <- grid::convertWidth(el$margin[2], "cm", valueOnly = TRUE)
+  half <- cpb_page_width_cm[["half"]]
+  # the gap of theme_cpb(): the usual one, or the wider one of the category
+  # labels of a horizontal chart
+  horizontal <- NA
+  for (h in c(FALSE, TRUE)) {
+    if (isTRUE(all.equal(have, cpb_y_lab_gap_cm(half, horizontal = h)))) {
+      horizontal <- h
+    }
   }
-  gap_cm <- cpb_y_lab_gap_cm(width_cm)
+  if (is.na(horizontal)) return(plot)
+  gap_cm <- cpb_y_lab_gap_cm(width_cm, horizontal = horizontal)
+  other_cm <- cpb_y_lab_gap_cm(width_cm)
   plot + ggplot2::theme(
     axis.text.y.left  = ggplot2::element_text(
       margin = ggplot2::margin(r = gap_cm, unit = "cm"), inherit.blank = TRUE
     ),
     axis.text.y.right = ggplot2::element_text(
-      margin = ggplot2::margin(l = gap_cm, unit = "cm"), inherit.blank = TRUE
+      margin = ggplot2::margin(l = other_cm, unit = "cm"), inherit.blank = TRUE
     )
   )
 }
