@@ -2652,9 +2652,9 @@ test_that("horizontal: value labels stay with their bar", {
 })
 
 share_data <- data.frame(
-  groep = factor(rep(c("totaal", "huurders"), each = 2),
-                 levels = c("totaal", "huurders")),
-  jaar = rep(2023:2024, 2), n = c(172100, 197000, 81600, 88400),
+  groep = factor(rep(c("Nederland", "Zweden"), each = 2),
+                 levels = c("Nederland", "Zweden")),
+  jaar = rep(2023:2024, 2), n = c(172100, 197000, 114400, 124700),
   aandeel = c(2.1, 2.4, 2.6, 2.2)
 )
 text_layers <- function(p) {
@@ -2708,7 +2708,7 @@ test_that("cpb_col value_labels_text prints another column inside the bars", {
                value_labels_colour = "white")
   lab <- text_layers(p)[[1]]
   expect_setequal(trimws(lab$label),
-               c("172.100", "197.000", "81.600", "88.400"))
+               c("172.100", "197.000", "114.400", "124.700"))
   expect_equal(unique(lab$colour), "white")
 })
 

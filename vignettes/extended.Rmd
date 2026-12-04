@@ -288,13 +288,13 @@ for horizontal bars. The text at the end of the bars stands outside them, so
 `value_limits` leaves room for it.
 
 ```{r data-col-bar-end-label}
-schulden <- tibble(
-  groep = factor(rep(c("totaal", "huurders"), each = 4),
-                 levels = c("totaal", "huurders")),
+auto <- tibble(
+  groep = factor(rep(c("Nederland", "Zweden"), each = 4),
+                 levels = c("Nederland", "Zweden")),
   jaar = rep(2023:2026, 2),
   type = factor(rep(c("realisatie", "raming", "raming", "raming"), 2),
                 levels = c("realisatie", "raming")),
-  aantal = c(172100, 197000, 189300, 164000, 81600, 88400, 85000, 74800),
+  aantal = c(172100, 197000, 189300, 164000, 114400, 124700, 119800, 105300),
   aandeel = c(2.1, 2.4, 2.3, 2.0, 2.4, 2.6, 2.5, 2.2)
 )
 ```
@@ -302,13 +302,13 @@ schulden <- tibble(
 ::: {.figrow}
 
 ```{r col-bar-end-label}
-cpb_col(schulden, x = jaar, y = aandeel, fill = type, group = groep,
+cpb_col(auto, x = jaar, y = aandeel, fill = type, group = groep,
         orientation = "horizontal", width = 0.7, value_limits = c(0, 4),
         bar_end_label = aandeel, bar_end_label_symbol = "%",
         value_labels = TRUE, value_labels_text = aantal,
         value_labels_position = "base", value_labels_colour = "white",
-        title = "Problematische schulden",
-        ylab = "aandeel huishoudens met problematische schulden (% van de groep)")
+        title = "Elektrische auto's",
+        ylab = "aandeel huishoudens met een elektrische auto (% van alle huishoudens)")
 ```
 
 <div>
@@ -316,13 +316,13 @@ cpb_col(schulden, x = jaar, y = aandeel, fill = type, group = groep,
 #### Relevant parameters {-}
 
 ```{r par-col-bar-end-label}
-ptab(plot_type = "col", title = "Problematische schulden", x = "jaar", y = "aandeel",
+ptab(plot_type = "col", title = "Elektrische auto's", x = "jaar", y = "aandeel",
      fill = "type", group = "groep", orientation = "horizontal",
      width = 0.7, value_limits = "0;4", bar_end_label = "aandeel",
      bar_end_label_symbol = "%", value_labels = "TRUE",
      value_labels_text = "aantal", value_labels_position = "base",
      value_labels_colour = "white",
-     ylab = "aandeel huishoudens met problematische schulden (% van de groep)")
+     ylab = "aandeel huishoudens met een elektrische auto (% van alle huishoudens)")
 ```
 
 </div>
