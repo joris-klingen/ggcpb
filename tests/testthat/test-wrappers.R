@@ -3172,3 +3172,22 @@ test_that("a group name wider than the category labels gets room on the left", {
                title = "t")
   expect_equal(left(cpb_scale_y_lab_gap(p, 7.5)), left(p))
 })
+
+test_that("cpb_boxplot_extended keeps one colour for the groups by default", {
+  df <- data.frame(
+    cat = c("a", "b", "c", "d"), grp = c("g1", "g1", "g2", "g2"),
+    p5 = 0, p25 = 0.5, p50 = 1, p75 = 1.5, p95 = 2
+  )
+  fills <- function(p) {
+    unique(unlist(lapply(ggplot2::ggplot_build(p)$data, function(d) {
+      c(d$fill, d$colour)
+    })))
+  }
+  one <- cpb_boxplot_extended(df, x = cat, group = grp, p5 = p5, p25 = p25,
+                              p50 = p50, p75 = p75, p95 = p95, title = "t")
+  two <- cpb_boxplot_extended(df, x = cat, group = grp, p5 = p5, p25 = p25,
+                              p50 = p50, p75 = p75, p95 = p95, title = "t",
+                              palette = "kansrijk")
+  # a palette of your own colours the groups, the default does not
+  expect_lt(length(fills(one)), length(fills(two)))
+})

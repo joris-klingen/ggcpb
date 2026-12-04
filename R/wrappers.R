@@ -3339,11 +3339,15 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
                     style = getOption("ggcpb.style", "dutch"),
                     ...) {
   style <- match.arg(style, c("dutch", "english"))
-  .cpb_idx <- cpb_resolve_index(colour_index, palette, !missing(palette),
+  # NULL is the default palette without having been chosen
+  # (cpb_boxplot_extended() passes it on when it was not given)
+  given <- !missing(palette) && !is.null(palette)
+  if (is.null(palette)) palette <- "qualitative"
+  .cpb_idx <- cpb_resolve_index(colour_index, palette, given,
                                 "colour_index")
   index <- .cpb_idx$index
   # a palette of the caller's own (not the default) colours the groups
-  palette_chosen <- !missing(palette) || !identical(.cpb_idx$palette, palette)
+  palette_chosen <- given || !identical(.cpb_idx$palette, palette)
   palette <- .cpb_idx$palette
   orientation <- match.arg(orientation)
   box_style <- match.arg(box_style)

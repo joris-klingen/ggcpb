@@ -190,6 +190,9 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
     ylab_position <- match.arg(ylab_position, c("left", "middle", "right"))
   }
 
+  # a palette that was not given stays the default, so the groups keep one colour
+  if (missing(palette)) palette <- NULL
+
   p <- cpb_box(data,
     x = {{ x }}, p5 = {{ p5 }}, p25 = {{ p25 }}, p50 = {{ p50 }},
     p75 = {{ p75 }}, p95 = {{ p95 }}, mean = {{ mean }},
