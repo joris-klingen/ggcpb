@@ -2219,9 +2219,9 @@ cpb_col <- function(data, x, y, fill = NULL,
   # already excludes -- the value axis's own expansion is already zero
   # either way (see cpb_flush_scale_args()), so this never strips
   # anything from it
+  # The bar end label needs no clip of its own. Without x_lim or
+  # value_crop clip is already off, and with them the crop is meant
   clip <- cpb_clip(x_lim, scale_args)
-  # the bar end label is printed past the end of the bars
-  if (has_bar_end_label) clip <- "off"
   expand <- is.null(flush_xlim)
 
   if (has_group && orientation == "horizontal") {

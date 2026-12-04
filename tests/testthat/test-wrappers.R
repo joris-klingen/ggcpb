@@ -2711,6 +2711,16 @@ test_that("cpb_col bar_end_label stands clear of the bar in both orientations", 
   expect_true(any(h$y > 3) && any(h$y < -2))
 })
 
+test_that("bar_end_label keeps the crop of value_crop and x_lim", {
+  d <- data.frame(x = c("a", "b"), y = c(5, 30), sh = c(0.1, 0.2))
+  p <- suppressWarnings(cpb_col(d, x = x, y = y, value_limits = c(0, 10),
+                                value_crop = TRUE, bar_end_label = sh))
+  expect_equal(p$coordinates$clip, "on")
+  # without a crop the label may stand outside the panel
+  p <- cpb_col(d, x = x, y = y, bar_end_label = sh)
+  expect_equal(p$coordinates$clip, "off")
+})
+
 test_that("cpb_col value_labels_text prints another column inside the bars", {
   p <- cpb_col(share_data, x = jaar, y = aandeel, value_labels = TRUE,
                value_labels_text = n, value_labels_colour = "white")
