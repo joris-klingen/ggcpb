@@ -156,9 +156,12 @@ cpb_scale_y_lab_gap <- function(plot, width_cm) {
   if (is.na(horizontal)) return(plot)
   gap_cm <- cpb_y_lab_gap_cm(width_cm, horizontal = horizontal)
   other_cm <- cpb_y_lab_gap_cm(width_cm)
+  # room kept for a group name wider than the category labels
+  left_cm <- grid::convertWidth(el$margin[4], "cm", valueOnly = TRUE)
   plot + ggplot2::theme(
     axis.text.y.left  = ggplot2::element_text(
-      margin = ggplot2::margin(r = gap_cm, unit = "cm"), inherit.blank = TRUE
+      margin = ggplot2::margin(r = gap_cm, l = left_cm, unit = "cm"),
+      inherit.blank = TRUE
     ),
     axis.text.y.right = ggplot2::element_text(
       margin = ggplot2::margin(l = other_cm, unit = "cm"), inherit.blank = TRUE

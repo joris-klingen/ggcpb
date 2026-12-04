@@ -24,6 +24,29 @@ cpb_y_lab_gap_cm <- function(width_cm, horizontal = FALSE) {
 # wide. `hjust = 1` then right-aligns them
 cpb_heading_labels <- function(labels) paste0(labels, strrep(" ", 5))
 
+# The width of a text in cm, as the house font draws it. This needs no open
+# device. The text is measured at ten times its size, as the font engine
+# rounds a width to whole points.
+# @noRd
+cpb_text_width_cm <- function(text, bold = FALSE) {
+  if (!length(text)) return(0)
+  lines <- unlist(strsplit(as.character(text), "\n", fixed = TRUE))
+  w <- systemfonts::shape_string(lines, family = cpb_font_family(),
+                                 bold = bold, size = cpb_font_pt * 10)
+  max(w$metrics$width) / 10 / 72 * 2.54
+}
+
+# A bold group name wider than its category labels would stand left of the
+# title. This is the overhang in cm, so that the category labels of a
+# horizontal chart can be given room for it and the widest name starts where
+# the title starts. Zero when the names fit.
+# @noRd
+cpb_heading_overhang_cm <- function(cat_labels, headings) {
+  overhang <- cpb_text_width_cm(headings, bold = TRUE) -
+    cpb_text_width_cm(cpb_label_wrap()(cat_labels))
+  if (is.finite(overhang) && overhang > 0) overhang else 0
+}
+
 # The figure top, in cm: the plot area starts 1.3 cm below the figure's
 # top edge (0.7 cm without a title), with the title centred 0.5 cm
 # below that edge and both y-axis titles 0.35 cm above the plot area

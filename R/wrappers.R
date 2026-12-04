@@ -24,7 +24,21 @@ cpb_wrapper_theme <- function(env = parent.frame()) {
   )
   args$orientation <- mget("orientation", envir = env,
                            ifnotfound = list("vertical"))[[1]]
-  do.call(theme_cpb, args)
+  th <- do.call(theme_cpb, args)
+  # a wrapper with group names wider than its category labels sets the
+  # overhang (cpb_heading_overhang_cm()), which the labels get room for
+  overhang <- get0("heading_overhang_cm", envir = env, ifnotfound = 0)
+  if (overhang > 0) {
+    right <- grid::convertWidth(th$axis.text.y.left$margin[2], "cm",
+                                valueOnly = TRUE)
+    th <- th + ggplot2::theme(
+      axis.text.y.left = ggplot2::element_text(
+        margin = ggplot2::margin(r = right, l = overhang, unit = "cm"),
+        inherit.blank = TRUE
+      )
+    )
+  }
+  th
 }
 
 # Marks a wrapper's plot for the fixed figure top and bottom, with the
@@ -2216,6 +2230,8 @@ cpb_col <- function(data, x, y, fill = NULL,
   if (has_group && orientation == "horizontal") {
     cat_rows <- slots[!slots$heading, , drop = FALSE]
     head_rows <- slots[slots$heading, , drop = FALSE]
+    heading_overhang_cm <- cpb_heading_overhang_cm(cat_rows$label,
+                                                   head_rows$label)
     p <- p +
       ggplot2::scale_x_continuous(
         breaks = cat_rows$pos,
@@ -3732,6 +3748,10 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     # rows). The heading names are drawn separately as bold text.
     cat_rows <- slots[!slots$heading, , drop = FALSE]
     head_rows <- slots[slots$heading, , drop = FALSE]
+    if (orientation == "horizontal") {
+      heading_overhang_cm <- cpb_heading_overhang_cm(cat_rows$label,
+                                                     head_rows$label)
+    }
     p <- p + ggplot2::scale_x_continuous(
       breaks = cat_rows$pos,
       labels = cpb_label_wrap()(cat_rows$label),
@@ -4560,6 +4580,10 @@ cpb_dot <- function(data, x, y, lower, upper,
   if (has_group) {
     cat_rows <- slots[!slots$heading, , drop = FALSE]
     head_rows <- slots[slots$heading, , drop = FALSE]
+    if (orientation == "horizontal") {
+      heading_overhang_cm <- cpb_heading_overhang_cm(cat_rows$label,
+                                                     head_rows$label)
+    }
     p <- p + ggplot2::scale_x_continuous(
       breaks = cat_rows$pos,
       labels = cpb_label_wrap()(cat_rows$label),

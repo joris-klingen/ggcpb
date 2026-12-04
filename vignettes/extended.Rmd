@@ -301,7 +301,7 @@ schulden <- tibble(
 
 ::: {.figrow}
 
-```{r col-bar-end-label, fig.height = 9 / 2.54}
+```{r col-bar-end-label}
 cpb_col(schulden, x = jaar, y = aandeel, fill = type, group = groep,
         orientation = "horizontal", width = 0.7, value_limits = c(0, 4),
         bar_end_label = aandeel, bar_end_label_symbol = "%",
@@ -322,8 +322,7 @@ ptab(plot_type = "col", title = "Problematische schulden", x = "jaar", y = "aand
      bar_end_label_symbol = "%", value_labels = "TRUE",
      value_labels_text = "aantal", value_labels_position = "base",
      value_labels_colour = "white",
-     ylab = "aandeel huishoudens met problematische schulden (% van de groep)",
-     height = 9)
+     ylab = "aandeel huishoudens met problematische schulden (% van de groep)")
 ```
 
 </div>

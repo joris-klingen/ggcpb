@@ -3145,3 +3145,30 @@ test_that("cpb_dot lets the same category stand in several groups", {
     "occurs more than once"
   )
 })
+
+test_that("a group name wider than the category labels gets room on the left", {
+  left <- function(p) {
+    grid::convertWidth(p$theme$axis.text.y.left$margin[4], "cm",
+                       valueOnly = TRUE)
+  }
+  wide <- data.frame(cat = c("a", "b"), grp = "Bevolkingsdichtheid", y = 1:2)
+  narrow <- data.frame(cat = c("Amsterdam", "Rotterdam"), grp = "Stad", y = 1:2)
+  for (f in list(
+    function(d) cpb_col(d, x = cat, y = y, group = grp,
+                        orientation = "horizontal", title = "t"),
+    function(d) cpb_box(d, x = cat, p5 = y, p25 = y, p50 = y, p75 = y,
+                        p95 = y, group = grp, orientation = "horizontal",
+                        title = "t"),
+    function(d) cpb_dot(d, x = cat, y = y, lower = y, upper = y, group = grp,
+                        title = "t")
+  )) {
+    # the widest name starts where the title starts, so its overhang is
+    # the room that the labels get
+    expect_gt(left(f(wide)), 0.5)
+    expect_equal(left(f(narrow)), 0)
+  }
+  # save_cpb() rescales the gap and keeps that room
+  p <- cpb_col(wide, x = cat, y = y, group = grp, orientation = "horizontal",
+               title = "t")
+  expect_equal(left(cpb_scale_y_lab_gap(p, 7.5)), left(p))
+})
