@@ -2234,6 +2234,11 @@ cpb_col <- function(data, x, y, fill = NULL,
 
   p <- cpb_add_sec_ylab(p, has_sec, sec_ylab)
 
+  # a label past the end of its bar may stand outside the axis range. Keep it,
+  # as the axis would otherwise drop it without a word
+  if (has_bar_end_label && !is.null(scale_args$limits)) {
+    scale_args$oob <- function(x, range) x
+  }
   if (length(scale_args)) {
     p <- p + do.call(ggplot2::scale_y_continuous, scale_args)
   }
@@ -2298,9 +2303,18 @@ cpb_col <- function(data, x, y, fill = NULL,
     extra_df[["cpb__info"]] <- cpb_bar_end_labels(
       rlang::eval_tidy(bar_end_label, data), bar_end_label_symbol, style
     )
-    extra_df[["cpb__end"]] <- rlang::eval_tidy(y, data) +
-      sign(rlang::eval_tidy(y, data)) * label_gap
-    extra_df[["cpb__side"]] <- as.numeric(rlang::eval_tidy(y, data) < 0)
+    y_val <- rlang::eval_tidy(y, data)
+    if (orientation == "horizontal") {
+      # a gap in value units, then the text starts (or ends) there
+      extra_df[["cpb__end"]] <- y_val + sign(y_val) * label_gap
+      extra_df[["cpb__side"]] <- as.numeric(y_val < 0)
+    } else {
+      # a vertical axis is shorter on the page, so a gap in value units
+      # would be smaller than in a horizontal chart. Lift the text by a share
+      # of its own height instead, which is the same distance on any page
+      extra_df[["cpb__end"]] <- y_val
+      extra_df[["cpb__side"]] <- ifelse(y_val < 0, 1.6, -0.6)
+    }
     along <- if (orientation == "horizontal") "hjust" else "vjust"
     info_mapping <- ggplot2::aes(
       x = !!x, y = .data[["cpb__end"]], label = .data[["cpb__info"]]

@@ -2681,6 +2681,25 @@ test_that("cpb_col bar_end_label prints another column at the end of the bars", 
                        position = "stack"), "position = \"dodge\"")
 })
 
+test_that("cpb_col bar_end_label stands clear of the bar in both orientations", {
+  d <- data.frame(g = factor(c("a", "b")), j = 1:2, y = c(3, -2))
+  info <- function(p) {
+    for (i in seq_along(p$layers)) {
+      if (inherits(p$layers[[i]]$geom, "GeomText")) {
+        return(ggplot2::layer_data(p, i))
+      }
+    }
+  }
+  v <- info(cpb_col(d, x = j, y = y, fill = g, bar_end_label = y))
+  # vertical: lifted by a share of the text height, above or below the bar
+  expect_equal(v$y, c(3, -2))
+  expect_true(v$vjust[1] < 0 && v$vjust[2] > 1)
+  h <- info(cpb_col(d, x = j, y = y, fill = g, bar_end_label = y,
+                    orientation = "horizontal"))
+  # horizontal: a gap in value units, beyond the end of the bar
+  expect_true(any(h$y > 3) && any(h$y < -2))
+})
+
 test_that("cpb_col value_labels_text prints another column inside the bars", {
   p <- cpb_col(share_data, x = jaar, y = aandeel, value_labels = TRUE,
                value_labels_text = n, value_labels_position = "base",
