@@ -870,8 +870,8 @@ unit goes in `subtitle`. A map has no value axis, so `ylab` does not exist.
 a value.
 
 ```{r data-map-numbers}
-codes <- unique(cpb_nl_geo("gemeente")$code)
-gemeenten_ct <- tibble(
+codes <- unique(cpb_nl_geo("corop")$code)
+corop_ct <- tibble(
   code  = codes,
   index = round(100 + 12 * sin(seq_along(codes) / 9), 1)
 )
@@ -880,8 +880,8 @@ gemeenten_ct <- tibble(
 ::: {.figrow}
 
 ```{r map-numbers}
-cpb_map(gemeenten_ct, region = code, value = index,
-        title = "Voorbeeldindex per gemeente",
+cpb_map(corop_ct, region = code, value = index, level = "corop",
+        title = "Voorbeeldindex per COROP-gebied",
         subtitle = "index (Nederland = 100)")
 ```
 
@@ -890,8 +890,8 @@ cpb_map(gemeenten_ct, region = code, value = index,
 #### Relevant parameters {-}
 
 ```{r par-map-numbers}
-ptab(plot_type = "map", title = "Voorbeeldindex per gemeente",
-     region = "code", value = "index",
+ptab(plot_type = "map", title = "Voorbeeldindex per COROP-gebied",
+     level = "corop", region = "code", value = "index",
      subtitle = "index (Nederland = 100)")
 ```
 
