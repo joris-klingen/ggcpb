@@ -53,12 +53,13 @@ cpb_wrapper_layout <- function(p, env = parent.frame()) {
 # the grouped published figures, e.g. "geslacht" vs "opleiding ouders").
 # Returns one row per category with its numeric axis position plus the
 # group centres for the bold group labels.
-cpb_group_positions <- function(cats, groups, gap = 0.8) {
+cpb_group_positions <- function(cats, groups, gap = 0.8, repeated = FALSE) {
   cats <- as.factor(cats)
   groups <- as.factor(groups)
-  # one group per category (categories nested in groups)
+  # one group per category (categories nested in groups), unless `repeated`
+  # lets the same category (such as a year) stand in several groups
   map <- unique(data.frame(cat = cats, grp = groups))
-  if (anyDuplicated(map$cat)) {
+  if (!repeated && anyDuplicated(map$cat)) {
     stop("each `x` category must belong to exactly one `group`.", call. = FALSE)
   }
   # lay the groups out in factor-level order, categories in level order
@@ -1585,12 +1586,11 @@ cpb_forecast_label <- function(forecast_from, xvals, label, style = "dutch") {
 #'   to a group, for the published two-level category axis: categories
 #'   are laid out in blocks with a gap between groups on *one shared
 #'   value axis* (no facets), and the group names are printed in bold
-#'   under the category labels. Each category must belong to exactly
-#'   one group; groups and categories follow their factor-level order.
-#'   The group labels occupy the x-axis-title line, so `xlab` is not
-#'   available. In a horizontal chart every group has its bold name on a row
-#'   above its categories, and the same category (such as a year) may be in
-#'   several groups.
+#'   under the category labels. Groups and categories follow their
+#'   factor-level order, and the same category (such as a year) may be in
+#'   several groups. The group labels occupy the x-axis-title line, so
+#'   `xlab` is not available. In a horizontal chart every group has its bold
+#'   name on a row above its categories.
 #' @param width Width of the bars, as a share of the room of one
 #'   category. `NULL` (default) is `0.9`.
 #' @param group_gap Gap between group blocks, in category widths;
@@ -2007,11 +2007,14 @@ cpb_col <- function(data, x, y, fill = NULL,
     } else {
       grp <- cpb_group_positions(rlang::eval_tidy(x, data),
                                  rlang::eval_tidy(group, data),
-                                 gap = group_gap)
+                                 gap = group_gap, repeated = TRUE)
       data <- as.data.frame(data)
-      data[["cpb__x"]] <- grp$map$pos[match(as.character(rlang::eval_tidy(x,
-                                                                          data)),
-                                            as.character(grp$map$cat))]
+      # the same category may stand in several groups: match on both
+      key <- paste(as.character(rlang::eval_tidy(group, data)),
+                   as.character(rlang::eval_tidy(x, data)), sep = "\r")
+      map_key <- paste(as.character(grp$map$grp), as.character(grp$map$cat),
+                       sep = "\r")
+      data[["cpb__x"]] <- grp$map$pos[match(key, map_key)]
     }
     x <- rlang::quo(.data[["cpb__x"]])
   }

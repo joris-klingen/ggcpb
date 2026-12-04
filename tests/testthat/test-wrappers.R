@@ -1022,9 +1022,9 @@ test_that("cpb_col group lays out gapped blocks with bold group labels", {
 })
 
 test_that("cpb_col group validates its input", {
+  # the same category may stand in several groups
   df <- data.frame(cat = c("a", "a"), grp = c("g1", "g2"), y = 1:2)
-  expect_error(cpb_col(df, x = cat, y = y, group = grp),
-               "exactly one `group`")
+  expect_no_error(cpb_col(df, x = cat, y = y, group = grp))
   df2 <- data.frame(cat = c("a", "b"), grp = c("g1", "g1"), y = 1:2)
   expect_no_error(cpb_col(df2, x = cat, y = y, group = grp,
                           orientation = "horizontal"))
@@ -2751,6 +2751,15 @@ test_that("bar_end_label and value_labels_text follow the style of the figure", 
   labs <- lapply(text_layers(p), function(l) l$label)
   expect_true(any(vapply(labs, function(l) "2,1%" %in% l, TRUE)))
   expect_true(any(vapply(labs, function(l) "172.100" %in% l, TRUE)))
+})
+
+test_that("cpb_col group works for vertical bars with repeated categories", {
+  p <- cpb_col(share_data, x = jaar, y = aandeel, group = groep)
+  bars <- ggplot2::layer_data(p, 1)
+  expect_equal(nrow(bars), 4)
+  expect_length(unique(bars$x), 4)
+  # the first group is at the left: its bars have the lower positions
+  expect_equal(bars$y[order(bars$x)], c(2.1, 2.4, 2.6, 2.2))
 })
 
 test_that("cpb_col group works for horizontal bars with repeated categories", {

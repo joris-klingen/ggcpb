@@ -98,12 +98,11 @@ mapped. Defaults to \code{NULL}, which resolves to the CPB primary blue
 to a group, for the published two-level category axis: categories
 are laid out in blocks with a gap between groups on \emph{one shared
 value axis} (no facets), and the group names are printed in bold
-under the category labels. Each category must belong to exactly
-one group; groups and categories follow their factor-level order.
-The group labels occupy the x-axis-title line, so \code{xlab} is not
-available. In a horizontal chart every group has its bold name on a row
-above its categories, and the same category (such as a year) may be in
-several groups.}
+under the category labels. Groups and categories follow their
+factor-level order, and the same category (such as a year) may be in
+several groups. The group labels occupy the x-axis-title line, so
+\code{xlab} is not available. In a horizontal chart every group has its bold
+name on a row above its categories.}
 
 \item{group_gap}{Gap between group blocks, in category widths;
 defaults to \code{0.8}.}
