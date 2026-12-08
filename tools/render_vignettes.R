@@ -41,6 +41,28 @@ if (!ggcpb:::cpb_utf8_locale()) {
        "LC_ALL=C.UTF-8 Rscript tools/render_vignettes.R", call. = FALSE)
 }
 
+# A figure in the HTML is the file save_cpb() writes, so it is exact. A bare
+# print() draws a donut ring or a map only approximately, and has no say in
+# the height of a map. The chunk gives the page (its width) and, when it is
+# not the standard one, the height of the figure.
+knit_dir <- tempfile("figures")
+dir.create(knit_dir)
+knit_print_cpb_plot <- function(x, options, ...) {
+  file <- tempfile(tmpdir = knit_dir, fileext = ".png")
+  args <- list(
+    filename = file, plot = x,
+    page = if (options$fig.width * 2.54 > 10) "full" else "half"
+  )
+  if (!is.null(options$dev.args$background)) args$bg <- options$dev.args$background
+  if (abs(options$fig.height - 7.5 / 2.54) > 1e-6 && ggcpb:::cpb_facet_rows(x) == 1) {
+    args$height <- options$fig.height
+  }
+  suppressMessages(do.call(ggcpb::save_cpb, args))
+  knitr::include_graphics(file)
+}
+registerS3method("knit_print", "cpb_plot", knit_print_cpb_plot,
+                 envir = asNamespace("knitr"))
+
 doc_dir <- file.path(pkg_root, "inst", "doc")
 dir.create(doc_dir, showWarnings = FALSE, recursive = TRUE)
 

@@ -50,18 +50,12 @@ print.cpb_plot <- function(x, newpage = is.null(vp), vp = NULL, ...) {
                             paste(features, collapse = "|"))
     )
   }
-  # An error here means print() and save_cpb() may disagree. It gets
-  # its own warning, so it reads as a bug to report and not as the
-  # expected limitation described above.
+  # An error here means print() and save_cpb() disagree. print() does not
+  # draw an approximation instead, as that hides the bug
   if (!is.null(draw_error)) {
-    rlang::warn(
-      paste0(
-        "ggcpb: drawing this plot's fixed figure layout failed unexpectedly (",
-        draw_error, "); this looks like a bug, not the usual ",
-        "save_cpb()-only-exact limitation -- please report it."
-      ),
-      .frequency = "once",
-      .frequency_id = "cpb_print_exact_error"
+    stop(
+      "ggcpb: drawing this plot's fixed figure layout failed (", draw_error,
+      "). This looks like a bug, please report it.", call. = FALSE
     )
   }
   cpb_check_house_font(x, once = TRUE)

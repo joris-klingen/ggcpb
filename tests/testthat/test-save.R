@@ -289,10 +289,9 @@ test_that("a bare print() also draws sec_ylab exactly, not the placeholder", {
   grDevices::dev.off()
 })
 
-test_that("print.cpb_plot warns when the exact draw errors unexpectedly", {
-  # An unexpected error (a real bug) must not look like the ordinary
-  # "only exact through save_cpb()" case. Otherwise print() and
-  # save_cpb() could silently disagree with no visible sign why.
+test_that("print.cpb_plot stops when the exact draw errors", {
+  # An unexpected error (a real bug) is an error, as it is in save_cpb().
+  # print() does not draw an approximation instead.
   local_mocked_bindings(
     cpb_print_exact = function(x, newpage, vp) stop("simulated bug")
   )
@@ -302,10 +301,8 @@ test_that("print.cpb_plot warns when the exact draw errors unexpectedly", {
   path <- withr::local_tempfile(fileext = ".png")
   ragg::agg_png(path, width = 4, height = 4, units = "in", res = 72)
   withr::defer(grDevices::dev.off())
-  warnings <- testthat::capture_warnings(print(p))
-
-  expect_true(any(grepl("looks like a bug", warnings, fixed = TRUE)))
-  expect_true(any(grepl("approximate placement", warnings, fixed = TRUE)))
+  expect_error(print(p), "simulated bug")
+  expect_error(print(p), "looks like a bug")
 })
 
 test_that("save_cpb() without a plot saves the wrapper's own, marked plot", {
