@@ -1079,8 +1079,7 @@ test_that("cpb_box group builds heading rows on the category axis", {
   expect_null(p$theme$axis.ticks.y)
   expect_s3_class(p$theme$axis.line.y, "element_line")
   # the 3 headings (2 group headings + the collapsed "Alle huishoudens"
-  # total) are drawn as bold text, not as axis labels. They have no spaces
-  # after them: the gap to the axis is a length
+  # total) are drawn as bold text, each name as it is
   expect_equal(sort(heading_labels(p)),
                sort(c("Alle huishoudens", "Inkomensgroepen", "Inkomensbron")))
   expect_equal(unname(heading_grobs(p)[[1]]$gp$font), 2L) # bold
@@ -2796,7 +2795,7 @@ test_that("bar_end_label keeps the crop of value_crop and x_lim", {
   p <- suppressWarnings(cpb_col(d, x = x, y = y, value_limits = c(0, 10),
                                 value_crop = TRUE, bar_end_label = sh))
   expect_equal(p$coordinates$clip, "on")
-  # without a crop the label may stand outside the panel
+  # without a crop the clip is off, so the label may stand outside the panel
   p <- cpb_col(d, x = x, y = y, bar_end_label = sh)
   expect_equal(p$coordinates$clip, "off")
 })
@@ -2820,7 +2819,7 @@ test_that("cpb_col value_labels at the base run along the bar", {
   v <- lab()
   expect_true(all(v$angle == 90))
   expect_true(all(v$hjust == 0))
-  # the gap to the base is a share of the value axis, not spaces
+  # the gap to the base is a share of the value axis, so a label is its text
   expect_false(any(grepl("^ | $", v$label)))
   expect_true(all(v$y > 0))
   # horizontal bars: the text stays level

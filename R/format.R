@@ -17,8 +17,7 @@ cpb_y_lab_gap_cm <- function(width_cm) 0.015 * width_cm
 
 # The bold group names of a horizontal chart end at the same place as the
 # category labels: at the plot area, less the gap in cm. Each name is a text
-# grob in the panel, at the height of its row, so the gap is a length and not
-# a number of spaces in the text.
+# grob in the panel, at the height of its row.
 # @noRd
 cpb_group_headings_h <- function(pos, labels) {
   # the gap is that of a half page. cpb_scale_y_lab_gap() sets it for the

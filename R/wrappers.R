@@ -2074,9 +2074,9 @@ cpb_col <- function(data, x, y, fill = NULL,
       data[["cpb__x"]] <- grp$map$pos[match(key, map_key)]
     }
     x <- rlang::quo(.data[["cpb__x"]])
-    # Every slot is one unit wide. Without this the bars take their width
-    # from the distance between the positions, which is wider than a slot
-    # when every group has one category.
+    # Every slot is one unit wide, so a bar is 0.9 wide whatever the distance
+    # between the positions is. With one category per group that distance
+    # includes the gap and the heading row.
     if (is.null(width)) {
       width <- 0.9
       width_arg <- list(width = width)
@@ -2249,8 +2249,8 @@ cpb_col <- function(data, x, y, fill = NULL,
   # already excludes -- the value axis's own expansion is already zero
   # either way (see cpb_flush_scale_args()), so this never strips
   # anything from it
-  # The bar end label needs no clip of its own. Without x_lim or
-  # value_crop clip is already off, and with them the crop is meant
+  # The clip follows x_lim and value_crop. Without them it is off, so the
+  # bar end label may stand outside the panel
   clip <- cpb_clip(x_lim, scale_args)
   expand <- is.null(flush_xlim)
 
