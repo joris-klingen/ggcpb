@@ -400,3 +400,54 @@ test_that("cpb_col keeps the legend order unless reverse_legend is TRUE", {
   expect_false(isTRUE(rev_of(position = "stack")))
   expect_true(isTRUE(rev_of(position = "stack", reverse_legend = TRUE)))
 })
+
+test_that("legend_spacing sets the room below the plot area", {
+  skip_if_not_installed("ragg")
+  skip_if_not_installed("png")
+  skip_if_not_installed("withr")
+
+  mk <- function(n, ...) {
+    labs <- paste("serie", seq_len(n))
+    df <- data.frame(x = rep(c("a", "b"), each = n),
+                     g = factor(rep(labs, 2), levels = labs),
+                     y = rep(seq_len(n), 2))
+    cpb_col(df, x = x, y = y, fill = g, position = "dodge",
+            colour_index = c(6, 2, 3)[seq_len(n)], title = "t", ...)
+  }
+  off <- function(p) legend_key_px(p)$bottom_off
+  # "standard" (default, as nicerplot): the fixed 2.3 cm, whatever the
+  # number of rows
+  expect_lte(abs(off(mk(2)) - key_bottom_px), 2)
+  expect_lte(abs(off(mk(3)) - key_bottom_px), 2)
+  # "compact": the first row centred 0.8 cm below the plot area, which
+  # ends 1.6 cm (1.8 cm for 3 rows) above the bottom edge; keys 0.8 x
+  # 0.355 cm
+  compact <- function(south) (south - 0.8 - 0.8 * 0.355 / 2) / 2.54 * 96
+  expect_lte(abs(off(mk(2, legend_spacing = "compact")) - compact(1.6)), 2)
+  expect_lte(abs(off(mk(3, legend_spacing = "compact")) - compact(1.8)), 2)
+  expect_error(mk(2, legend_spacing = "wide"))
+  expect_warning(mk(3, legend_nrow = 4), "capped at 3")
+})
+
+test_that("a compact legend is centred vertically in its room", {
+  skip_if_not_installed("ragg")
+  skip_if_not_installed("png")
+  skip_if_not_installed("withr")
+
+  mk <- function(n, spacing = "compact") {
+    labs <- paste("serie", seq_len(n))
+    df <- data.frame(x = rep(c("a", "b"), each = n),
+                     g = factor(rep(labs, 2), levels = labs),
+                     y = rep(seq_len(n), 2))
+    cpb_col(df, x = x, y = y, fill = g, position = "dodge",
+            colour_index = c(6, 2, 3)[seq_len(n)], title = "t",
+            legend_spacing = spacing)
+  }
+  off <- function(p) legend_key_px(p)$bottom_off
+  line_px <- 0.355 / 2.54 * 96
+  # one item sits half a row lower than the first of two rows ...
+  expect_lte(abs(off(mk(2)) - off(mk(1)) - line_px / 2), 2)
+  # ... and one item in the room of 3 rows sits a full row lower
+  expect_lte(abs(off(mk(1, 3)) -
+                   (off(mk(3)) - line_px)), 2)
+})

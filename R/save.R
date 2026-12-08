@@ -194,12 +194,29 @@ cpb_scale_y_lab_gap <- function(plot, width_cm) {
 # @return A gtable with its panel cell(s) fixed to `size`, and every
 #   other cell frozen to what it would be at `page_width`/`page_height`.
 # @noRd
+# Closes the device just opened -- by its number, not whichever device
+# is current by then -- and makes `prev` current again. A bare dev.off()
+# could close the RStudio plot pane instead and leave a throwaway file
+# device current, so later plots vanish into it.
+# @return A function to call (from on.exit()) that does so.
+# @noRd
+cpb_device_closer <- function(prev) {
+  opened <- grDevices::dev.cur()
+  function() {
+    if (opened %in% grDevices::dev.list()) grDevices::dev.off(opened)
+    if (prev %in% grDevices::dev.list()) grDevices::dev.set(prev)
+    invisible(NULL)
+  }
+}
+
 cpb_resolve_gtable_units <- function(g, page_width, page_height) {
   tmp <- tempfile(fileext = ".png")
   on.exit(unlink(tmp))
+  prev <- grDevices::dev.cur()
   ragg::agg_png(tmp, width = page_width, height = page_height,
                 units = "in", res = 72)
-  on.exit(grDevices::dev.off(), add = TRUE)
+  close_device <- cpb_device_closer(prev)
+  on.exit(close_device(), add = TRUE)
 
   grid::pushViewport(grid::viewport(
     layout = grid::grid.layout(
@@ -412,12 +429,13 @@ cpb_legend_items <- function(guide_box) {
 
 # The legend grid: `rows` items per column, filled column by column, from the
 # top-left corner (`x`, `y`): symbol, a gap, the label, and a fixed gap before
-# the next column. Returns the grob with its total width as attribute
-# "cpb_width".
+# the next column. `line` is one row's height. Returns the grob with its
+# total width as attribute "cpb_width".
 # @noRd
-cpb_legend_grid <- function(items, rows, x, y) {
+cpb_legend_grid <- function(items, rows, x, y,
+                            line = cpb_legend_spacings$compact$line) {
   cm <- function(v) grid::unit(v, "cm")
-  sym <- cpb_legend_symbol_cm
+  sym <- cpb_legend_symbol_cm(line)
   col_of <- (seq_along(items) - 1) %/% rows
   label_w <- lapply(items,
                     function(it) {
@@ -435,7 +453,7 @@ cpb_legend_grid <- function(items, rows, x, y) {
   children <- list()
   for (i in seq_along(items)) {
     cx <- col_x[[col_of[i] + 1]]
-    cy <- y - cm(((i - 1) %% rows + 0.5) * cpb_legend_line_cm)
+    cy <- y - cm(((i - 1) %% rows + 0.5) * line)
     children <- c(children, list(
       grid::gTree(
         children = grid::gList(items[[i]]$key),
@@ -457,14 +475,20 @@ cpb_legend_grid <- function(items, rows, x, y) {
   grob
 }
 
-# The fixed figure bottom. The plot area ends 2.3 cm (1.25 cm without a
-# legend) above the figure's bottom edge, whatever sits below it. The
-# x-title is centred 0.6 cm below the plot area and right-aligned
-# 0.45 cm from the figure's right edge. The legend is laid out on the
-# legend grid (cpb_legend_grid()) with its first row centred 1.3 cm
-# above the bottom edge. A caption is drawn as a footnote, bottom
-# right. `legend` is the wrapper's legend argument: "bottom", "none",
-# or "filled-empty" (the legend's space kept, but empty). Facet strips
+# The fixed figure bottom. The plot area ends a fixed distance above the
+# figure's bottom edge, whatever sits below it: 1.25 cm without a
+# legend, otherwise as set by the legend spacing (cpb_legend_spacings,
+# picked by `legend_grid$spacing`): by default 2.3 cm ("compact": 1.6
+# cm, or 1.8 cm for a legend of 3 rows). The x-title is centred 0.6 cm
+# below the plot area and right-aligned 0.45 cm from the figure's right
+# edge. The legend is laid out on the legend grid (cpb_legend_grid()),
+# its first row centred 1.3 cm above the bottom edge by default (0.8 cm
+# below the plot area with "compact"). A caption is drawn as a
+# footnote, bottom right. X tick labels taller than one line (wrapped
+# or rotated) push the x-title down, and the legend as far as needed to
+# keep it 0.18 cm below them; the plot area moves up by the same.
+# `legend` is the wrapper's legend argument: "bottom", "none", or
+# "filled-empty" (the legend's space kept, but empty). Facet strips
 # below the plot area push all of it down by their own height. NULL for
 # any other legend position, which keeps ggplot2's own layout.
 # @return The gtable, with the legend's width as attribute
@@ -485,8 +509,45 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
     NULL
   }
   has_legend <- !is.null(items) || identical(legend, "filled-empty")
-  south <- if (has_legend) {
-    cpb_margin_south_cm
+  spacing <- cpb_legend_spacing_arg(
+    if (is.null(legend_grid$spacing)) "standard" else legend_grid$spacing
+  )
+  # a number of rows reserves their compact room, legend or not
+  reserve <- if (is.numeric(spacing)) spacing else NULL
+  spacing <- cpb_legend_spacings[[if (is.null(reserve)) spacing else
+                                    "compact"]]
+  title <- if (is.list(items)) attr(items, "title") else NULL
+  # legend_nrow, else enough rows for legend_ncol columns, else 3; a
+  # legend title takes the first row, leaving at most 2 for the items
+  rows <- if (!is.null(legend_grid$nrow)) {
+    legend_grid$nrow
+  } else if (!is.null(legend_grid$ncol) && is.list(items)) {
+    ceiling(length(items) / legend_grid$ncol)
+  } else {
+    cpb_legend_per_column
+  }
+  rows <- max(1, min(rows, cpb_legend_per_column - !is.null(title)))
+  # the rows the legend fills: an empty legend keeps the room of 2 (or
+  # of legend_nrow), one that keeps ggplot2's own layout that of 3
+  used <- if (is.list(items)) {
+    min(rows, length(items)) + !is.null(title)
+  } else if (identical(items, NA)) {
+    cpb_legend_per_column
+  } else {
+    min(rows, if (is.null(legend_grid$nrow)) 2 else legend_grid$nrow)
+  }
+  if (!has_legend) used <- 0
+  drawn <- used
+  if (!is.null(reserve)) {
+    if (used > reserve) {
+      warning("The legend needs ", used, " rows, more than `legend_spacing = ",
+              reserve, "` reserves, so the plot area no longer lines up ",
+              "with figures that use that setting.", call. = FALSE)
+    }
+    used <- max(used, reserve)
+  }
+  south <- if (used > 0) {
+    spacing$south[min(used, cpb_legend_per_column)]
   } else {
     cpb_margin_south_no_legend_cm
   }
@@ -510,7 +571,20 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
   } else {
     cm(0)
   }
-  g$heights[last] <- max(cm(0), total + strip_h - kept_h)
+  # x tick labels taller than one line (wrapped, rotated) push the
+  # x-title down by their extra height, and the legend as far as it
+  # takes to keep 0.18 cm between the labels and the legend keys, as in
+  # nicerplot. The plot area moves up by as much as the legend moves down.
+  axis_rows <- below[kept & !strips & below != last]
+  axis_h <- if (length(axis_rows)) sum(g$heights[axis_rows]) else cm(0)
+  xlab_shift <- max(cm(0), axis_h - cm(cpb_x_lab_line_cm))
+  key_top <- spacing$top - cpb_legend_symbol_cm(spacing$line)[["height"]] / 2
+  shift <- if (used > 0) {
+    max(cm(0), axis_h - cm(key_top - cpb_x_lab_legend_gap_cm))
+  } else {
+    xlab_shift
+  }
+  g$heights[last] <- max(cm(0), total + shift + strip_h - kept_h)
 
   region <- function(g, grob, name) {
     gtable::gtable_add_grob(g, grob, t = panel_b + 1, b = last, l = 1,
@@ -527,7 +601,8 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
         g,
         grid::textGrob(
           text$label, x = grid::unit(1, "npc") - cm(cpb_labels_margin_cm),
-          y = grid::unit(1, "npc") - cm(cpb_x_title_cm) - strip_h,
+          y = grid::unit(1, "npc") - cm(cpb_x_title_cm) - strip_h -
+            xlab_shift,
           hjust = 1, vjust = 0.5, gp = text$gp
         ),
         "cpb-xlab"
@@ -559,32 +634,29 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
     box <- g$grobs[[box_i]]
     g$grobs[[box_i]] <- ggplot2::zeroGrob()
     x <- cm(cpb_labels_margin_cm)
-    y <- grid::unit(1, "npc") - cm(cpb_legend_top_cm) - strip_h
+    line <- spacing$line
+    # "compact" centres the legend vertically in the room of its rows, at
+    # least 2: a single row sits halfway the 2 rows, clear of the axis
+    centre <- if (identical(spacing, cpb_legend_spacings$compact)) {
+      (max(2, used) - drawn) * line / 2
+    } else {
+      0
+    }
+    y <- grid::unit(1, "npc") - cm(spacing$top - line / 2 + centre) -
+      strip_h - shift
     if (is.list(items) && length(items)) {
-      # a legend title takes the first row, leaving at most 2 for the items
-      title <- attr(items, "title")
-      max_rows <- if (is.null(title)) Inf else cpb_legend_per_column - 1
-      # legend_nrow, else enough rows for legend_ncol columns, else 3
-      rows <- if (!is.null(legend_grid$nrow)) {
-        legend_grid$nrow
-      } else if (!is.null(legend_grid$ncol)) {
-        ceiling(length(items) / legend_grid$ncol)
-      } else {
-        cpb_legend_per_column
-      }
-      rows <- min(rows, max_rows)
       if (!is.null(title)) {
         g <- region(
           g,
           grid::textGrob(
-            title$label, x = x, y = y - cm(cpb_legend_line_cm / 2),
+            title$label, x = x, y = y - cm(line / 2),
             hjust = 0, vjust = 0.5, gp = title$gp
           ),
           "cpb-legend-title"
         )
-        y <- y - cm(cpb_legend_line_cm)
+        y <- y - cm(line)
       }
-      grid_grob <- cpb_legend_grid(items, rows, x, y)
+      grid_grob <- cpb_legend_grid(items, rows, x, y, line)
       legend_width <- attr(grid_grob, "cpb_width")
       if (!is.null(title)) {
         title_width <- grid::grobWidth(grid::textGrob(title$label,
@@ -920,11 +992,13 @@ cpb_ggsave_grob <- function(filename, grob, dpi, device, bg, width = NULL,
   if (is.null(height)) {
     height <- sum(grid::convertHeight(grob$heights, "in", valueOnly = TRUE))
   }
+  prev <- grDevices::dev.cur()
   device(
     filename = filename, width = width, height = height,
     units = "in", res = dpi, background = bg, ...
   )
-  on.exit(grDevices::dev.off())
+  close_device <- cpb_device_closer(prev)
+  on.exit(close_device())
   grid::grid.newpage()
   grid::grid.draw(grob)
   invisible(filename)
@@ -1052,8 +1126,10 @@ save_cpb <- function(filename,
   # font and warns on every text measurement.
   tmp_measure <- tempfile(fileext = ".png")
   on.exit(unlink(tmp_measure), add = TRUE)
+  prev_device <- grDevices::dev.cur()
   ragg::agg_png(tmp_measure, width = 1, height = 1, units = "in", res = 72)
-  on.exit(grDevices::dev.off(), add = TRUE)
+  close_measure <- cpb_device_closer(prev_device)
+  on.exit(close_measure(), add = TRUE)
 
   page <- match.arg(page, c("half", "full", "small"))
   preset <- match.arg(preset, c("report", "presentation", "map"))

@@ -91,6 +91,7 @@ literal_examples <- c(
   sec_at           = "0;50;100",
   legend_nrow      = "2",
   reverse_legend   = "TRUE",
+  legend_spacing   = "compact",
   x_lim_follow_data = "TRUE",
   panel_size       = "1.8",
   zero_indicator   = "TRUE",
@@ -235,6 +236,13 @@ descriptions <- c(
   ),
   legend_ncol = "The number of columns of the legend.",
   legend_nrow = "The number of rows of the legend.",
+  legend_spacing = paste0(
+    "The room for a bottom legend: standard (as nicerplot, 2.3 cm below ",
+    "the plot area) or compact (1.6 cm, 1.8 cm for 3 legend rows). A number ",
+    "from 0 to 3 keeps the compact room of that many legend rows, with ",
+    "or without a legend, so figures side by side with the same number ",
+    "line up."
+  ),
   facet = paste0(
     "The column that splits the figure into panels. The number of ",
     "panels equals the unique values of that column."

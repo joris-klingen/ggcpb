@@ -519,11 +519,63 @@ test_that("the plot area ends 2.3 cm (1.25 without legend) above the bottom", {
     sum(h[(max(g$layout$b[grepl("^panel", g$layout$name)]) + 1):length(h)])
   }
   d <- data.frame(x = rep(1:4, 2), y = 1:8, g = rep(c("a", "b"), each = 4))
+  d3 <- data.frame(x = rep(1:4, 3), y = 1:12, g = rep(c("a", "b", "c"),
+                                                      each = 4))
+  # "standard" (default, as nicerplot): 2.3 cm, whatever the number of
+  # legend rows
   expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g)), 2.3,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d3, x = x, y = y, colour = g)), 2.3,
                tolerance = 1e-6)
   expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
                                  legend = "filled-empty")), 2.3,
                tolerance = 1e-6)
+  # "compact": 1.6 cm, 1.8 cm for a third legend row
+  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
+                                 legend_spacing = "compact")), 1.6,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
+                                 legend = "filled-empty",
+                                 legend_spacing = "compact")), 1.6,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d3, x = x, y = y, colour = g,
+                                 legend_spacing = "compact")), 1.8,
+               tolerance = 1e-6)
+  # a number of rows reserves their room, legend or not, so figures with
+  # and without a legend line up
+  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
+                                 legend = "none", legend_spacing = 3)), 1.8,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
+                                 legend = "none", legend_spacing = 2)), 1.6,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
+                                 legend_spacing = 3)), 1.8,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d3, x = x, y = y, colour = g,
+                                 legend_spacing = 3)), 1.8,
+               tolerance = 1e-6)
+  expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
+                                 legend = "none", legend_spacing = 0)), 1.25,
+               tolerance = 1e-6)
+  # a legend that needs more rows than reserved takes them, with a warning
+  expect_warning(
+    expect_equal(below_cm(cpb_line(d3, x = x, y = y, colour = g,
+                                   legend_spacing = 2)), 1.8,
+                 tolerance = 1e-6),
+    "needs 3 rows"
+  )
+  expect_error(cpb_line(d, x = x, y = y, colour = g, legend_spacing = 4),
+               "from 0 to 3")
+  # x tick labels taller than one line push the legend down by their
+  # extra height (compact), or once they would reach it (standard)
+  dc <- data.frame(x = rep(c("een\ntwee\ndrie", "b"), 2), y = 1:4,
+                   g = rep(c("a", "b"), each = 2))
+  tall <- below_cm(cpb_col(dc, x = x, y = y, fill = g,
+                           legend_spacing = "compact"))
+  expect_gt(tall, 1.6 + 0.3)
+  expect_lt(tall, 1.6 + 1)
+  expect_gt(below_cm(cpb_col(dc, x = x, y = y, fill = g)), 2.3)
   expect_equal(below_cm(cpb_line(d, x = x, y = y, colour = g,
                                  legend = "none")), 1.25,
                tolerance = 1e-6)
@@ -718,4 +770,39 @@ test_that("options set the page and the resolution of save_cpb()", {
   # an argument in the call wins over the option
   save_cpb(path, p, page = "half")
   expect_lt(dim(png::readPNG(path))[2], size[2])
+})
+
+test_that("options(ggcpb.legend_spacing) sets the default legend spacing", {
+  d <- data.frame(x = rep(1:4, 2), y = 1:8, g = rep(c("a", "b"), each = 4))
+  spacing <- function(p) attr(p, "cpb_legend_grid")$spacing
+  expect_identical(spacing(cpb_line(d, x = x, y = y, colour = g)), "standard")
+  withr::local_options(ggcpb.legend_spacing = "compact")
+  expect_identical(spacing(cpb_line(d, x = x, y = y, colour = g)), "compact")
+  expect_identical(spacing(cpb_col(d, x = x, y = y, fill = g)), "compact")
+  # a figure's own setting wins
+  expect_identical(spacing(cpb_line(d, x = x, y = y, colour = g,
+                                    legend_spacing = "standard")), "standard")
+  expect_identical(spacing(cpb_line(d, x = x, y = y, colour = g,
+                                    legend_spacing = 3)), 3L)
+  withr::local_options(ggcpb.legend_spacing = "wide")
+  expect_error(cpb_line(d, x = x, y = y, colour = g))
+})
+
+test_that("save_cpb() leaves the current device open and current", {
+  # stands in for RStudio's plot pane; a bare dev.off() in save_cpb()
+  # used to close it and leave a throwaway ragg device current
+  grDevices::pdf(NULL)
+  pane <- grDevices::dev.cur()
+  withr::defer(if (pane %in% grDevices::dev.list()) grDevices::dev.off(pane))
+  open_before <- grDevices::dev.list()
+  d <- data.frame(x = rep(1:4, 2), y = 1:8, g = rep(c("a", "b"), each = 4))
+  dn <- data.frame(g = c("a", "b", "c"), v = 1:3)
+  suppressMessages({
+    save_cpb(withr::local_tempfile(fileext = ".png"),
+             cpb_line(d, x = x, y = y, colour = g, title = "t"))
+    save_cpb(withr::local_tempfile(fileext = ".png"),
+             cpb_donut(dn, fill = g, y = v, title = "t"))
+  })
+  expect_identical(grDevices::dev.cur(), pane)
+  expect_identical(grDevices::dev.list(), open_before)
 })

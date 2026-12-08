@@ -642,6 +642,10 @@ A dot plot shows an estimate with its interval.
 
 With `legend = filled-empty` the figure has no legend, but it keeps the
 space of one. This gives the same panel height as a figure with a legend.
+The room for the legend is set with `legend_spacing`: `standard` (default)
+or `compact`. A number of legend rows lines up figures with and without a
+legend, see [legend spacing](extended.html#legend-spacing) in the extended
+information.
 
 ```{r data-dot}
 termen <- c("Werken ontmoedigd", "Ongelijkheid", "Hard werken loont",
@@ -1024,8 +1028,8 @@ All three figures are English and saved at 600 dpi. Figures a and b have the
 legend `filled-empty`. Figure c has no legend. Figure b is saved on a half
 page and the others on a full page.
 
-In R, the options `ggcpb.style`, `ggcpb.legend`, `ggcpb.page`,
-`ggcpb.preset` and `ggcpb.dpi` can be used to define these settings that apply to all figures. The
+In R, the options `ggcpb.style`, `ggcpb.legend`, `ggcpb.legend_spacing`,
+`ggcpb.page`, `ggcpb.preset` and `ggcpb.dpi` can be used to define these settings that apply to all figures. The
 order of precedence is the figure itself, then `general_settings` in `params.csv`, then the option and
 then the default of ggcpb.  Set it once at the start of the script. Every figure then uses it,
 unless a figure sets its own `style` for example. The legend, the page and the
@@ -1034,6 +1038,7 @@ resolution work in the same way.
 ```{r publication-style, eval = FALSE, echo = TRUE}
 options(ggcpb.style = "dutch")          # or "english"
 options(ggcpb.legend = "filled-empty")  # legend of the whole publication
+options(ggcpb.legend_spacing = "compact") # room for the legend, or "standard"
 options(ggcpb.page = "full")            # page width when saving
 options(ggcpb.preset = "report")        # height when saving
 options(ggcpb.dpi = 600)                # resolution when saving

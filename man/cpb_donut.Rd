@@ -22,6 +22,7 @@ cpb_donut(
   reverse_legend = FALSE,
   legend_ncol = NULL,
   legend_nrow = NULL,
+  legend_spacing = c("standard", "compact"),
   legend = getOption("ggcpb.legend", "bottom"),
   flush_legend = TRUE,
   title = NULL,
@@ -143,6 +144,24 @@ ggplot2's own single-row/column layout.}
 passed to \code{guide_legend(nrow = ...)}. Combine with \code{legend_ncol}
 to pin both dimensions of the grid at once. \code{NULL} (default) keeps
 ggplot2's own sizing.}
+
+\item{legend_spacing}{Room for a bottom legend. \code{"standard"} (default)
+follows nicerplot's defaults: the plot area 2.3 cm above the
+figure's bottom edge, the first legend row centred 1.3 cm above that
+edge, rows 0.315 cm apart. \code{"compact"} takes less room, as in the
+publication "Zicht op zzp'ers" (2025): the first legend row 0.8 cm
+below the plot area, and the plot area 1.6 cm above the bottom
+edge, or 1.8 cm when the legend needs a third row. A compact legend
+is centred vertically in its room: a single item sits halfway the
+room of 2 rows. A number from
+\code{0} to \code{3} reserves the compact room of that many legend rows,
+whether the figure has a legend or not (\code{legend = "none"}
+included), so compact figures side by side line up: e.g. \code{3} for a
+figure without a legend next to one with a 3-row legend. \code{0} is the
+room of a figure without a legend (1.25 cm). With \code{"standard"},
+\code{legend = "filled-empty"} keeps the legend's room on a figure
+without a legend. Set \code{options(ggcpb.legend_spacing = "compact")}
+once to make it the default for every figure of a project.}
 
 \item{legend}{Legend position, forwarded to \code{\link[=theme_cpb]{theme_cpb()}}.}
 
