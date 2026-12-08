@@ -12,17 +12,42 @@ cpb_labels_margin_cm <- 0.45
 cpb_margin_east_cm   <- 0.635 # figure edge to the plot area, on the right
 # tick labels to the plot area: 1.5% of the figure width. The category
 # labels of a horizontal chart have no ticks to stand clear of them and stand
-# further out, at a fixed distance: the bold group names are drawn as text
-# with spaces after it (cpb_heading_labels()) and must end where the labels do
+# further out, at a fixed distance. The bold group names must end where the
+# labels do (cpb_group_headings_h())
 cpb_horizontal_lab_gap_cm <- 0.15
 cpb_y_lab_gap_cm <- function(width_cm, horizontal = FALSE) {
   if (horizontal) cpb_horizontal_lab_gap_cm else 0.015 * width_cm
 }
 
 # The bold group names of a horizontal chart end at the same place as the
-# category labels: at the plot area, less the gap, which is a number of spaces
-# wide. `hjust = 1` then right-aligns them
-cpb_heading_labels <- function(labels) paste0(labels, strrep(" ", 3))
+# category labels: at the plot area, less the gap in cm. Each name is a text
+# grob in the panel, at the height of its row, so the gap is a length and not
+# a number of spaces in the text.
+# @noRd
+cpb_group_headings_h <- function(pos, labels) {
+  lapply(seq_along(pos), function(i) {
+    ggplot2::annotation_custom(
+      grid::textGrob(
+        labels[i], x = grid::unit(0, "npc") - grid::unit(cpb_horizontal_lab_gap_cm, "cm"),
+        hjust = 1, vjust = 0.5,
+        gp = grid::gpar(fontface = "bold", fontsize = cpb_font_pt,
+                        fontfamily = cpb_font_family())
+      ),
+      xmin = pos[i], xmax = pos[i], ymin = -Inf, ymax = Inf
+    )
+  })
+}
+
+# A distance along the category axis, in cm, as category units. The category
+# axis is as long as the plot area, which is about 6.0 cm on a vertical half
+# page and 5.0 cm on a horizontal one, and `n_units` long: the categories and
+# the room at both ends. So the distance is the same for 3 and for 10
+# categories. A figure on another page keeps the distance of the half page.
+# @noRd
+cpb_cat_cm_to_units <- function(cm, n_units, orientation = "vertical") {
+  extent <- if (orientation == "horizontal") 5.0 else 6.0
+  cm * n_units / extent
+}
 
 # The width of a text in cm, as the house font draws it. This needs no open
 # device. The text is measured at ten times its size, as the font engine

@@ -2268,10 +2268,7 @@ cpb_col <- function(data, x, y, fill = NULL,
       ) +
       # the bold group names stand left of the category labels, like the
       # group headings of cpb_box()
-      ggplot2::annotate("text", x = head_rows$pos, y = -Inf,
-                        label = cpb_heading_labels(head_rows$label),
-                        hjust = 1, vjust = 0.5, fontface = "bold", size = cpb_font_pt / ggplot2::.pt,
-                        family = cpb_font_family()) +
+      cpb_group_headings_h(head_rows$pos, head_rows$label) +
       ggplot2::coord_flip(ylim = value_limits_visual, clip = "off")
   } else if (has_group) {
     p <- p +
@@ -2353,23 +2350,13 @@ cpb_col <- function(data, x, y, fill = NULL,
       value_labels_text
     }
     if (position == "dodge") {
-      # inside the bar, at its base: the value is printed on the bar, left
-      # of where the bar ends
-      label_mapping <- if (orientation == "horizontal") {
-        ggplot2::aes(
-          x = !!x, y = sign(!!y) * base_gap, label = value_label(!!label_y)
-        )
-      } else {
-        # the gap in value units would be smaller on a vertical axis, which
-        # is shorter on the page. Three spaces before the text (after it, for
-        # a negative bar) are the same distance on any page, and about the gap
-        # of a horizontal chart
-        ggplot2::aes(
-          x = !!x, y = 0,
-          label = ifelse(!!y < 0, paste0(value_label(!!label_y), "   "),
-                         paste0("   ", value_label(!!label_y)))
-        )
-      }
+      # inside the bar, at its base. The gap to the base is a share of the
+      # value axis. A vertical axis is shorter on the page than a horizontal
+      # one, so it gets a larger share to have about the same gap in cm
+      label_gap <- if (orientation == "horizontal") base_gap else 1.2 * base_gap
+      label_mapping <- ggplot2::aes(
+        x = !!x, y = sign(!!y) * label_gap, label = value_label(!!label_y)
+      )
       # the text starts at the base of the bar and runs along it. In a
       # vertical chart that is bottom to top, so the number fits in a narrow
       # bar; the text is centred across the bar
@@ -3712,10 +3699,16 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
                              linewidth = sty$med_lw, colour = sty$med_col, ...)
 
     if (isTRUE(box_labels)) {
-      # labels are offset along the category axis: the median value
+      # The labels are offset along the category axis: the median value
       # beyond the end of the median line, the quartile values (modern)
-      # beside the box
-      med_end <- width * (0.5 + sty$med_ext) + 0.04
+      # beside the box. The gap between a label and the line or the box is
+      # 0.06 cm on any number of categories, so it is worked out in category
+      # units from the length of the axis.
+      cat_pos <- if (has_group) slots$pos else
+        seq_along(unique(rlang::eval_tidy(x, data)))
+      n_units <- diff(range(cat_pos)) + 1.2
+      lab_gap <- cpb_cat_cm_to_units(0.06, n_units, orientation)
+      med_end <- width * (0.5 + sty$med_ext) + lab_gap
       vertical <- orientation == "vertical"
       p <- p + ggplot2::geom_text(
         ggplot2::aes(x = !!x, y = !!p50, label = fmt(!!p50)),
@@ -3731,17 +3724,20 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
         # a vertical chart has both quartile values right-aligned at one
         # distance from the box. A horizontal chart has them below the box,
         # each on its own side of its end
-        q_nudge <- if (vertical) -(width / 2 + 0.04) else -width * 0.85
+        q_nudge <- -(width / 2 + lab_gap)
         q_hjust <- if (vertical) c(1, 1) else c(0.8, 0.2)
+        q_vjust <- if (vertical) 0.5 else 1
         p <- p +
           ggplot2::geom_text(
             ggplot2::aes(x = !!x, y = !!p25, label = fmt(!!p25)),
-            nudge_x = q_nudge, hjust = q_hjust[1], size = sty$q_lab_size,
+            nudge_x = q_nudge, hjust = q_hjust[1], vjust = q_vjust,
+            size = sty$q_lab_size,
             colour = sty$q_lab_col, family = cpb_font_family()
           ) +
           ggplot2::geom_text(
             ggplot2::aes(x = !!x, y = !!p75, label = fmt(!!p75)),
-            nudge_x = q_nudge, hjust = q_hjust[2], size = sty$q_lab_size,
+            nudge_x = q_nudge, hjust = q_hjust[2], vjust = q_vjust,
+            size = sty$q_lab_size,
             colour = sty$q_lab_col, family = cpb_font_family()
           )
       }
@@ -3831,10 +3827,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     # for vertical boxes just below the category labels
     if (nrow(head_rows)) {
       p <- p + if (orientation == "horizontal") {
-        ggplot2::annotate("text", x = head_rows$pos, y = -Inf,
-                          label = cpb_heading_labels(head_rows$label),
-                          hjust = 1, vjust = 0.5, fontface = "bold", size = cpb_font_pt / ggplot2::.pt,
-                          family = cpb_font_family())
+        cpb_group_headings_h(head_rows$pos, head_rows$label)
       } else {
         ggplot2::annotate("text", x = head_rows$pos, y = -Inf,
                           label = head_rows$label, hjust = 0.5, vjust = 2.6,
@@ -4661,10 +4654,7 @@ cpb_dot <- function(data, x, y, lower, upper,
     )
     if (nrow(head_rows)) {
       p <- p + if (orientation == "horizontal") {
-        ggplot2::annotate("text", x = head_rows$pos, y = -Inf,
-                          label = cpb_heading_labels(head_rows$label),
-                          hjust = 1, vjust = 0.5, fontface = "bold", size = cpb_font_pt / ggplot2::.pt,
-                          family = cpb_font_family())
+        cpb_group_headings_h(head_rows$pos, head_rows$label)
       } else {
         ggplot2::annotate("text", x = head_rows$pos, y = -Inf,
                           label = head_rows$label, hjust = 0.5, vjust = 2.6,

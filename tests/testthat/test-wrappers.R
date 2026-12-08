@@ -1041,6 +1041,16 @@ test_that("cpb_col group validates its input", {
                "forecast_from")
 })
 
+# the bold group names of a horizontal chart: one text grob per name
+heading_grobs <- function(p) {
+  out <- list()
+  for (l in p$layers) {
+    if (inherits(l$geom, "GeomCustomAnn")) out[[length(out) + 1]] <- l$geom_params$grob
+  }
+  out
+}
+heading_labels <- function(p) vapply(heading_grobs(p), function(g) g$label, "")
+
 test_that("cpb_box group builds heading rows on the category axis", {
   df <- data.frame(
     cat = factor(c("Alle huishoudens", "1-20%", "21-40%", "Werkenden"),
@@ -1064,13 +1074,11 @@ test_that("cpb_box group builds heading rows on the category axis", {
   expect_null(p$theme$axis.ticks.y)
   expect_s3_class(p$theme$axis.line.y, "element_line")
   # the 3 headings (2 group headings + the collapsed "Alle huishoudens"
-  # total) are drawn as a bold text annotation, not as axis labels
-  txt <- p$layers[[length(p$layers)]]
-  expect_s3_class(txt$geom, "GeomText")
-  # the names end in spaces: they stand as far from the axis as the labels
-  expect_equal(sort(trimws(txt$aes_params$label)),
+  # total) are drawn as bold text, not as axis labels. They have no spaces
+  # after them: the gap to the axis is a length
+  expect_equal(sort(heading_labels(p)),
                sort(c("Alle huishoudens", "Inkomensgroepen", "Inkomensbron")))
-  expect_equal(txt$aes_params$fontface, "bold")
+  expect_equal(unname(heading_grobs(p)[[1]]$gp$font), 2L) # bold
   # the collapsed total still carries its box, above the first break
   built <- ggplot2::ggplot_build(p)
   box_data <- built$data[[which(vapply(p$layers, function(l) {
@@ -1103,10 +1111,8 @@ test_that("cpb_box group combines with a fill mapping (dodged boxes)", {
   expect_equal(nrow(box_data), 6)
   expect_length(unique(box_data$x), 6)
   expect_length(unique(box_data$fill), 2)
-  # the heading rows are still bold text annotations
-  txt <- p$layers[[length(p$layers)]]
-  expect_s3_class(txt$geom, "GeomText")
-  expect_equal(sort(trimws(txt$aes_params$label)), c("G1", "G2"))
+  # the heading rows are still bold text
+  expect_equal(sort(heading_labels(p)), c("G1", "G2"))
 })
 
 test_that("vector fill_colour tracks rows in james/modern boxes", {
@@ -1416,10 +1422,8 @@ test_that("cpb_dot lays groups out under bold headings", {
   sc <- p$scales$get_scales("x")
   expect_s3_class(sc, "ScaleContinuous")
   expect_equal(length(sc$get_labels()), 4L)
-  txt <- p$layers[[length(p$layers)]]
-  expect_s3_class(txt$geom, "GeomText")
-  expect_equal(sort(trimws(txt$aes_params$label)), c("een", "twee"))
-  expect_equal(txt$aes_params$fontface, "bold")
+  expect_equal(sort(heading_labels(p)), c("een", "twee"))
+  expect_equal(unname(heading_grobs(p)[[1]]$gp$font), 2L) # bold
   expect_equal(p$coordinates$clip, "off")
 })
 
@@ -2711,6 +2715,23 @@ test_that("cpb_col bar_end_label stands clear of the bar in both orientations", 
   expect_true(any(h$y > 3) && any(h$y < -2))
 })
 
+test_that("the gap of a box label to its line is the same length for any number of categories", {
+  gap_cm <- function(n) {
+    cats <- paste("groep", seq_len(n))
+    d <- data.frame(g = factor(cats, levels = cats), p5 = 1, p25 = 2, p50 = 3,
+                    p75 = 4, p95 = 5)
+    p <- cpb_box(d, x = g, p5 = p5, p25 = p25, p50 = p50, p75 = p75,
+                 p95 = p95, box_style = "modern", orientation = "vertical")
+    txt <- Filter(function(l) inherits(l$geom, "GeomText"), p$layers)
+    nudge <- txt[[1]]$aes_params$nudge_x
+    # the offset beyond the end of the median line, in category units, times
+    # the length of one category unit in cm
+    (nudge - 0.25 * (0.5 + 0.2)) / (n + 0.2) * 6
+  }
+  expect_equal(gap_cm(3), 0.06)
+  expect_equal(gap_cm(10), 0.06)
+})
+
 test_that("a variable in the session does not reach the wrapper theme", {
   d <- data.frame(k = c("a", "b"), y = 1:2)
   margin_l <- function(p) {
@@ -2794,8 +2815,9 @@ test_that("cpb_col value_labels at the base run along the bar", {
   v <- lab()
   expect_true(all(v$angle == 90))
   expect_true(all(v$hjust == 0))
-  # the gap to the base is three spaces, the same on any page
-  expect_true(all(startsWith(v$label, "   ")))
+  # the gap to the base is a share of the value axis, not spaces
+  expect_false(any(grepl("^ | $", v$label)))
+  expect_true(all(v$y > 0))
   # horizontal bars: the text stays level
   h <- lab(orientation = "horizontal")
   expect_true(all(h$angle == 0))
