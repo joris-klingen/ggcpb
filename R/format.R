@@ -57,7 +57,8 @@ cpb_text_width_cm <- function(text, bold = FALSE) {
   if (!length(text)) return(0)
   lines <- unlist(strsplit(as.character(text), "\n", fixed = TRUE))
   w <- systemfonts::shape_string(lines, family = cpb_font_family(),
-                                 bold = bold, size = cpb_font_pt * 10)
+                                 weight = if (bold) "bold" else "normal",
+                                 size = cpb_font_pt * 10)
   max(w$metrics$width) / 10 / 72 * 2.54
 }
 

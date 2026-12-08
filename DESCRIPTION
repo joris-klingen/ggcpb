@@ -21,7 +21,7 @@ Depends:
 Imports:
     ggplot2 (>= 3.5.2),
     scales,
-    systemfonts,
+    systemfonts (>= 1.2.4),
     sysfonts,
     grid,
     gtable,
