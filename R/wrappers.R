@@ -3199,7 +3199,7 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'   * `"modern"`: a variant of `"james"` -- light-blue box
 #'     and whiskers, a thick dark-blue median line, the median value
 #'     in bold above it and the p25/p75 values printed below the box
-#'     ends.
+#'     ends (a horizontal chart) or left of it (a vertical one).
 #'   * `"dot"`: the marker variant used for survey distributions --
 #'     no box at all. A dashed connector spans p5-p95 with a light dot
 #'     at each end, a capped bar spans the p25-p75 range, a filled dot
@@ -3223,8 +3223,9 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'   to [label_number_nl()]; defaults to `0.1` (one decimal, Dutch
 #'   comma).
 #' @param width Box width; the errorbar width is drawn at half this
-#'   value. `NULL` (default) is `0.5`, and `0.25` for `box_style = "modern"`,
-#'   whose numbers need more room between the boxes.
+#'   value. `NULL` (default) is `0.5`, and for `box_style = "modern"` `0.35`
+#'   in a horizontal chart and `0.25` in a vertical one, as its numbers need
+#'   more room between the boxes.
 #' @param linewidth Stroke width of the box outlines, median line and
 #'   errorbars in the `"ggcpb"` style. Defaults to `0.25`, matching
 #'   the thin strokes of the published CPB distributional figures.
@@ -3370,7 +3371,15 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
   palette <- .cpb_idx$palette
   orientation <- match.arg(orientation)
   box_style <- match.arg(box_style)
-  if (is.null(width)) width <- if (box_style == "modern") 0.25 else 0.5
+  if (is.null(width)) {
+    width <- if (box_style != "modern") {
+      0.5
+    } else if (orientation == "vertical") {
+      0.25
+    } else {
+      0.35
+    }
+  }
   value_axis <- match.arg(value_axis)
   sec_type <- match.arg(sec_type)
 

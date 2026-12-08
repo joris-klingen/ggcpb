@@ -470,6 +470,11 @@ test_that("cpb_box box_style = 'james' and 'modern' build the legacy box", {
   }
   wm <- box_width(pm)
   expect_equal(wm$xmax - wm$xmin, rep(0.25, nrow(wm)))
+  # horizontal modern boxes are a little wider
+  wh <- box_width(cpb_box(df, x = groep, p5 = p5, p25 = p25, p50 = p50,
+                          p75 = p75, p95 = p95, box_style = "modern",
+                          orientation = "horizontal"))
+  expect_equal(wh$xmax - wh$xmin, rep(0.35, nrow(wh)))
   wj <- box_width(pj)
   expect_equal(wj$xmax - wj$xmin, rep(0.5, nrow(wj)))
   p0 <- cpb_box(df, x = groep, p5 = p5, p25 = p25, p50 = p50,

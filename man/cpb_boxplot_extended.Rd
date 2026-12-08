@@ -139,8 +139,9 @@ to \code{\link[=label_number_nl]{label_number_nl()}}; defaults to \code{0.1} (on
 comma).}
 
 \item{width}{Box width; the errorbar width is drawn at half this
-value. \code{NULL} (default) is \code{0.5}, and \code{0.25} for \code{box_style = "modern"},
-whose numbers need more room between the boxes.}
+value. \code{NULL} (default) is \code{0.5}, and for \code{box_style = "modern"} \code{0.35}
+in a horizontal chart and \code{0.25} in a vertical one, as its numbers need
+more room between the boxes.}
 
 \item{linewidth}{Stroke width of the box outlines, median line and
 errorbars in the \code{"ggcpb"} style. Defaults to \code{0.25}, matching
