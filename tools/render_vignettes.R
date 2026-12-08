@@ -57,7 +57,8 @@ knit_print_cpb_plot <- function(x, options, ...) {
   if (abs(options$fig.height - 7.5 / 2.54) > 1e-6 && ggcpb:::cpb_facet_rows(x) == 1) {
     args$height <- options$fig.height
   }
-  suppressMessages(do.call(ggcpb::save_cpb, args))
+  # save_cpb() reports the file it wrote, which must not end up in the HTML
+  utils::capture.output(suppressMessages(do.call(ggcpb::save_cpb, args)))
   knitr::include_graphics(file)
 }
 registerS3method("knit_print", "cpb_plot", knit_print_cpb_plot,
