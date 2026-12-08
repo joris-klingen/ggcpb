@@ -542,22 +542,26 @@ Map `fill` for two boxes per category. This works with the default style
 `ggcpb` only.
 
 ```{r data-box-dodged}
-kk2 <- expand_grid(kk, jaar = factor(c(2026, 2027))) |>
-  mutate(across(p5:p95, \(q) q + (jaar == "2027") * 0.8),
-         groep = factor(groep, levels = groepen,
-                        labels = c("boven 3x\nmodaal", "2 tot 3x\nmodaal",
-                                   "1,5 tot 2x\nmodaal", "1 tot 1,5x\nmodaal",
-                                   "120% wml\ntot modaal", "tot 120%\nwml")))
+niveaus <- c("laag", "middelbaar", "hoog")
+wl <- tibble(
+  opleiding = factor(rep(niveaus, 2), levels = niveaus),
+  jaar = factor(rep(c(2026, 2027), each = 3)),
+  p5  = c(2.1, 1.4, 0.8, 1.9, 1.2, 0.7),
+  p25 = c(4.0, 2.6, 1.5, 3.7, 2.4, 1.4),
+  p50 = c(5.9, 3.8, 2.3, 5.4, 3.5, 2.1),
+  p75 = c(8.1, 5.2, 3.3, 7.4, 4.8, 3.0),
+  p95 = c(11.0, 7.4, 4.6, 10.1, 6.8, 4.2)
+)
 ```
 
 ::: {.figrow}
 
 ```{r box-dodged}
-cpb_box(kk2, x = groep,
+cpb_box(wl, x = opleiding,
         p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
         fill = jaar,
-        title = "Koopkracht per jaar, 2026 en 2027",
-        ylab = "% koopkrachtmutatie")
+        title = "Werkloosheid per opleidingsniveau",
+        ylab = "% werkloosheid")
 ```
 
 <div>
@@ -566,10 +570,10 @@ cpb_box(kk2, x = groep,
 
 ```{r par-box-dodged}
 ptab(plot_type = "box",
-     title = "Koopkracht per jaar, 2026 en 2027",
-     x = "groep", p5 = "p5", p25 = "p25", p50 = "p50",
+     title = "Werkloosheid per opleidingsniveau",
+     x = "opleiding", p5 = "p5", p25 = "p25", p50 = "p50",
      p75 = "p75", p95 = "p95", fill = "jaar",
-     ylab = "% koopkrachtmutatie")
+     ylab = "% werkloosheid")
 ```
 
 </div>
@@ -1029,6 +1033,11 @@ resolution. Text sizes are absolute, so the size of the canvas is part of the
 design. Draw at the page width and scale only the display.
 
 ```{r export, echo = TRUE, eval = FALSE}
+auto <- tibble(
+  inkomensgroep = factor(c("laag", "midden", "hoog"),
+                         levels = c("laag", "midden", "hoog")),
+  share = c(21, 38, 64)
+)
 p <- cpb_col(auto, x = inkomensgroep, y = share, orientation = "horizontal")
 save_cpb("koopkracht.png", p, page = "half")
 save_cpb("koopkracht_breed.png", p, page = "full", height = 8 / 2.54)

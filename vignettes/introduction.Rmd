@@ -406,6 +406,8 @@ A box shows the 25th to 75th percentile. The line in the box is the
 median. The whiskers run from the 5th to the 95th percentile.
 
 ```{r data-box}
+groepen <- c("tot 120% wml", "120% wml tot modaal", "1 tot 1,5x modaal",
+             "1,5 tot 2x modaal", "2 tot 3x modaal", "boven 3x modaal")
 raw <- tibble(
   groep      = factor(rep(groepen, each = 400), levels = groepen),
   koopkracht = rnorm(2400, mean = rep(c(-3, -1.5, 0, 1, 2, 3.5), each = 400),
@@ -456,17 +458,23 @@ The default figure is saved at the full
 page width (15.5 cm) with `page = full`.
 
 ```{r data-box-extended}
-kk_jaar <- bind_rows(
-  mutate(kk, jaar = "2024"),
-  mutate(kk, jaar = "2025", across(p5:p95, \(v) v + 0.5))
+leeftijden <- c("15 tot 25", "25 tot 45", "45 tot 65", "65 en ouder")
+bw <- tibble(
+  leeftijd = factor(rep(leeftijden, 2), levels = leeftijden),
+  jaar = rep(c("2024", "2025"), each = 4),
+  p5  = c(-4.2, -3.1, -2.6, -1.8, -3.6, -2.7, -2.2, -1.2),
+  p25 = c(-2.1, -1.2, -0.9, 0.1, -1.6, -0.8, -0.4, 0.7),
+  p50 = c(-0.6, 0.2, 0.4, 1.3, -0.1, 0.7, 0.9, 1.9),
+  p75 = c(1.0, 1.6, 1.8, 2.7, 1.5, 2.1, 2.3, 3.3),
+  p95 = c(3.1, 3.4, 3.6, 4.5, 3.6, 3.9, 4.1, 5.0)
 )
 ```
 
 ```{r box-extended, fig.width = 15.5 / 2.54, fig.height = 7.5 / 2.54}
-cpb_boxplot_extended(kk_jaar, x = groep,
+cpb_boxplot_extended(bw, x = leeftijd,
                      p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
                      facet = jaar, facet_ncol = 2,
-                     title = "Koopkracht per inkomensgroep",
+                     title = "Koopkracht per leeftijdsgroep",
                      ylab = "% koopkrachtmutatie")
 ```
 
@@ -475,8 +483,8 @@ cpb_boxplot_extended(kk_jaar, x = groep,
 #### Relevant parameters {-}
 
 ```{r par-box-extended}
-ptab(plot_type = "boxplot_extended", title = "Koopkracht per inkomensgroep",
-     x = "groep", p5 = "p5", p25 = "p25", p50 = "p50", p75 = "p75",
+ptab(plot_type = "boxplot_extended", title = "Koopkracht per leeftijdsgroep",
+     x = "leeftijd", p5 = "p5", p25 = "p25", p50 = "p50", p75 = "p75",
      p95 = "p95", facet = "jaar", facet_ncol = 2,
      ylab = "% koopkrachtmutatie", page = "full")
 ```
@@ -964,6 +972,8 @@ draws its colour. On a half page, `label_wrap()` breaks long labels
 over two lines, so the panel stays wide.
 
 ```{r heatmap, echo = TRUE, fig.width = 7.5 / 2.54, fig.height = 7.5 / 2.54, out.width = NULL, out.extra = 'class="halfpage"'}
+groepen <- c("tot 120% wml", "120% wml tot modaal", "1 tot 1,5x modaal",
+             "1,5 tot 2x modaal", "2 tot 3x modaal", "boven 3x modaal")
 raster <- expand.grid(groep = factor(groepen, levels = groepen),
                       jaar  = 2024:2027) |>
   mutate(mediaan = round(0.5 + 1.2 * sin(as.numeric(groep) + jaar), 1))
