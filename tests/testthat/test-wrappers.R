@@ -20,7 +20,7 @@ test_that("cpb_col returns a ggplot with a GeomCol layer and a fill scale", {
 
 test_that("cpb_col adds a value-label layer when requested", {
   df <- data.frame(year = 2021:2022, value = c(1, 2))
-  p <- cpb_col(df, x = year, y = value, value_labels = TRUE)
+  p <- cpb_col(df, x = year, y = value, value_labels = value)
   expect_true(any(vapply(p$layers, function(l) inherits(l$geom, "GeomText"),
                          logical(1))))
 })
@@ -2657,7 +2657,7 @@ test_that("horizontal: the first category and series are at the top", {
 
 test_that("horizontal: value labels stay with their bar", {
   p <- cpb_col(abc, x = x, y = v, fill = g, orientation = "horizontal",
-               value_labels = TRUE)
+               value_labels = v)
   bars <- ggplot2::layer_data(p, 1)
   labels <- NULL
   for (i in seq_along(p$layers)) {
@@ -2800,9 +2800,9 @@ test_that("bar_end_label keeps the crop of value_crop and x_lim", {
   expect_equal(p$coordinates$clip, "off")
 })
 
-test_that("cpb_col value_labels_text prints another column inside the bars", {
-  p <- cpb_col(share_data, x = jaar, y = aandeel, value_labels = TRUE,
-               value_labels_text = n, value_labels_colour = "white")
+test_that("cpb_col value_labels prints another column inside the bars", {
+  p <- cpb_col(share_data, x = jaar, y = aandeel, value_labels = n,
+               value_labels_colour = "white")
   lab <- text_layers(p)[[1]]
   expect_setequal(trimws(lab$label),
                c("172.100", "197.000", "114.400", "124.700"))
@@ -2812,7 +2812,7 @@ test_that("cpb_col value_labels_text prints another column inside the bars", {
 test_that("cpb_col value_labels at the base run along the bar", {
   d <- share_data
   lab <- function(...) {
-    text_layers(cpb_col(d, x = jaar, y = aandeel, value_labels = TRUE,
+    text_layers(cpb_col(d, x = jaar, y = aandeel, value_labels = aandeel,
                         ...))[[1]]
   }
   # vertical bars: the text is written upwards, from the base
@@ -2831,35 +2831,42 @@ test_that("value labels of stack and fill have the size and font of dodge", {
   d <- data.frame(j = rep(c("a", "b"), 2), g = rep(c("p", "q"), each = 2),
                   y = 1:4)
   dodge <- text_layers(cpb_col(d, x = j, y = y, fill = g,
-                               value_labels = TRUE))[[1]]
+                               value_labels = y))[[1]]
   for (pos in c("stack", "fill")) {
     lab <- text_layers(cpb_col(d, x = j, y = y, fill = g, position = pos,
-                               value_labels = TRUE))[[1]]
+                               value_labels = y))[[1]]
     expect_equal(unique(lab$size), unique(dodge$size))
     expect_equal(unique(lab$family), unique(dodge$family))
   }
   expect_equal(unique(dodge$size), 6 / ggplot2::.pt)
 })
 
-test_that("cpb_col value_labels_text prints text as it is", {
+test_that("value_labels is a column and gives no labels when it is left out", {
+  d <- data.frame(j = c("a", "b"), y = 1:2)
+  expect_length(text_layers(cpb_col(d, x = j, y = y)), 0)
+  expect_length(text_layers(cpb_col(d, x = j, y = y, value_labels = y)), 1)
+  expect_error(cpb_col(d, x = j, y = y, value_labels = TRUE), "is a column")
+  expect_error(cpb_col(d, x = j, y = y, value_labels = FALSE), "is a column")
+})
+
+test_that("cpb_col value_labels prints text as it is", {
   d <- share_data
   d$status <- c("realisatie", "raming", "raming", "raming")
-  p <- cpb_col(d, x = jaar, y = aandeel, value_labels = TRUE,
-               value_labels_text = status)
+  p <- cpb_col(d, x = jaar, y = aandeel, value_labels = status)
   expect_setequal(trimws(text_layers(p)[[1]]$label),
                     c("realisatie", "raming"))
 })
 
-test_that("bar_end_label and value_labels_text follow the style of the figure", {
+test_that("bar_end_label and value_labels follow the style of the figure", {
   p <- cpb_col(share_data, x = jaar, y = aandeel, bar_end_label = aandeel,
-               bar_end_label_symbol = "%", value_labels = TRUE,
-               value_labels_text = n, style = "english")
+               bar_end_label_symbol = "%", value_labels = n,
+               style = "english")
   labs <- lapply(text_layers(p), function(l) l$label)
   expect_true(any(vapply(labs, function(l) "2.1%" %in% l, TRUE)))
   expect_true(any(vapply(labs, function(l) "172,100" %in% trimws(l), TRUE)))
   p <- cpb_col(share_data, x = jaar, y = aandeel, bar_end_label = aandeel,
-               bar_end_label_symbol = "%", value_labels = TRUE,
-               value_labels_text = n, style = "dutch")
+               bar_end_label_symbol = "%", value_labels = n,
+               style = "dutch")
   labs <- lapply(text_layers(p), function(l) l$label)
   expect_true(any(vapply(labs, function(l) "2,1%" %in% l, TRUE)))
   expect_true(any(vapply(labs, function(l) "172.100" %in% trimws(l), TRUE)))

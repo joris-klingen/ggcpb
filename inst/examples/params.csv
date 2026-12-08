@@ -65,6 +65,5 @@ extra_y,,,,,,,,,,,,,,,,,,,,,,,,,totaal,,,,,,,,,
 extra_y_legend_label,,,,,,,,,,,,,,,,,,,,,,,,,arbeidsproductiviteit,,,,,,,,,
 bar_end_label,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aandeel
 bar_end_label_symbol,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,%
-value_labels,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,TRUE
-value_labels_text,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aantal
+value_labels,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,aantal
 value_labels_colour,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,white

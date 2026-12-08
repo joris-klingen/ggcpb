@@ -39,8 +39,7 @@ cpb_col(
   value_breaks = NULL,
   value_limits = NULL,
   value_crop = FALSE,
-  value_labels = FALSE,
-  value_labels_text = NULL,
+  value_labels = NULL,
   value_labels_colour = "black",
   bar_end_label = NULL,
   bar_end_label_symbol = c("none", "\%", "€"),
@@ -264,17 +263,15 @@ minimum: the axis is exactly those limits, with equal steps, and
 values outside are cut off at the edge. A warning says when not all
 data is shown. Needs \code{value_limits}. Default \code{FALSE}.}
 
-\item{value_labels}{If \code{TRUE}, add \code{\link[ggplot2:geom_text]{ggplot2::geom_text()}} value
-labels using \code{y}. With \code{position = "dodge"} they stand inside the bar at
-its start, all at the same distance from it. In a vertical chart the text
-is written upwards, along the bar. A bar shorter than its text leaves
-part of it outside the bar. With \code{"stack"} and \code{"fill"} they stand in the
-middle of each part.}
-
-\item{value_labels_text}{Optional column (tidy eval) that \code{value_labels}
-prints instead of \code{y}, such as the number of persons in a bar that is
-as long as their share. Numbers are written in the style of the figure;
-text is printed as it is. \code{NULL} (default) prints \code{y}.}
+\item{value_labels}{Optional column (tidy eval) printed inside the bars as
+\code{\link[ggplot2:geom_text]{ggplot2::geom_text()}} labels. Use \code{value_labels = y} to print the
+values of \code{y}, or another column, such as the number of persons in a bar
+that is as long as their share. Numbers are written in the style of the
+figure, text is printed as it is. \code{NULL} (default) prints no labels. With
+\code{position = "dodge"} they stand inside the bar at its start, all at the
+same distance from it. In a vertical chart the text is written upwards,
+along the bar. A bar shorter than its text leaves part of it outside the
+bar. With \code{"stack"} and \code{"fill"} they stand in the middle of each part.}
 
 \item{value_labels_colour}{Colour of the value labels. Defaults to
 \code{"black"}; use \code{"white"} for labels at the base of dark bars.}

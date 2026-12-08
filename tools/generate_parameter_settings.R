@@ -26,7 +26,7 @@ column_examples <- c(
   sec_y   = "unemployment",
   extra_y  = "total",
   bar_end_label = "share",
-  value_labels_text = "number",
+  value_labels = "number",
   label   = "name",
   lower   = "lower_bound",
   upper   = "upper_bound",
@@ -202,10 +202,10 @@ descriptions <- c(
   value_crop = paste0(
     "TRUE cuts off the data outside the value limits, with a warning."
   ),
-  value_labels = "TRUE prints the value on each bar.",
-  value_labels_text = paste0(
-    "The column value_labels prints instead of the values of y. Numbers ",
-    "get the style of the figure, text is printed as it is."
+  value_labels = paste0(
+    "The column printed inside each bar, such as y itself or a column with ",
+    "numbers or text. Numbers get the style of the figure, text is printed ",
+    "as it is. Blank prints no labels."
   ),
   value_labels_colour = "The colour of the value labels.",
   bar_end_label = paste0(

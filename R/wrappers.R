@@ -1819,16 +1819,15 @@ cpb_forecast_label <- function(forecast_from, xvals, label, style = "dutch") {
 #'   outermost break, evenly spaced breaks are extended outward in
 #'   their own step until they cover it, so the axis still ends on a
 #'   labelled gridline and no value is hidden.
-#' @param value_labels If `TRUE`, add [ggplot2::geom_text()] value
-#'   labels using `y`. With `position = "dodge"` they stand inside the bar at
-#'   its start, all at the same distance from it. In a vertical chart the text
-#'   is written upwards, along the bar. A bar shorter than its text leaves
-#'   part of it outside the bar. With `"stack"` and `"fill"` they stand in the
-#'   middle of each part.
-#' @param value_labels_text Optional column (tidy eval) that `value_labels`
-#'   prints instead of `y`, such as the number of persons in a bar that is
-#'   as long as their share. Numbers are written in the style of the figure;
-#'   text is printed as it is. `NULL` (default) prints `y`.
+#' @param value_labels Optional column (tidy eval) printed inside the bars as
+#'   [ggplot2::geom_text()] labels. Use `value_labels = y` to print the
+#'   values of `y`, or another column, such as the number of persons in a bar
+#'   that is as long as their share. Numbers are written in the style of the
+#'   figure, text is printed as it is. `NULL` (default) prints no labels. With
+#'   `position = "dodge"` they stand inside the bar at its start, all at the
+#'   same distance from it. In a vertical chart the text is written upwards,
+#'   along the bar. A bar shorter than its text leaves part of it outside the
+#'   bar. With `"stack"` and `"fill"` they stand in the middle of each part.
 #' @param value_labels_colour Colour of the value labels. Defaults to
 #'   `"black"`; use `"white"` for labels at the base of dark bars.
 #' @param bar_end_label Optional column (tidy eval) printed in bold at the end
@@ -1944,8 +1943,7 @@ cpb_col <- function(data, x, y, fill = NULL,
                     value_breaks = NULL,
                     value_limits = NULL,
                     value_crop = FALSE,
-                    value_labels = FALSE,
-                    value_labels_text = NULL,
+                    value_labels = NULL,
                     value_labels_colour = "black",
                     bar_end_label = NULL,
                     bar_end_label_symbol = c("none", "%", "\u20ac"),
@@ -1999,7 +1997,12 @@ cpb_col <- function(data, x, y, fill = NULL,
   sec_y <- rlang::enquo(sec_y)
   extra_y <- rlang::enquo(extra_y)
   bar_end_label <- rlang::enquo(bar_end_label)
-  value_labels_text <- rlang::enquo(value_labels_text)
+  value_labels <- rlang::enquo(value_labels)
+  if (is.logical(rlang::quo_get_expr(value_labels))) {
+    stop("`value_labels` is a column, such as `value_labels = y`, not TRUE or ",
+         "FALSE. Leave it out for no labels.", call. = FALSE)
+  }
+  has_value_labels <- !rlang::quo_is_null(value_labels)
   has_bar_end_label <- !rlang::quo_is_null(bar_end_label)
   has_line <- !rlang::quo_is_null(extra_y)
   has_fill <- !rlang::quo_is_null(fill)
@@ -2337,18 +2340,14 @@ cpb_col <- function(data, x, y, fill = NULL,
   # the end label holds a comma and a percent sign, so it sits a little lower
   bar_end_vjust <- 0.42
 
-  if (isTRUE(value_labels)) {
+  if (has_value_labels) {
     # numbers in the style of the figure; text (or a factor) as it is
     number_label <- label_number_nl(style = style)
     value_label <- function(v) {
       if (is.numeric(v)) number_label(v) else as.character(v)
     }
-    # the number printed in the bar: y, unless value_labels_text names another
-    label_y <- if (rlang::quo_is_null(value_labels_text)) {
-      y
-    } else {
-      value_labels_text
-    }
+    # the column printed in the bar
+    label_y <- value_labels
     if (position == "dodge") {
       # inside the bar, at its base. The gap to the base is a share of the
       # value axis. A vertical axis is shorter on the page than a horizontal
