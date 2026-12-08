@@ -11,13 +11,9 @@ cpb_page_height_cm   <- c(half = 7.5, full = 7.5, small = 6.8)
 cpb_labels_margin_cm <- 0.45
 cpb_margin_east_cm   <- 0.635 # figure edge to the plot area, on the right
 # tick labels to the plot area: 1.5% of the figure width. The category
-# labels of a horizontal chart have no ticks to stand clear of them and stand
-# further out, at a fixed distance. The bold group names must end where the
-# labels do (cpb_group_headings_h())
-cpb_horizontal_lab_gap_cm <- 0.15
-cpb_y_lab_gap_cm <- function(width_cm, horizontal = FALSE) {
-  if (horizontal) cpb_horizontal_lab_gap_cm else 0.015 * width_cm
-}
+# labels of a horizontal chart stand as far from the plot area, and so do the
+# bold group names (cpb_group_headings_h())
+cpb_y_lab_gap_cm <- function(width_cm) 0.015 * width_cm
 
 # The bold group names of a horizontal chart end at the same place as the
 # category labels: at the plot area, less the gap in cm. Each name is a text
@@ -25,16 +21,19 @@ cpb_y_lab_gap_cm <- function(width_cm, horizontal = FALSE) {
 # a number of spaces in the text.
 # @noRd
 cpb_group_headings_h <- function(pos, labels) {
+  # the gap is that of a half page. cpb_scale_y_lab_gap() sets it for the
+  # width the figure is drawn at, which it finds by the mark on the grob
+  gap_cm <- cpb_y_lab_gap_cm(cpb_page_width_cm[["half"]])
   lapply(seq_along(pos), function(i) {
-    ggplot2::annotation_custom(
-      grid::textGrob(
-        labels[i], x = grid::unit(0, "npc") - grid::unit(cpb_horizontal_lab_gap_cm, "cm"),
-        hjust = 1, vjust = 0.5,
-        gp = grid::gpar(fontface = "bold", fontsize = cpb_font_pt,
-                        fontfamily = cpb_font_family())
-      ),
-      xmin = pos[i], xmax = pos[i], ymin = -Inf, ymax = Inf
+    grob <- grid::textGrob(
+      labels[i], x = grid::unit(0, "npc") - grid::unit(gap_cm, "cm"),
+      hjust = 1, vjust = 0.5,
+      gp = grid::gpar(fontface = "bold", fontsize = cpb_font_pt,
+                      fontfamily = cpb_font_family())
     )
+    attr(grob, "cpb_heading") <- TRUE
+    ggplot2::annotation_custom(grob, xmin = pos[i], xmax = pos[i],
+                               ymin = -Inf, ymax = Inf)
   })
 }
 

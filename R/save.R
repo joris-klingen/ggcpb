@@ -145,26 +145,28 @@ cpb_scale_y_lab_gap <- function(plot, width_cm) {
   if (!inherits(el, "element_text") || length(el$margin) != 4) return(plot)
   have <- grid::convertWidth(el$margin[2], "cm", valueOnly = TRUE)
   half <- cpb_page_width_cm[["half"]]
-  # the gap of theme_cpb(): the usual one, or the wider one of the category
-  # labels of a horizontal chart
-  horizontal <- NA
-  for (h in c(FALSE, TRUE)) {
-    if (isTRUE(all.equal(have, cpb_y_lab_gap_cm(half, horizontal = h)))) {
-      horizontal <- h
-    }
-  }
-  if (is.na(horizontal)) return(plot)
-  gap_cm <- cpb_y_lab_gap_cm(width_cm, horizontal = horizontal)
-  other_cm <- cpb_y_lab_gap_cm(width_cm)
+  if (!isTRUE(all.equal(have, cpb_y_lab_gap_cm(half)))) return(plot)
+  gap_cm <- cpb_y_lab_gap_cm(width_cm)
   # room kept for a group name wider than the category labels
   left_cm <- grid::convertWidth(el$margin[4], "cm", valueOnly = TRUE)
+  # the bold group names of a horizontal chart end where the labels do
+  for (k in seq_along(plot$layers)) {
+    layer <- plot$layers[[k]]
+    grob <- layer$geom_params$grob
+    if (inherits(layer$geom, "GeomCustomAnn") && isTRUE(attr(grob, "cpb_heading"))) {
+      grob$x <- grid::unit(0, "npc") - grid::unit(gap_cm, "cm")
+      params <- layer$geom_params
+      params$grob <- grob
+      plot$layers[[k]] <- ggplot2::ggproto(NULL, layer, geom_params = params)
+    }
+  }
   plot + ggplot2::theme(
     axis.text.y.left  = ggplot2::element_text(
       margin = ggplot2::margin(r = gap_cm, l = left_cm, unit = "cm"),
       inherit.blank = TRUE
     ),
     axis.text.y.right = ggplot2::element_text(
-      margin = ggplot2::margin(l = other_cm, unit = "cm"), inherit.blank = TRUE
+      margin = ggplot2::margin(l = gap_cm, unit = "cm"), inherit.blank = TRUE
     )
   )
 }

@@ -56,8 +56,8 @@ labelled breaks.}
 when \code{orientation = "vertical"}, the y-axis when \code{"horizontal"}), with
 the axis line they hang from. \code{NULL} (default) draws them in a vertical
 chart and leaves them out of a horizontal one, which keeps the axis
-line and puts its category labels further from it. \code{TRUE} draws them in
-both, \code{FALSE} draws neither ticks nor axis line.}
+line. \code{TRUE} draws them in both, \code{FALSE} draws neither ticks nor axis
+line.}
 
 \item{flush_legend}{If \code{TRUE} (default), anchor the legend to the
 left edge of the full plot area (\code{legend.location = "plot"} plus

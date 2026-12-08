@@ -3304,3 +3304,15 @@ test_that("cpb_boxplot_extended keeps one colour for the groups by default", {
   # a palette of your own colours the groups, the default does not
   expect_lt(length(fills(one)), length(fills(two)))
 })
+
+test_that("the group names of a horizontal chart follow the label gap of the page", {
+  d <- data.frame(g = rep(c("Nederland", "Zweden"), each = 2),
+                  j = rep(c("2023", "2024"), 2), y = 1:4)
+  p <- cpb_col(d, x = j, y = y, group = g, orientation = "horizontal")
+  gap <- function(x) {
+    grob <- heading_grobs(x)[[1]]
+    -grid::convertX(grob$x, "cm", valueOnly = TRUE)
+  }
+  expect_equal(gap(p), 0.015 * 7.5)
+  expect_equal(gap(cpb_scale_y_lab_gap(p, 15.5)), 0.015 * 15.5)
+})

@@ -51,8 +51,8 @@
 #'   when `orientation = "vertical"`, the y-axis when `"horizontal"`), with
 #'   the axis line they hang from. `NULL` (default) draws them in a vertical
 #'   chart and leaves them out of a horizontal one, which keeps the axis
-#'   line and puts its category labels further from it. `TRUE` draws them in
-#'   both, `FALSE` draws neither ticks nor axis line.
+#'   line. `TRUE` draws them in both, `FALSE` draws neither ticks nor axis
+#'   line.
 #' @param flush_legend If `TRUE` (default), anchor the legend to the
 #'   left edge of the full plot area (`legend.location = "plot"` plus
 #'   a left justification) and stack its keys vertically -- the fixed
@@ -91,12 +91,6 @@ theme_cpb <- function(base_family = cpb_font_family(),
   # horizontal one only its axis line
   line_only <- is.null(ticks) && orientation == "horizontal"
   if (is.null(ticks)) ticks <- orientation == "vertical"
-  # the labels of a horizontal chart's category axis stand further out
-  # when there are no ticks to clear
-  wide_gap <- orientation == "horizontal" && !isTRUE(ticks)
-  y_gap <- function(width_cm) {
-    cpb_y_lab_gap_cm(width_cm, horizontal = wide_gap)
-  }
 
   value_axis <- if (orientation == "vertical") "y" else "x"
 
@@ -170,7 +164,7 @@ theme_cpb <- function(base_family = cpb_font_family(),
     # is the half-page value, save_cpb() sets it for the actual width.
     axis.text.y.left   = ggplot2::element_text(
       margin = ggplot2::margin(
-        r = y_gap(cpb_page_width_cm[["half"]]), unit = "cm"
+        r = cpb_y_lab_gap_cm(cpb_page_width_cm[["half"]]), unit = "cm"
       ),
       inherit.blank = TRUE
     ),
