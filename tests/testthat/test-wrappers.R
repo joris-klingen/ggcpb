@@ -596,8 +596,10 @@ test_that("a value axis narrower than the data is widened, never cropped", {
 
   # the same for cpb_line() with value_limits
   line_df <- data.frame(x = 1:5, y = c(1, 8, 3, -4, 2))
-  p_line <- expect_no_warning(cpb_line(line_df, x = x, y = y,
-                                       value_limits = c(0, 5)))
+  expect_message(
+    p_line <- cpb_line(line_df, x = x, y = y, value_limits = c(0, 5)),
+    "runs past `value_limits`"
+  )
   expect_equal(p_line$coordinates$clip, "off")
   yl <- ggplot2::ggplot_build(p_line)$layout$panel_params[[1]]$y.range
   expect_lte(yl[1], -4)
