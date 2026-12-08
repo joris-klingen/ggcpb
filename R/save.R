@@ -149,15 +149,18 @@ cpb_scale_y_lab_gap <- function(plot, width_cm) {
   gap_cm <- cpb_y_lab_gap_cm(width_cm)
   # room kept for a group name wider than the category labels
   left_cm <- grid::convertWidth(el$margin[4], "cm", valueOnly = TRUE)
-  # the bold group names of a horizontal chart end where the labels do
+  # the bold group names of a horizontal chart end where the labels do. Each
+  # name is a new layer with the same place and a grob with the new gap
   for (k in seq_along(plot$layers)) {
     layer <- plot$layers[[k]]
     grob <- layer$geom_params$grob
     if (inherits(layer$geom, "GeomCustomAnn") && isTRUE(attr(grob, "cpb_heading"))) {
       grob$x <- grid::unit(0, "npc") - grid::unit(gap_cm, "cm")
-      params <- layer$geom_params
-      params$grob <- grob
-      plot$layers[[k]] <- ggplot2::ggproto(NULL, layer, geom_params = params)
+      attr(grob, "cpb_heading") <- TRUE
+      plot$layers[[k]] <- ggplot2::annotation_custom(
+        grob, xmin = layer$geom_params$xmin, xmax = layer$geom_params$xmax,
+        ymin = layer$geom_params$ymin, ymax = layer$geom_params$ymax
+      )
     }
   }
   plot + ggplot2::theme(

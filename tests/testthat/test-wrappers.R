@@ -3322,3 +3322,19 @@ test_that("the group names of a horizontal chart follow the label gap of the pag
   expect_equal(gap(p), 0.015 * 7.5)
   expect_equal(gap(cpb_scale_y_lab_gap(p, 15.5)), 0.015 * 15.5)
 })
+
+test_that("a horizontal grouped chart with text layers draws and saves", {
+  d <- data.frame(g = rep(c("Nederland", "Zweden"), each = 2),
+                  j = rep(c("2023", "2024"), 2), y = c(2.1, 2.4, 2.6, 2.2),
+                  n = c(172100, 197000, 114400, 124700))
+  p <- cpb_col(d, x = j, y = y, group = g, orientation = "horizontal",
+               bar_end_label = y, value_labels = n)
+  q <- cpb_scale_y_lab_gap(p, 7.5)
+  # the layers keep their kind and their order
+  kind <- function(x) vapply(x$layers, function(l) class(l$geom)[1], "")
+  expect_equal(kind(q), kind(p))
+  expect_no_error(ggplot2::ggplotGrob(q))
+  f <- withr::local_tempfile(fileext = ".png")
+  expect_no_error(suppressMessages(save_cpb(f, p)))
+  expect_true(file.exists(f))
+})
