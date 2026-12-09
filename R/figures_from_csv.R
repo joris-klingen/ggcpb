@@ -88,6 +88,22 @@ cpb_import_coerce <- function(value) {
   cpb_import_coerce_scalar(value)
 }
 
+# The text of a CSV file as UTF-8. Excel saves "CSV UTF-8" with a byte order
+# mark, which is removed, and a plain "CSV" on Windows in Windows-1252, which
+# is converted, so a euro sign or an accent reads the same either way.
+# @noRd
+cpb_import_text <- function(path) {
+  bytes <- readBin(path, "raw", file.size(path))
+  bom <- as.raw(c(0xef, 0xbb, 0xbf))
+  if (length(bytes) >= 3 && identical(bytes[1:3], bom)) bytes <- bytes[-(1:3)]
+  text <- rawToChar(bytes)
+  Encoding(text) <- "UTF-8"
+  if (!validUTF8(text)) {
+    text <- iconv(text, from = "windows-1252", to = "UTF-8")
+  }
+  text
+}
+
 # A one-line hint appended to an error when a CSV reads as suspiciously
 # few columns for `sep`: peeks the file's own first non-blank line and
 # checks whether one of the *other* common separators would have split
@@ -99,8 +115,10 @@ cpb_import_coerce <- function(value) {
 # no other candidate does better, so the caller's own error stands on
 # its own.
 cpb_import_sep_hint <- function(path, sep, actual_cols) {
-  first_line <- tryCatch(readLines(path, n = 1, warn = FALSE),
-                         error = function(e) "")
+  first_line <- tryCatch(
+    readLines(textConnection(cpb_import_text(path)), n = 1, warn = FALSE),
+    error = function(e) ""
+  )
   if (!length(first_line) || !nzchar(first_line)) {
     return("")
   }
@@ -132,7 +150,7 @@ cpb_import_sep_hint <- function(path, sep, actual_cols) {
 # message that names the actual, likely cause instead.
 cpb_import_read_data <- function(path, sep) {
   data_df <- tryCatch(
-    utils::read.csv(path, check.names = FALSE,
+    utils::read.csv(text = cpb_import_text(path), check.names = FALSE,
                     stringsAsFactors = FALSE, sep = sep),
     error = function(e) {
       stop("Could not read the dataset (", conditionMessage(e),
@@ -214,8 +232,9 @@ cpb_import_read_params <- function(params_csv, sep) {
       call. = FALSE
     )
   }
+  text <- tryCatch(cpb_import_text(params_csv), error = read_error)
   width <- tryCatch(
-    max(utils::count.fields(params_csv, sep = sep, quote = "\"",
+    max(utils::count.fields(textConnection(text), sep = sep, quote = "\"",
                             blank.lines.skip = TRUE), 0, na.rm = TRUE),
     error = read_error
   )
@@ -227,7 +246,7 @@ cpb_import_read_params <- function(params_csv, sep) {
     )
   }
   raw <- tryCatch(
-    utils::read.csv(params_csv,
+    utils::read.csv(text = text,
       header = FALSE, check.names = FALSE, stringsAsFactors = FALSE,
       sep = sep, fill = TRUE, col.names = paste0("V", seq_len(width))
     ),
@@ -612,7 +631,9 @@ cpb_import_write_log <- function(params_csv, data_dir, entries,
 #' @param params_csv Path to the parameters CSV (see Details). The datasets
 #'   are read from the `data` folder next to it, with
 #'   `read.csv(check.names = FALSE)`, so column names are kept exactly as
-#'   written (spaces and all).
+#'   written (spaces and all). Both CSVs may be saved by Excel as "CSV
+#'   UTF-8" or as plain "CSV" (Windows-1252), so a euro sign or an accent
+#'   reads the same either way.
 #' @param sep Field separator for both CSVs; defaults to `,`.
 #' @param ... Optional overrides applied to every figure, taking
 #'   priority over `params_csv` -- actual R values (not CSV strings),

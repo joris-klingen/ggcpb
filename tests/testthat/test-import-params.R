@@ -227,3 +227,25 @@ test_that("the reference takes the save defaults from save_cpb()", {
     c("half", "", "report", "300", "TRUE")
   )
 })
+
+test_that("a CSV from Excel in Windows-1252 or with a byte order mark reads", {
+  dir <- withr::local_tempdir()
+  dir.create(file.path(dir, "data"))
+  # \x80 is the euro sign and \xe8 the e with a grave accent in Windows-1252
+  writeBin(charToRaw("jaar,regio,waarde\n2020,Li\xe8ge,1\n2021,Li\xe8ge,2\n"),
+           file.path(dir, "data", "data.csv"))
+  writeBin(charToRaw(paste0(
+    "plot_type,col\nx,jaar\ny,waarde\nfill,regio\nbar_end_label,waarde\n",
+    "bar_end_label_symbol,\x80\n"
+  )), file.path(dir, "cp1252.csv"))
+  p <- suppressMessages(figures_from_csv(file.path(dir, "cp1252.csv")))
+  labels <- unlist(lapply(ggplot2::ggplot_build(p)$data, function(l) l$label))
+  expect_true(all(startsWith(labels, "€")))
+  expect_equal(unique(as.character(p$data$regio)), "Liège")
+
+  bom <- as.raw(c(0xef, 0xbb, 0xbf))
+  writeBin(c(bom, charToRaw("plot_type,col\nx,jaar\ny,waarde\n")),
+           file.path(dir, "bom.csv"))
+  expect_s3_class(suppressMessages(figures_from_csv(file.path(dir, "bom.csv"))),
+                  "ggplot")
+})

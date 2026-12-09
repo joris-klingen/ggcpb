@@ -10,7 +10,9 @@ figures_from_csv(params_csv, sep = ",", ..., simplify = TRUE)
 \item{params_csv}{Path to the parameters CSV (see Details). The datasets
 are read from the \code{data} folder next to it, with
 \code{read.csv(check.names = FALSE)}, so column names are kept exactly as
-written (spaces and all).}
+written (spaces and all). Both CSVs may be saved by Excel as "CSV
+UTF-8" or as plain "CSV" (Windows-1252), so a euro sign or an accent
+reads the same either way.}
 
 \item{sep}{Field separator for both CSVs; defaults to \verb{,}.}
 
