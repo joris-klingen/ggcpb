@@ -1,22 +1,16 @@
-# Regenerates the parameter reference.
+# The parameter reference behind Table A1 of the Excel vignette.
 #
-# Regenerates inst/extdata/parameter_settings.csv from the cpb_*()
-# wrappers' own formals(), so the reference file can never silently
-# drift out of sync with the actual functions the way a hand-maintained
-# copy eventually does. Run by hand after changing a wrapper's
-# arguments:
-#   Rscript tools/generate_parameter_settings.R
-
-devtools::load_all(quiet = TRUE)
-
-plot_types <- names(cpb_import_col_args)
+# The reference is built from the formals of the cpb_*() wrappers plus the
+# texts below, so it follows every change of an argument. The texts are kept
+# once per parameter name, because the same name means the same thing in
+# every plot type that has it.
 
 # Shown for a "column" kind parameter with no example of its own
 # below: always a plausible, generic column name, since the real one
 # depends entirely on the dataset. Keyed by parameter name, not
 # plot_type + parameter, since the same name (x, fill, sec_y, ...)
 # means the same thing across every wrapper that has it.
-column_examples <- c(
+param_ref_column_examples <- c(
   x       = "year",
   y       = "purchasing_power",
   fill    = "group",
@@ -48,7 +42,7 @@ column_examples <- c(
 # parameter with a real default (a number, TRUE/FALSE, or a set of
 # named choices) needs no entry here -- its own default already is a
 # valid example, and is used as one automatically below.
-literal_examples <- c(
+param_ref_literal_examples <- c(
   title            = "Title of the figure",
   subtitle         = "subtitle (replaces the default unit above the figure)",
   xlab             = "unit below the x-axis",
@@ -99,8 +93,8 @@ literal_examples <- c(
 )
 
 # A short description per parameter, in plain language. Every parameter
-# of every plot type needs one (the script stops when one is missing).
-descriptions <- c(
+# of every plot type needs one (the function stops when one is missing).
+param_ref_descriptions <- c(
   data = paste0(
     "Excel workflow: CSV file in the data folder. Leave blank for ",
     "data.csv. Write a;b for one figure per dataset."
@@ -355,7 +349,7 @@ descriptions <- c(
 # The values to choose from, for a parameter that takes a few words. Shown
 # as the example. A parameter that is a function argument with several
 # choices (position, orientation, ...) gets its choices from the formals.
-choices <- list(
+param_ref_choices <- list(
   page = c("half", "full", "small"),
   preset = c("report", "presentation", "map"),
   cut_labels = c("number", "euro", "pct"),
@@ -369,7 +363,7 @@ choices <- list(
 )
 
 # `a`, `b` or `c`
-choice_text <- function(x) {
+param_ref_choice_text <- function(x) {
   q <- paste0("`", x, "`")
   if (length(x) == 1) return(q)
   paste0(paste(q[-length(q)], collapse = ", "), " or ", q[length(q)])
@@ -377,15 +371,17 @@ choice_text <- function(x) {
 
 # Parameters read by the import itself, the same for every plot type:
 # how the figure is saved, and the classes of `cut`.
-import_rows <- data.frame(
+param_ref_import_rows <- data.frame(
   param = c("page", "height", "preset", "dpi", "lock", "cut", "cut_labels"),
   default = c("half", "", "report", "300", "TRUE", "", "number"),
-  example = c(choice_text(choices$page), "10", choice_text(choices$preset),
-              "800", "FALSE", "0;20;40;Inf", choice_text(choices$cut_labels)),
+  example = c(param_ref_choice_text(param_ref_choices$page), "10",
+              param_ref_choice_text(param_ref_choices$preset), "800", "FALSE",
+              "0;20;40;Inf",
+              param_ref_choice_text(param_ref_choices$cut_labels)),
   stringsAsFactors = FALSE
 )
 
-fmt_default <- function(val) {
+param_ref_default <- function(val) {
   if (is.symbol(val) && identical(as.character(val), "")) {
     return(list(kind = "required", text = "(required)", is_blank = FALSE))
   }
@@ -413,70 +409,70 @@ fmt_default <- function(val) {
   list(kind = "literal", text = text, is_blank = !nzchar(text))
 }
 
-rows <- list()
-for (pt in plot_types) {
-  fn <- get(paste0("cpb_", pt), mode = "function")
-  f <- formals(fn)
-  col_args <- cpb_import_col_args[[pt]]
-  for (nm in names(f)) {
-    if (nm == "...") next
-    if (nm == "data") {
-      # in a CSV `data` is not the data frame but the dataset file name(s)
-      # inside the data folder, so it is a literal here
+
+# One row per plot type and parameter, with the columns plot_type, param,
+# kind, default, example and description.
+parameter_reference <- function() {
+  plot_types <- names(cpb_import_col_args)
+  rows <- list()
+  for (pt in plot_types) {
+    fn <- get(paste0("cpb_", pt), mode = "function")
+    f <- formals(fn)
+    col_args <- cpb_import_col_args[[pt]]
+    for (nm in names(f)) {
+      if (nm == "...") next
+      if (nm == "data") {
+        # in a CSV `data` is not the data frame but the dataset file name(s)
+        # inside the data folder, so it is a literal here
+        rows[[length(rows) + 1]] <- data.frame(
+          plot_type = pt, param = "data", kind = "literal",
+          default = "data", example = "koopkracht",
+          description = unname(param_ref_descriptions["data"]),
+          stringsAsFactors = FALSE
+        )
+        rows[[length(rows) + 1]] <- data.frame(
+          plot_type = pt, param_ref_import_rows[, "param", drop = FALSE],
+          kind = "literal", param_ref_import_rows[, c("default", "example")],
+          description = unname(
+            param_ref_descriptions[param_ref_import_rows$param]
+          ),
+          stringsAsFactors = FALSE
+        )
+        next
+      }
+      is_column <- nm %in% col_args
+      default <- param_ref_default(f[[nm]])
+
+      own_choices <- if (!is.null(default$choices)) default$choices else
+        param_ref_choices[[nm]]
+      example <- if (is_column) {
+        unname(param_ref_column_examples[nm])
+      } else if (!is.null(own_choices)) {
+        param_ref_choice_text(own_choices)
+      } else if (default$kind %in% c("literal", "enum") && !default$is_blank) {
+        default$text
+      } else {
+        unname(param_ref_literal_examples[nm])
+      }
+      if (is.na(example)) example <- ""
+
       rows[[length(rows) + 1]] <- data.frame(
-        plot_type = pt, param = "data", kind = "literal",
-        default = "data", example = "koopkracht",
-        description = unname(descriptions["data"]),
+        plot_type = pt, param = nm,
+        kind = if (is_column) "column (from dataset)" else "literal",
+        default = default$text, example = example,
+        description = unname(param_ref_descriptions[nm]),
         stringsAsFactors = FALSE
       )
-      rows[[length(rows) + 1]] <- data.frame(
-        plot_type = pt, import_rows[, "param", drop = FALSE],
-        kind = "literal", import_rows[, c("default", "example")],
-        description = unname(descriptions[import_rows$param]),
-        stringsAsFactors = FALSE
-      )
-      next
     }
-    is_column <- nm %in% col_args
-    default <- fmt_default(f[[nm]])
-
-    own_choices <- if (!is.null(default$choices)) default$choices else
-      choices[[nm]]
-    example <- if (is_column) {
-      unname(column_examples[nm])
-    } else if (!is.null(own_choices)) {
-      choice_text(own_choices)
-    } else if (default$kind %in% c("literal", "enum") && !default$is_blank) {
-      default$text
-    } else {
-      unname(literal_examples[nm])
-    }
-    if (is.na(example)) example <- ""
-
-    rows[[length(rows) + 1]] <- data.frame(
-      plot_type = pt, param = nm,
-      kind = if (is_column) "column (from dataset)" else "literal",
-      default = default$text, example = example,
-      description = unname(descriptions[nm]),
-      stringsAsFactors = FALSE
-    )
   }
-}
 
-out <- do.call(rbind, rows)
-no_description <- unique(out$param[is.na(out$description)])
-if (length(no_description)) {
-  stop("No description for: ", paste(no_description, collapse = ", "),
-       " (add them to `descriptions` in this script).", call. = FALSE)
-}
-write.csv(out, "inst/extdata/parameter_settings.csv", row.names = FALSE)
-cat("Wrote inst/extdata/parameter_settings.csv (", nrow(out),
-    " rows).\n", sep = "")
-
-missing_example <- out[!nzchar(out$example),
-                       c("plot_type", "param", "kind", "default")]
-if (nrow(missing_example)) {
-  cat("\nNo example value for these (add one to column_examples or ",
-      "literal_examples in this script):\n", sep = "")
-  print(missing_example, row.names = FALSE)
+  out <- do.call(rbind, rows)
+  no_description <- unique(out$param[is.na(out$description)])
+  if (length(no_description)) {
+    stop("No description for: ", paste(no_description, collapse = ", "),
+         " (add them to `param_ref_descriptions` in ",
+         "R/parameter_reference.R).",
+         call. = FALSE)
+  }
+  out
 }

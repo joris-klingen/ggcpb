@@ -348,10 +348,7 @@ and a short description. A default that differs per plot type is followed by
 the plot types it holds for.
 
 ```{r params-ref-table, echo = FALSE, results = "asis"}
-ref <- read.csv(
-  system.file("extdata", "parameter_settings.csv", package = "ggcpb"),
-  stringsAsFactors = FALSE
-)
+ref <- ggcpb:::parameter_reference()
 # area is not shown on purpose, but it still works in params.csv
 ref <- ref[ref$plot_type != "area", ]
 types <- unique(ref$plot_type)

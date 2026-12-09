@@ -203,10 +203,7 @@ test_that("generate_figures_with_excel saves the others when one fails", {
 })
 
 test_that("the parameter reference lists every argument of every plot type", {
-  ref <- utils::read.csv(
-    system.file("extdata", "parameter_settings.csv", package = "ggcpb"),
-    stringsAsFactors = FALSE
-  )
+  ref <- parameter_reference()
   for (pt in names(cpb_import_col_args)) {
     args <- setdiff(names(formals(get(paste0("cpb_", pt)))), "...")
     listed <- ref$param[ref$plot_type == pt]

@@ -110,8 +110,8 @@ console may not be visible or stderr may be discarded) still leaves
 a record of what happened.
 
 For a full reference of every \code{plot_type}'s own parameters (column
-reference or literal, and its default), see
-\code{system.file("extdata", "parameter_settings.csv", package = "ggcpb")}.
+reference or literal, and its default), see Table A1 in the vignette
+\code{generate_figures_with_excel}.
 }
 \examples{
 \dontrun{

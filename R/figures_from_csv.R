@@ -606,8 +606,8 @@ cpb_import_write_log <- function(params_csv, data_dir, entries,
 #' a record of what happened.
 #'
 #' For a full reference of every `plot_type`'s own parameters (column
-#' reference or literal, and its default), see
-#' `system.file("extdata", "parameter_settings.csv", package = "ggcpb")`.
+#' reference or literal, and its default), see Table A1 in the vignette
+#' `generate_figures_with_excel`.
 #'
 #' @param params_csv Path to the parameters CSV (see Details). The datasets
 #'   are read from the `data` folder next to it, with
