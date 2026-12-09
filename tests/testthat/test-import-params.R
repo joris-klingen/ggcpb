@@ -211,3 +211,9 @@ test_that("the parameter reference lists every argument of every plot type", {
                                       "cut_labels")), args)
   }
 })
+
+test_that("every parameter in the reference has a description and an example", {
+  ref <- parameter_reference()
+  expect_equal(ref$param[!nzchar(ref$description)], character(0))
+  expect_equal(ref$param[!nzchar(ref$example)], character(0))
+})

@@ -75,6 +75,7 @@ param_ref_literal_examples <- c(
   box_labels       = "TRUE",
   dot_labels       = "p5:bottom 5%;p95:top 5%",
   zeroline         = "TRUE",
+  ticks            = "TRUE",
   colour_index     = "`2;6`, `siren;cold_turkey`, `continuous`",
   x_labels         = "`euro`, `number`, `pct` or labels such as `a;b;c`",
   sec_axis_labels  = "`pct`, `number`, `euro` or labels such as `a;b;c`",
