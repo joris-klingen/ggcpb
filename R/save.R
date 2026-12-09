@@ -5,14 +5,15 @@
 # a "presentation" preset and can always be overridden explicitly.
 
 # Draws a wrapper's plot the way save_cpb() lays it out (see
-# cpb_print_exact()). Two things can only be exact in a saved file,
-# because they set the size of the figure itself: a cpb_donut() ring
-# pinned with panel_size, and the height of a cpb_map(). For those a
-# warning says the printed figure is an approximation.
+# cpb_print_exact()). Three things are exact only in a saved file. Two of
+# them set the size of the figure itself: a cpb_donut() ring pinned with
+# panel_size, and the height of a cpb_map(). The third is the caption of
+# the secondary axis (sec_ylab), which print() places approximately when
+# the figure has no row for it (see cpb_print_exact()). For these a warning
+# says the printed figure is an approximation.
 #
-# The warning is given once per session for each such feature. Those
-# attributes are set on every donut and map, so warning on every print
-# would fire on normal use.
+# The warning is given once per session for each such feature, because
+# every donut and map carries these attributes.
 #' @export
 print.cpb_plot <- function(x, newpage = is.null(vp), vp = NULL, ...) {
   draw_error <- NULL
