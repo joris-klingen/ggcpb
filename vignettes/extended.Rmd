@@ -958,7 +958,7 @@ repro("cpb_map", "map-provinces", "code-map-provinces")
 # Legend spacing
 
 The room for a legend below the plot area is set with `legend_spacing`. The
-default, `standard`, is the layout of nicerplot: the plot area ends 2.3 cm
+default is `standard`: the plot area ends 2.3 cm
 above the bottom edge of the figure, whatever the number of legend rows.
 `compact` takes less room: 1.6 cm for a legend of one or two rows and 1.8 cm
 for three rows. A legend has at most three rows. Two rows keep a compact
@@ -1036,7 +1036,7 @@ ptab(plot_type = "col", data = "legend-spacing-total", title = "Banen totaal",
 <span class="repro-title">**How to reproduce these figures:**</span> copy
 `params.csv`, `generate_plot.bat` and the folder `data` with
 `legend-spacing.csv` and `legend-spacing-total.csv` to a personal folder. In
-R, follow the example code in [section 7.15](#code-legend-spacing).
+R, follow the [example code](#code-legend-spacing).
 
 # More possibilities in R
 

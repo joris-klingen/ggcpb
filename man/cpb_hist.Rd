@@ -142,8 +142,8 @@ passed to \code{guide_legend(nrow = )}. Combine with \code{legend_ncol} to
 pin both dimensions of the grid at once. \code{NULL} (default) keeps
 the house 3 rows.}
 
-\item{legend_spacing}{Room for a bottom legend. \code{"standard"} (default)
-follows nicerplot's defaults: the plot area 2.3 cm above the
+\item{legend_spacing}{Room for a bottom legend. \code{"standard"} (default):
+the plot area 2.3 cm above the
 figure's bottom edge, the first legend row centred 1.3 cm above that
 edge, rows 0.315 cm apart. \code{"compact"} takes less room, as in the
 publication "Zicht op zzp'ers" (2025): the first legend row 0.8 cm

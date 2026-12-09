@@ -1869,8 +1869,8 @@ cpb_forecast_label <- function(forecast_from, xvals, label, style = "dutch") {
 #'   passed to `guide_legend(nrow = )`. Combine with `legend_ncol` to
 #'   pin both dimensions of the grid at once. `NULL` (default) keeps
 #'   the house 3 rows.
-#' @param legend_spacing Room for a bottom legend. `"standard"` (default)
-#'   follows nicerplot's defaults: the plot area 2.3 cm above the
+#' @param legend_spacing Room for a bottom legend. `"standard"` (default):
+#'   the plot area 2.3 cm above the
 #'   figure's bottom edge, the first legend row centred 1.3 cm above that
 #'   edge, rows 0.315 cm apart. `"compact"` takes less room, as in the
 #'   publication "Zicht op zzp'ers" (2025): the first legend row 0.8 cm

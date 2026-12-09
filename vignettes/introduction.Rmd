@@ -1023,8 +1023,10 @@ This is how you make an exception.
 | legend | filled-empty | | | none |
 | page | full | | half | |
 | dpi | 600 | | | |
+| legend_spacing | compact | | | |
 
-All three figures are English and saved at 600 dpi. Figures a and b have the
+All three figures are English, saved at 600 dpi and have the compact room
+for the legend. Figures a and b have the
 legend `filled-empty`. Figure c has no legend. Figure b is saved on a half
 page and the others on a full page.
 

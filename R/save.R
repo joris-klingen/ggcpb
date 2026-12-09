@@ -573,8 +573,8 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
   }
   # x tick labels taller than one line (wrapped, rotated) push the
   # x-title down by their extra height, and the legend as far as it
-  # takes to keep 0.18 cm between the labels and the legend keys, as in
-  # nicerplot. The plot area moves up by as much as the legend moves down.
+  # takes to keep 0.18 cm between the labels and the legend keys. 
+  # The plot area moves up by as much as the legend moves down.
   axis_rows <- below[kept & !strips & below != last]
   axis_h <- if (length(axis_rows)) sum(g$heights[axis_rows]) else cm(0)
   xlab_shift <- max(cm(0), axis_h - cm(cpb_x_lab_line_cm))

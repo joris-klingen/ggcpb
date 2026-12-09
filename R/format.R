@@ -92,7 +92,7 @@ cpb_legend_column_cm     <- 0.375 # between two legend columns
 cpb_legend_per_column    <- 3     # legend items per column, at most
 
 # The legend spacing, chosen with a wrapper's `legend_spacing`:
-# - "standard" (default), the defaults of nicerplot: a fixed 2.3 cm
+# - "standard" (default): a fixed 2.3 cm
 #   below the plot area, the first legend row centred 1.3 cm above the
 #   bottom edge (legend_y), rows 0.315 cm apart, 3 per column; 1.25 cm
 #   without a legend.
