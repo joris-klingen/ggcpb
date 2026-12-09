@@ -206,6 +206,8 @@ cpb_donut(data = df, fill = group, y = share)
 cpb_scatter(data = df, x = income, y = spending)
 # Histogram
 cpb_hist(data = df, x = duration)
+# Fan chart
+cpb_fan(data = df, x = year, y = value, lower = c(p5, p20), upper = c(p95, p80))
 # Map
 cpb_map(data = df, region = code, value = share)
 ```
@@ -766,6 +768,56 @@ ptab(plot_type = "hist", title = "Verdeling van de duur",
 repro("cpb_hist", "hist", "code-hist")
 ```
 
+## Fan chart
+
+A fan chart shows a forecast with its uncertainty. `lower` and `upper` take
+the bounds of the bands, from the widest band to the narrowest. In Excel the
+columns are separated by a semicolon, such as `p5;p20;p35`. The bands start in
+the last year of the realisation, where they are as wide as the line. In
+the data they are empty before that year.
+
+```{r data-fan}
+inflatie <- tibble(
+  jaar     = 2018:2027,
+  inflatie = c(1.6, 2.7, 1.1, 2.8, 11.6, 4.1, 3.2, 2.9, 2.4, 2.1),
+  p5  = c(rep(NA, 5), 4.1, 1.6, 0.6, 0.0, -0.4),
+  p20 = c(rep(NA, 5), 4.1, 2.4, 1.7, 1.2, 0.8),
+  p35 = c(rep(NA, 5), 4.1, 2.9, 2.5, 2.0, 1.7),
+  p65 = c(rep(NA, 5), 4.1, 3.5, 3.3, 2.8, 2.5),
+  p80 = c(rep(NA, 5), 4.1, 4.0, 4.1, 3.6, 3.4),
+  p95 = c(rep(NA, 5), 4.1, 4.8, 5.2, 4.8, 4.6)
+)
+```
+
+::: {.figrow}
+
+```{r fan}
+cpb_fan(inflatie, x = jaar, y = inflatie,
+        lower = c(p5, p20, p35), upper = c(p95, p80, p65),
+        band_labels = c("5-95ste percentiel", "20-80ste percentiel",
+                        "35-65ste percentiel"),
+        title = "Inflatie", ylab = "mutatie in %")
+```
+
+<div>
+
+#### Relevant parameters {-}
+
+```{r par-fan}
+ptab(plot_type = "fan", title = "Inflatie", x = "jaar", y = "inflatie",
+     lower = "p5;p20;p35", upper = "p95;p80;p65",
+     band_labels = "5-95ste percentiel;20-80ste percentiel;35-65ste percentiel",
+     ylab = "mutatie in %")
+```
+
+</div>
+
+:::
+
+```{r, results = "asis"}
+repro("cpb_fan", "fan", "code-fan")
+```
+
 ## Facets
 
 Most functions take a `facet` column. The donut and the map do not. It splits the figure into one panel
@@ -1144,6 +1196,13 @@ options(ggcpb.style = "dutch") # style of the whole publication
 ## Histogram
 
 ```{r code-hist, ref.label = c("data-hist", "hist"), echo = TRUE, eval = FALSE}
+```
+
+<a id="code-fan"></a>
+
+## Fan chart
+
+```{r code-fan, ref.label = c("data-fan", "fan"), echo = TRUE, eval = FALSE}
 ```
 
 <a id="code-facets"></a>

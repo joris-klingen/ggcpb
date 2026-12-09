@@ -1,5 +1,6 @@
 # ggcpb 0.4.0
 
+* New function `cpb_fan()` draws a fan chart: a line with bands of uncertainty around a forecast, such as percentiles 5-95, 20-80 and 35-65. `lower` and `upper` take one column per band, from the widest band to the narrowest. In `params.csv` the plot type is `fan` and the columns are separated by a semicolon, such as `p5;p20;p35`.
 * The bold group names under the category labels of a vertical `cpb_col()` keep 0.18 cm clear of the legend, as wrapped category labels do. With category labels of two lines, or a larger `axis_text_size`, the plot area ends a little higher and the legend keeps its place. Before, the names could touch the legend.
 * The bold group names of `cpb_col()`, `cpb_box()` and `cpb_dot()` have the size of the category labels, `axis_text_size`. Before, they were always 7 points, so with `axis_text_size = 5` a name stood left of the title, and with `axis_text_size = 10` it overlapped the category labels of a vertical chart.
 * A message says when the data runs past `value_breaks` and the ticks are extended to cover it, as `value_limits` already did. Before, the axis was extended without a word. When the data also runs past `value_limits`, only the message about `value_limits` appears.
