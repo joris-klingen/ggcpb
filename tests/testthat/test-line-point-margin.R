@@ -45,9 +45,10 @@ test_that("value_limits narrower than the data widen the axis, no cropping", {
   # in their own step rather than the ends being hidden -- nothing is
   # cropped, so clip stays "off" and the markers sitting on the panel
   # edge still draw whole.
-  p <- expect_no_warning(
-    cpb_line(d, x = x, y = y, points = TRUE, value_limits = c(0, 3))
-  )
+  expect_no_warning(expect_message(
+    p <- cpb_line(d, x = x, y = y, points = TRUE, value_limits = c(0, 3)),
+    "runs past `value_limits`"
+  ))
   b <- ggplot2::ggplot_build(p)
   expect_equal(b$layout$coord$clip, "off")
 

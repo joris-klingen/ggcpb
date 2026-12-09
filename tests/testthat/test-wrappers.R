@@ -1502,10 +1502,11 @@ test_that("sec_limits' non-zero-range check tolerates floating point noise", {
     "non-zero range"
   )
   # a genuinely narrow range is a different thing and must still work
-  expect_no_error(
+  expect_no_error(expect_message(
     cpb_col(df, x = jaar, y = mld, sec_y = heffing,
-            sec_limits = c(0.02, 0.06))
-  )
+            sec_limits = c(0.02, 0.06)),
+    "runs past `sec_limits`"
+  ))
 })
 
 test_that("cpb_sec_map()'s primary-range check has a float tolerance", {
@@ -1580,10 +1581,17 @@ test_that("a high-to-low sec_limits/sec_at reads as low-to-high", {
   # vector, whose two extreme breaks the inward nudge there then pushed
   # *outward* -- losing both boundary labels, so the rest sat against
   # the wrong gridlines
-  expect_equal(
-    cpb_find_sec_breaks(c(0, 5, 10, 15, 20), c(12, 48), sec_limits = c(25, 15)),
-    cpb_find_sec_breaks(c(0, 5, 10, 15, 20), c(12, 48), sec_limits = c(15, 25))
+  expect_message(
+    down_breaks <- cpb_find_sec_breaks(c(0, 5, 10, 15, 20), c(12, 48),
+                                       sec_limits = c(25, 15)),
+    "runs past `sec_limits`"
   )
+  expect_message(
+    up_breaks <- cpb_find_sec_breaks(c(0, 5, 10, 15, 20), c(12, 48),
+                                     sec_limits = c(15, 25)),
+    "runs past `sec_limits`"
+  )
+  expect_equal(down_breaks, up_breaks)
   expect_equal(
     cpb_find_sec_breaks(c(0, 5, 10), c(1, 9), sec_at = c(30, 20, 10)),
     c(10, 20, 30)
@@ -1592,8 +1600,11 @@ test_that("a high-to-low sec_limits/sec_at reads as low-to-high", {
   d <- data.frame(jaar = 2018:2027, prim = seq(4, 12, length.out = 10),
                   sec = c(12, 16, 22, 28, 35, 42, 38, 30, 24, 18))
   built <- function(lim) {
-    p <- suppressWarnings(cpb_line(d, x = jaar, y = prim, sec_y = sec,
-                                   sec_limits = lim))
+    expect_message(
+      p <- suppressWarnings(cpb_line(d, x = jaar, y = prim, sec_y = sec,
+                                     sec_limits = lim)),
+      "runs past `sec_limits`"
+    )
     pp <- ggplot2::ggplot_build(p)$layout$panel_params[[1]]
     list(n_prim = length(pp$y$breaks[!is.na(pp$y$breaks)]),
          labels = pp$y.sec$get_labels())
@@ -1666,8 +1677,11 @@ test_that("a fixed secondary scale caps its label precision at one decimal", {
   expect_true(any(grepl("^-?[0-9]+,[0-9]{3}$", sec_labels(finer))))
 
   # a narrow range keeps the finer precision it needs to stay legible
-  narrow <- cpb_line(d, x = jaar, y = prim, sec_y = sec,
-                     sec_limits = c(15, 15.36), sec_scale_auto = FALSE)
+  expect_message(
+    narrow <- cpb_line(d, x = jaar, y = prim, sec_y = sec,
+                       sec_limits = c(15, 15.36), sec_scale_auto = FALSE),
+    "runs past `sec_limits`"
+  )
   expect_equal(anyDuplicated(sec_labels(narrow)), 0L)
 })
 
