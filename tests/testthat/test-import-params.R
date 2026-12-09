@@ -217,3 +217,13 @@ test_that("the reference shows the fallback of an option as the default", {
   expect_equal(col$default[col$param == "style"], "dutch")
   expect_equal(col$default[col$param == "legend"], "bottom")
 })
+
+test_that("the reference takes the save defaults from save_cpb()", {
+  ref <- parameter_reference()
+  col <- ref[ref$plot_type == "col", ]
+  defaults <- stats::setNames(col$default, col$param)
+  expect_equal(
+    unname(defaults[c("page", "height", "preset", "dpi", "lock")]),
+    c("half", "", "report", "300", "TRUE")
+  )
+})

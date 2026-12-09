@@ -366,10 +366,12 @@ param_ref_choice_text <- function(x) {
 }
 
 # Parameters read by the import itself, the same for every plot type:
-# how the figure is saved, and the classes of `cut`.
+# how the figure is saved, and the classes of `cut`. The defaults of the
+# save parameters come from the formals of save_cpb() in
+# parameter_reference(), the defaults of `cut` and `cut_labels` are here.
 param_ref_import_rows <- data.frame(
   param = c("page", "height", "preset", "dpi", "lock", "cut", "cut_labels"),
-  default = c("half", "", "report", "300", "TRUE", "", "number"),
+  default = c(NA, NA, NA, NA, NA, "", "number"),
   example = c(param_ref_choice_text(param_ref_choices$page), "10",
               param_ref_choice_text(param_ref_choices$preset), "800", "FALSE",
               "0;20;40;Inf",
@@ -417,6 +419,14 @@ param_ref_default <- function(val) {
 # kind, default, example and description.
 parameter_reference <- function() {
   plot_types <- names(cpb_import_col_args)
+  import_rows <- param_ref_import_rows
+  save_formals <- formals(save_cpb)
+  is_save <- import_rows$param %in% names(save_formals)
+  import_rows$default[is_save] <- vapply(
+    import_rows$param[is_save],
+    function(nm) param_ref_default(save_formals[[nm]])$text,
+    character(1)
+  )
   rows <- list()
   for (pt in plot_types) {
     fn <- get(paste0("cpb_", pt), mode = "function")
@@ -434,10 +444,10 @@ parameter_reference <- function() {
           stringsAsFactors = FALSE
         )
         rows[[length(rows) + 1]] <- data.frame(
-          plot_type = pt, param_ref_import_rows[, "param", drop = FALSE],
-          kind = "literal", param_ref_import_rows[, c("default", "example")],
+          plot_type = pt, import_rows[, "param", drop = FALSE],
+          kind = "literal", import_rows[, c("default", "example")],
           description = unname(
-            param_ref_descriptions[param_ref_import_rows$param]
+            param_ref_descriptions[import_rows$param]
           ),
           stringsAsFactors = FALSE
         )
