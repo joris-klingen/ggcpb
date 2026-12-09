@@ -1,15 +1,12 @@
 # The parameter reference behind Table A1 of the Excel vignette.
 #
 # The reference is built from the formals of the cpb_*() wrappers plus the
-# texts below, so it follows every change of an argument. The texts are kept
-# once per parameter name, because the same name means the same thing in
-# every plot type that has it.
+# texts in this file, so it follows every change of an argument. Each text is
+# kept once per parameter name, because a name means the same thing in every
+# plot type that has it.
 
-# Shown for a "column" kind parameter with no example of its own
-# below: always a plausible, generic column name, since the real one
-# depends entirely on the dataset. Keyed by parameter name, not
-# plot_type + parameter, since the same name (x, fill, sec_y, ...)
-# means the same thing across every wrapper that has it.
+# The example of a parameter that takes a column name. It is a plausible,
+# generic column name, because the real one depends on the dataset.
 param_ref_column_examples <- c(
   x       = "year",
   y       = "purchasing_power",
@@ -36,12 +33,9 @@ param_ref_column_examples <- c(
   value   = "share"
 )
 
-# Shown for a "literal" kind parameter whose own default is blank
-# (NULL): the default itself is not a usable example there, so a
-# concrete, representative value is given by hand instead. A literal
-# parameter with a real default (a number, TRUE/FALSE, or a set of
-# named choices) needs no entry here -- its own default already is a
-# valid example, and is used as one automatically below.
+# The example of a parameter that takes a value and has NULL as its
+# default. A parameter with a number, TRUE/FALSE or a set of choices as its
+# default uses that default as its example.
 param_ref_literal_examples <- c(
   title            = "Title of the figure",
   subtitle         = "subtitle (replaces the default unit above the figure)",
@@ -93,8 +87,9 @@ param_ref_literal_examples <- c(
   ylab_position    = "left"
 )
 
-# A short description per parameter, in plain language. Every parameter
-# of every plot type needs one (the function stops when one is missing).
+# A short description per parameter, in plain language. Every parameter of
+# every plot type has one, and parameter_reference() stops at a missing
+# one.
 param_ref_descriptions <- c(
   data = paste0(
     "Excel workflow: CSV file in the data folder. Leave blank for ",
@@ -347,9 +342,9 @@ param_ref_descriptions <- c(
   ylab_position = "Where the unit is placed: left, middle or right."
 )
 
-# The values to choose from, for a parameter that takes a few words. Shown
-# as the example. A parameter that is a function argument with several
-# choices (position, orientation, ...) gets its choices from the formals.
+# The values to choose from, for a parameter that takes one of a few words.
+# They are shown as the example. A parameter with a vector of choices as its
+# default (position, orientation, ...) takes its choices from the formals.
 param_ref_choices <- list(
   page = c("half", "full", "small"),
   preset = c("report", "presentation", "map"),
@@ -363,7 +358,7 @@ param_ref_choices <- list(
   ylab_position = c("left", "middle", "right")
 )
 
-# `a`, `b` or `c`
+# Writes c("a", "b", "c") as `a`, `b` or `c`.
 param_ref_choice_text <- function(x) {
   q <- paste0("`", x, "`")
   if (length(x) == 1) return(q)
@@ -382,6 +377,7 @@ param_ref_import_rows <- data.frame(
   stringsAsFactors = FALSE
 )
 
+# The default of one argument as text, with its kind.
 param_ref_default <- function(val) {
   if (is.symbol(val) && identical(as.character(val), "")) {
     return(list(kind = "required", text = "(required)", is_blank = FALSE))
@@ -389,9 +385,9 @@ param_ref_default <- function(val) {
   if (is.null(val)) {
     return(list(kind = "blank", text = "", is_blank = TRUE))
   }
-  # a call, e.g. c("stack", "dodge", "fill") or symbol_size (another
-  # argument's own default, e.g. sec_symbol_size = symbol_size): evaluate a
-  # literal vector, otherwise fall back to its deparsed source text
+  # A call such as c("stack", "dodge", "fill") gives its choices. A
+  # reference to another argument, such as sec_symbol_size = symbol_size,
+  # gives its source text.
   evaluated <- tryCatch(eval(val), error = function(e) NULL)
   if (is.character(evaluated) && length(evaluated) > 1) {
     return(list(
@@ -423,8 +419,8 @@ parameter_reference <- function() {
     for (nm in names(f)) {
       if (nm == "...") next
       if (nm == "data") {
-        # in a CSV `data` is not the data frame but the dataset file name(s)
-        # inside the data folder, so it is a literal here
+        # In a CSV `data` holds the dataset file name(s) in the data folder,
+        # so it takes a value here
         rows[[length(rows) + 1]] <- data.frame(
           plot_type = pt, param = "data", kind = "literal",
           default = "data", example = "koopkracht",
