@@ -151,7 +151,9 @@ defaults. Ignored by the other styles.}
 \item{box_labels}{Whether to print the value labels of the
 \code{"james"}/\code{"modern"} styles. \code{NULL} (default) resolves by
 \code{box_style} (\code{TRUE} for \code{"james"}/\code{"modern"}, which always
-ignore it under a \code{fill} mapping); ignored for \code{"ggcpb"}.}
+ignore it under a \code{fill} mapping); ignored for \code{"ggcpb"}.
+\code{\link[=save_cpb]{save_cpb()}} gives a message when the labels may overlap, with the
+height or page that gives them room.}
 
 \item{label_accuracy}{Rounding of the printed value labels, passed
 to \code{\link[=label_number_nl]{label_number_nl()}}; defaults to \code{0.1} (one decimal, Dutch

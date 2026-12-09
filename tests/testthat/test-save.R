@@ -806,3 +806,21 @@ test_that("save_cpb() leaves the current device open and current", {
   expect_identical(grDevices::dev.cur(), pane)
   expect_identical(grDevices::dev.list(), open_before)
 })
+
+test_that("save_cpb() says when the value labels of boxes may overlap", {
+  q <- data.frame(k = sprintf("c%02d", 1:12), p5 = -4, p25 = -1.5,
+                  p50 = 0.5, p75 = 2.5, p95 = 6)
+  box <- function(o) {
+    cpb_box(q, x = k, p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
+            box_style = "modern", orientation = o)
+  }
+  f <- withr::local_tempfile(fileext = ".png")
+  expect_message(save_cpb(f, box("horizontal")),
+                 "may overlap. A figure of about [0-9.]+ cm high")
+  expect_message(save_cpb(f, box("vertical")), "page = \"full\"")
+  # a figure tall enough, or a full page, gives the labels room
+  expect_no_message(save_cpb(f, box("horizontal"), height = cpb_cm_to_in(12)),
+                    message = "may overlap")
+  expect_no_message(save_cpb(f, box("vertical"), page = "full"),
+                    message = "may overlap")
+})

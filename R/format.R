@@ -61,16 +61,16 @@ cpb_cat_cm_to_units <- function(cm, n_units, orientation = "vertical") {
   cm * n_units / extent
 }
 
-# The width of a text in cm, as the house font draws it. This needs no open
-# device. The text is measured at ten times its size, as the font engine
-# rounds a width to whole points.
+# The width of a text in cm, as the house font draws it at `size_pt` points.
+# This needs no open device. The text is measured at ten times its size, as
+# the font engine rounds a width to whole points.
 # @noRd
-cpb_text_width_cm <- function(text, bold = FALSE) {
+cpb_text_width_cm <- function(text, bold = FALSE, size_pt = cpb_font_pt) {
   if (!length(text)) return(0)
   lines <- unlist(strsplit(as.character(text), "\n", fixed = TRUE))
   w <- systemfonts::shape_string(lines, family = cpb_font_family(),
                                  weight = if (bold) "bold" else "normal",
-                                 size = cpb_font_pt * 10)
+                                 size = size_pt * 10)
   max(w$metrics$width) / 10 / 72 * 2.54
 }
 

@@ -164,6 +164,41 @@ cpb_slot_positions <- function(slots, cats, groups) {
                   slot_key)]
 }
 
+# The room the value labels of cpb_box() need, for save_cpb() to check
+# against the size of the figure. All lengths along the category axis are in
+# category units (one unit per category) or in cm, and `cm_per_unit` is the
+# least number of cm a category needs. In a vertical chart the median label
+# stands right of its box and the quartile labels left of it, so both have to
+# fit between two boxes. In a horizontal chart the median label stands above
+# the box and the quartile labels below it, so the text height has to fit.
+# Each label keeps the gap `gap_cm` on both sides.
+# @noRd
+cpb_box_label_room <- function(med, quartiles, med_pt, q_pt, med_bold, width,
+                               med_line, gap_cm, n_units, n_boxes,
+                               orientation) {
+  vertical <- orientation == "vertical"
+  # the cm of a label across the category axis: its width or its height
+  across <- function(text, pt, bold = FALSE) {
+    if (!length(text)) return(0)
+    if (vertical) {
+      cpb_text_width_cm(text, bold = bold, size_pt = pt)
+    } else {
+      pt / 72.27 * 2.54
+    }
+  }
+  # the least cm per unit for a label of `cm` beyond `start` units
+  least <- function(cm, start) {
+    free <- 1 - width / 2 - start
+    if (free <= 0) Inf else (cm + 2 * gap_cm) / free
+  }
+  need <- least(across(med, med_pt, med_bold), med_line)
+  if (length(quartiles)) {
+    need <- max(need, least(across(quartiles, q_pt), width / 2))
+  }
+  list(cm_per_unit = need, n_units = n_units, n_boxes = n_boxes,
+       orientation = orientation)
+}
+
 # A box has no sum, so two rows for the same panel, group, category and fill
 # level can only be a mistake in the data.
 # @noRd
@@ -3250,6 +3285,8 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'   `"james"`/`"modern"` styles. `NULL` (default) resolves by
 #'   `box_style` (`TRUE` for `"james"`/`"modern"`, which always
 #'   ignore it under a `fill` mapping); ignored for `"ggcpb"`.
+#'   [save_cpb()] gives a message when the labels may overlap, with the
+#'   height or page that gives them room.
 #' @param label_accuracy Rounding of the printed value labels, passed
 #'   to [label_number_nl()]; defaults to `0.1` (one decimal, Dutch
 #'   comma).
@@ -3791,6 +3828,20 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
             colour = sty$q_lab_col, family = cpb_font_family()
           )
       }
+      attr(p, "cpb_box_label_room") <- cpb_box_label_room(
+        med = fmt(rlang::eval_tidy(p50, data)),
+        quartiles = if (isTRUE(sty$q_labels)) {
+          fmt(c(rlang::eval_tidy(p25, data), rlang::eval_tidy(p75, data)))
+        },
+        med_pt = sty$med_lab_size * ggplot2::.pt,
+        q_pt = sty$q_lab_size * ggplot2::.pt,
+        med_bold = identical(sty$med_lab_face, "bold"),
+        width = width, med_line = width * (0.5 + sty$med_ext),
+        gap_cm = if (orientation == "vertical") 0.06 else 0.02,
+        n_units = n_units,
+        n_boxes = if (has_group) sum(!slots$heading) else length(cat_pos),
+        orientation = orientation
+      )
     }
   }
 
