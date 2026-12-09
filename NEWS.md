@@ -1,4 +1,4 @@
-# ggcpb 0.3.1
+# ggcpb 0.4.0
 
 * **Breaking:** the category axis of a horizontal chart (`cpb_col()`, `cpb_box()`, `cpb_boxplot_extended()` and `cpb_dot()`) has no tick marks any more, only its axis line. `ticks = TRUE` brings the ticks back. `ticks` is now `NULL` by default, which means ticks in a vertical chart and none in a horizontal one. The bold group names of a horizontal chart end where the category labels end.
 * **Breaking:** `value_labels` of `cpb_col()` is now a column, such as `value_labels = y` for the values of `y`, and not `TRUE`. Without it there are no labels, so `value_labels = FALSE` is no longer needed and is an error. `value_labels_text` is removed, use `value_labels` for it. This also holds in `params.csv`.
