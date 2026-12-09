@@ -516,15 +516,17 @@ test_that("value_breaks and value_limits work in area, line and box", {
   # both narrower than the actual (stacked, for cpb_area) data range.
   # value_breaks says where the ticks go, not where the axis stops, so
   # the sequence is extended outward in its own step until it spans the
-  # data -- nothing is hidden and nothing warns.
-  p_area <- expect_no_warning(
-    cpb_area(num, x = x, y = y, fill = g, value_breaks = c(0, 2, 4))
-  )
+  # data -- nothing is hidden, and a message says the ticks are extended.
+  expect_no_warning(expect_message(
+    p_area <- cpb_area(num, x = x, y = y, fill = g, value_breaks = c(0, 2, 4)),
+    "runs past `value_breaks`"
+  ))
   sc <- p_area$scales$get_scales("y")
   expect_equal(sc$breaks, c(0, 2, 4, 6, 8))
-  p_line <- expect_no_warning(
-    cpb_line(num, x = x, y = y, colour = g, value_breaks = c(1, 3))
-  )
+  expect_no_warning(expect_message(
+    p_line <- cpb_line(num, x = x, y = y, colour = g, value_breaks = c(1, 3)),
+    "runs past `value_breaks`"
+  ))
   sc <- p_line$scales$get_scales("y")
   expect_equal(sc$breaks, c(1, 3, 5))
   sc <- cpb_box(box_df, x = x, p5 = p5, p25 = p25, p50 = p50,
@@ -577,10 +579,11 @@ test_that("a value axis narrower than the data is widened, never cropped", {
   # whiskers at -6.5 / 7.1 run past seq(-6, 6, 2): extended to +/- 8
   wide_df <- data.frame(x = c("a", "b"), p5 = -6.5, p25 = -3, p50 = 0,
                         p75 = 3, p95 = 7.1)
-  p_wide <- expect_no_warning(
-    cpb_box(wide_df, x = x, p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
-            value_breaks = seq(-6, 6, 2))
-  )
+  expect_no_warning(expect_message(
+    p_wide <- cpb_box(wide_df, x = x, p5 = p5, p25 = p25, p50 = p50,
+                      p75 = p75, p95 = p95, value_breaks = seq(-6, 6, 2)),
+    "runs past `value_breaks`"
+  ))
   expect_equal(p_wide$scales$get_scales("y")$breaks, seq(-8, 8, 2))
   expect_equal(p_wide$coordinates$clip, "off")
 
@@ -635,11 +638,37 @@ test_that("breaks that cannot be extended still never drop data", {
   expect_gte(max(p_fine$scales$get_scales("y")$limits), 500)
 })
 
+test_that("a message says when the data runs past value_breaks", {
+  d <- data.frame(x = 2018:2022, y = c(1.6, 2.7, 1.1, 2.8, 11.6))
+  # the ticks are extended to 12, and the message names the new range
+  expect_message(
+    cpb_line(d, x = x, y = y, value_breaks = seq(0, 8, 2)),
+    "runs past `value_breaks`, so the ticks are extended to 0 to 12"
+  )
+  # breaks that cover the data stay quiet
+  expect_no_message(cpb_line(d, x = x, y = y, value_breaks = seq(0, 12, 2)))
+  # past both value_breaks and value_limits: one message, about the limits
+  msgs <- character(0)
+  withCallingHandlers(
+    cpb_line(d, x = x, y = y, value_breaks = seq(0, 8, 2),
+             value_limits = c(0, 8)),
+    message = function(m) {
+      msgs <<- c(msgs, conditionMessage(m))
+      invokeRestart("muffleMessage")
+    }
+  )
+  expect_length(msgs, 1)
+  expect_match(msgs, "runs past `value_limits`")
+})
+
 test_that("extending the value axis never crosses a zero anchor", {
   # columns grow from zero: if nothing is negative the axis must still
   # start at 0, not gain a negative tick just because the top extended
   d <- data.frame(x = 1:3, y = c(10, 25, 41))
-  p <- cpb_col(d, x = x, y = y, value_breaks = seq(0, 40, 10))
+  expect_message(
+    p <- cpb_col(d, x = x, y = y, value_breaks = seq(0, 40, 10)),
+    "runs past `value_breaks`"
+  )
   b <- p$scales$get_scales("y")$breaks
   expect_equal(b, seq(0, 50, 10))
   expect_equal(min(b), 0)
@@ -1817,12 +1846,15 @@ test_that("cpb_line honours sec_type/sec_points like cpb_sec_layer() users", {
   # disagree. Built once now: no duplicate-scale warning, and the
   # breaks span the data exactly as in any other wrapper.
   w <- character(0)
-  p <- withCallingHandlers(
-    cpb_line(d, x = jaar, y = prim, sec_y = sec, value_breaks = c(0, 2, 4)),
-    warning = function(cnd) {
-      w <<- c(w, conditionMessage(cnd))
-      invokeRestart("muffleWarning")
-    }
+  expect_message(
+    p <- withCallingHandlers(
+      cpb_line(d, x = jaar, y = prim, sec_y = sec, value_breaks = c(0, 2, 4)),
+      warning = function(cnd) {
+        w <<- c(w, conditionMessage(cnd))
+        invokeRestart("muffleWarning")
+      }
+    ),
+    "runs past `value_breaks`"
   )
   expect_equal(sum(grepl("already present", w)), 0)
   brk <- p$scales$get_scales("y")$breaks
@@ -2341,7 +2373,11 @@ test_that("cpb_hist has value axis arguments for the histogram axis", {
   # the same for value_limits and value_breaks
   expect_equal(y_scale(value_limits = c(0, 10))$continuous_range, c(0, 10))
   expect_equal(y_scale(value_breaks = c(0, 2, 4))$breaks, c(0, 2, 4))
-  expect_equal(max(y_scale(value_breaks = c(0, 1))$breaks) >= 3, TRUE)
+  expect_message(
+    sc <- y_scale(value_breaks = c(0, 1)),
+    "runs past `value_breaks`"
+  )
+  expect_equal(max(sc$breaks) >= 3, TRUE)
 
   # the labels use the Dutch format
   big <- data.frame(x = rep(1, 1500))

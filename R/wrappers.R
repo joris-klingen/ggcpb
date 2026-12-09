@@ -1494,18 +1494,32 @@ cpb_flush_scale_args <- function(axis_values, pct_axis = FALSE, pct_scale = 1,
       call. = FALSE
     )
   }
-  # tol ignores rounding noise, as cpb_extend_breaks() does
-  if (!is.null(value_limits)) {
-    tol <- diff(range(value_limits)) * 1e-6
-    if (data_range[1] < min(value_limits) - tol ||
-          data_range[2] > max(value_limits) + tol) {
-      message(
-        "ggcpb: the data (", paste(signif(data_range, 4), collapse = " to "),
-        ") runs past `value_limits`, so the axis is widened to ",
-        paste(signif(args$limits, 4), collapse = " to "),
-        ". Use `value_crop = TRUE` to show only `value_limits`."
-      )
-    }
+  # tol ignores rounding noise, as cpb_extend_breaks() does.
+  # One message names the argument the data runs past: value_limits when
+  # it does, otherwise value_breaks when its ticks were extended.
+  runs_past <- function(edges) {
+    tol <- diff(range(edges)) * 1e-6
+    data_range[1] < min(edges) - tol || data_range[2] > max(edges) + tol
+  }
+  past_limits <- !is.null(value_limits) && runs_past(value_limits)
+  past_breaks <- !past_limits && !is.null(value_breaks) &&
+    isTRUE(all.equal(args$limits, range(breaks_final))) &&
+    runs_past(value_breaks)
+  if (past_limits) {
+    message(
+      "ggcpb: the data (", paste(signif(data_range, 4), collapse = " to "),
+      ") runs past `value_limits`, so the axis is widened to ",
+      paste(signif(args$limits, 4), collapse = " to "),
+      ". Use `value_crop = TRUE` to show only `value_limits`."
+    )
+  } else if (past_breaks) {
+    message(
+      "ggcpb: the data (", paste(signif(data_range, 4), collapse = " to "),
+      ") runs past `value_breaks`, so the ticks are extended to ",
+      paste(signif(args$limits, 4), collapse = " to "),
+      ". Use `value_limits` with `value_crop = TRUE` to show only part ",
+      "of the data."
+    )
   }
   args$expand <- ggplot2::expansion(mult = c(0, 0))
   args
