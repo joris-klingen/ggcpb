@@ -451,3 +451,47 @@ test_that("a compact legend is centred vertically in its room", {
   expect_lte(abs(off(mk(1, 3)) -
                    (off(mk(3)) - line_px)), 2)
 })
+
+test_that("group names under the category labels keep clear of the legend", {
+  skip_if_not_installed("ragg")
+  skip_if_not_installed("png")
+  skip_if_not_installed("withr")
+
+  one <- data.frame(cat = c("Leeftijd", "Geslacht", "Hard", "Werk"),
+                    grp = rep(c("Achtergrond", "Percepties"), each = 2),
+                    y = c(3.5, 0.4, 2.9, -2.0))
+  two <- one
+  two$cat[1] <- "Leeftijd in\njaren"
+  mk <- function(d, ...) {
+    cpb_col(d, x = cat, y = y, group = grp, fill = grp,
+            colour_index = c(6, 2), title = "t", ...)
+  }
+  below <- function(p) attr(p, "cpb_legend_grid")$below_cm
+  # the vertical chart sets the bottom of its group names, lower for
+  # labels of two lines, and the others set none
+  expect_gt(below(mk(two)), below(mk(one)))
+  expect_equal(below(cpb_col(one, x = cat, y = y)), 0)
+  expect_equal(below(mk(one, orientation = "horizontal")), 0)
+
+  # the room below the plot area, in cm
+  south_cm <- function(p, below_cm = below(p)) {
+    g <- ggplot2::ggplotGrob(p)
+    grid <- attr(p, "cpb_legend_grid")
+    grid$below_cm <- below_cm
+    g <- cpb_figure_bottom(g, attr(p, "cpb_legend"), grid)
+    grid::convertHeight(g$heights[nrow(g)], "cm", valueOnly = TRUE)
+  }
+  # one line at 7 pt leaves room enough, so nothing moves
+  expect_equal(south_cm(mk(one)), south_cm(mk(one), 0))
+  # two lines push the plot area up, at 10 pt too
+  expect_gt(south_cm(mk(two)), south_cm(mk(two), 0))
+  p10 <- mk(one, axis_text_size = 10)
+  expect_gt(south_cm(p10), south_cm(p10, 0))
+  # without a legend or an x-title nothing sits below the names
+  p_none <- mk(two, legend = "none")
+  expect_equal(south_cm(p_none), south_cm(p_none, 0))
+
+  # the legend keeps its place on the page
+  expect_lte(abs(legend_key_px(mk(two))$bottom_off -
+                   legend_key_px(mk(one))$bottom_off), 1)
+})

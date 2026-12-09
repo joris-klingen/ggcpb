@@ -64,9 +64,13 @@ cpb_wrapper_layout <- function(p, env = parent.frame()) {
            ifnotfound = "standard")
     )
     attr(p, "cpb_legend") <- get("legend", envir = env)
+    # a wrapper with group names under its category labels sets their
+    # bottom (cpb_group_labels_bottom_cm()), which the legend keeps clear of
     attr(p, "cpb_legend_grid") <- list(
       ncol = get0("legend_ncol", envir = env, inherits = FALSE),
-      nrow = nrow, spacing = spacing
+      nrow = nrow, spacing = spacing,
+      below_cm = get0("group_labels_cm", envir = env, inherits = FALSE,
+                      ifnotfound = 0)
     )
     class(p) <- union("cpb_plot", class(p))
     # so save_cpb()'s default last_plot() is this marked plot
@@ -107,10 +111,7 @@ cpb_group_positions <- function(cats, groups, gap = 0.8, repeated = FALSE) {
 # a point for the names themselves.
 # @noRd
 cpb_group_labels <- function(centres, cats, size_pt = cpb_font_pt) {
-  lines <- max(lengths(strsplit(cpb_label_wrap()(cats), "\n", fixed = TRUE)))
-  pt <- 2.54 / 72.27
-  y_cm <- cpb_x_lab_group_cm + 2.2 * pt + (size_pt - cpb_font_pt) * 1.5 * pt +
-    (lines - 1) * size_pt * 0.9 * pt
+  y_cm <- cpb_group_labels_centre_cm(cats, size_pt)
   lapply(seq_along(centres), function(i) {
     ggplot2::annotation_custom(
       grid::textGrob(
@@ -122,6 +123,24 @@ cpb_group_labels <- function(centres, cats, size_pt = cpb_font_pt) {
       xmin = centres[[i]], xmax = centres[[i]], ymin = -Inf, ymax = Inf
     )
   })
+}
+
+# The centre of the group names of cpb_group_labels(), in cm below the plot
+# area.
+# @noRd
+cpb_group_labels_centre_cm <- function(cats, size_pt = cpb_font_pt) {
+  lines <- max(lengths(strsplit(cpb_label_wrap()(cats), "\n", fixed = TRUE)))
+  pt <- 2.54 / 72.27
+  cpb_x_lab_group_cm + 2.2 * pt + (size_pt - cpb_font_pt) * 1.5 * pt +
+    (lines - 1) * size_pt * 0.9 * pt
+}
+
+# The bottom of those names, in cm below the plot area: their centre and half
+# the height of a capital, 0.7 times the font size. cpb_figure_bottom() keeps
+# the x-title and the legend below it.
+# @noRd
+cpb_group_labels_bottom_cm <- function(cats, size_pt = cpb_font_pt) {
+  cpb_group_labels_centre_cm(cats, size_pt) + 0.35 * size_pt * 2.54 / 72.27
 }
 
 # Grouped category slots with a heading row per group (the vertical
@@ -2357,6 +2376,8 @@ cpb_col <- function(data, x, y, fill = NULL,
       cpb_group_headings_h(head_rows$pos, head_rows$label, axis_text_size) +
       ggplot2::coord_flip(ylim = value_limits_visual, clip = "off")
   } else if (has_group) {
+    group_labels_cm <- cpb_group_labels_bottom_cm(as.character(grp$map$cat),
+                                                  axis_text_size)
     p <- p +
       ggplot2::scale_x_continuous(
         breaks = grp$map$pos,

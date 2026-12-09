@@ -487,7 +487,9 @@ cpb_legend_grid <- function(items, rows, x, y,
 # below the plot area with "compact"). A caption is drawn as a
 # footnote, bottom right. X tick labels taller than one line (wrapped
 # or rotated) push the x-title down, and the legend as far as needed to
-# keep it 0.18 cm below them; the plot area moves up by the same.
+# keep it 0.18 cm below them. The group names under the labels
+# (`legend_grid$below_cm`) do the same. The legend keeps its place on the
+# page and the plot area moves up.
 # `legend` is the wrapper's legend argument: "bottom", "none", or
 # "filled-empty" (the legend's space kept, but empty). Facet strips
 # below the plot area push all of it down by their own height. NULL for
@@ -574,14 +576,29 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
   }
   # x tick labels taller than one line (wrapped, rotated) push the
   # x-title down by their extra height, and the legend as far as it
-  # takes to keep 0.18 cm between the labels and the legend keys. 
-  # The plot area moves up by as much as the legend moves down.
+  # takes to keep 0.18 cm between the labels and the legend keys.
+  # The legend keeps its place on the page and the plot area moves up.
+  # The group names under the labels (legend_grid$below_cm) push the legend
+  # and an x-title the same way.
   axis_rows <- below[kept & !strips & below != last]
   axis_h <- if (length(axis_rows)) sum(g$heights[axis_rows]) else cm(0)
-  xlab_shift <- max(cm(0), axis_h - cm(cpb_x_lab_line_cm))
+  text_h <- axis_h
+  below_cm <- legend_grid$below_cm
+  if (is.numeric(below_cm) && length(below_cm) == 1 && below_cm > 0) {
+    text_h <- max(axis_h, cm(below_cm))
+  }
+  # an x-title with text, as a blank one only keeps its line
+  xlab_i <- which(g$layout$name == "xlab-b")
+  xlab_text <- if (length(xlab_i) && !zero[xlab_i[1]]) {
+    cpb_find_grob(g$grobs[[xlab_i[1]]], "text")
+  }
+  has_xlab <- !is.null(xlab_text) &&
+    any(nzchar(trimws(as.character(xlab_text$label))))
+  xlab_shift <- max(cm(0), (if (has_xlab) text_h else axis_h) -
+                      cm(cpb_x_lab_line_cm))
   key_top <- spacing$top - cpb_legend_symbol_cm(spacing$line)[["height"]] / 2
   shift <- if (used > 0) {
-    max(cm(0), axis_h - cm(key_top - cpb_x_lab_legend_gap_cm))
+    max(cm(0), text_h - cm(key_top - cpb_x_lab_legend_gap_cm))
   } else {
     xlab_shift
   }
@@ -593,7 +610,6 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
                             clip = "off", name = name)
   }
 
-  xlab_i <- which(g$layout$name == "xlab-b")
   if (length(xlab_i) && !zero[xlab_i]) {
     text <- cpb_find_grob(g$grobs[[xlab_i]], "text")
     g$grobs[[xlab_i]] <- ggplot2::zeroGrob()
