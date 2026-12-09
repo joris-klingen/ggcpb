@@ -36,6 +36,20 @@ cpb_group_headings_h <- function(pos, labels) {
   })
 }
 
+# The bold group names of a vertical chart, centred under the category
+# labels of their group. The names are a text layer with its own data, so a
+# faceted chart repeats them in every panel.
+# @noRd
+cpb_group_headings_v <- function(pos, labels) {
+  ggplot2::geom_text(
+    data = data.frame(x = pos, y = -Inf, label = labels),
+    ggplot2::aes(x = .data$x, y = .data$y, label = .data$label),
+    hjust = 0.5, vjust = 2.6, fontface = "bold",
+    size = cpb_font_pt / ggplot2::.pt, family = cpb_font_family(),
+    inherit.aes = FALSE
+  )
+}
+
 # A distance along the category axis, in cm, as category units. The category
 # axis is as long as the plot area, which is about 6.0 cm on a vertical half
 # page and 5.0 cm on a horizontal one, and `n_units` long: the categories and

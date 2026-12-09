@@ -164,18 +164,21 @@ cpb_slot_positions <- function(slots, cats, groups) {
                   slot_key)]
 }
 
-# A box has no sum, so two rows for the same group, category and fill level
-# can only be a mistake in the data.
+# A box has no sum, so two rows for the same panel, group, category and fill
+# level can only be a mistake in the data.
 # @noRd
-cpb_check_box_duplicates <- function(cats, groups, fills = NULL) {
+cpb_check_box_duplicates <- function(cats, groups, fills = NULL,
+                                     panels = NULL) {
   key <- data.frame(cat = as.character(cats), grp = as.character(groups))
   if (!is.null(fills)) key$fill <- as.character(fills)
+  if (!is.null(panels)) key$panel <- as.character(panels)
   dup <- duplicated(key)
   if (any(dup)) {
     first <- key[which(dup)[1], ]
     stop("category `", first$cat, "` occurs more than once in group `",
          first$grp, "`",
          if (!is.null(fills)) paste0(" for fill level `", first$fill, "`"),
+         if (!is.null(panels)) paste0(" in panel `", first$panel, "`"),
          ". Boxes cannot be stacked. Remove the duplicate row or add a ",
          "`fill` variable to tell the rows apart.", call. = FALSE)
   }
@@ -3471,7 +3474,8 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     data <- as.data.frame(data)
     cpb_check_box_duplicates(
       rlang::eval_tidy(x, data), rlang::eval_tidy(group, data),
-      if (has_fill) rlang::eval_tidy(fill, data)
+      if (has_fill) rlang::eval_tidy(fill, data),
+      if (!rlang::quo_is_null(facet)) rlang::eval_tidy(facet, data)
     )
     data[["cpb__x"]] <- cpb_slot_positions(slots, rlang::eval_tidy(x, data),
                                            rlang::eval_tidy(group, data))
@@ -3870,10 +3874,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
       p <- p + if (orientation == "horizontal") {
         cpb_group_headings_h(head_rows$pos, head_rows$label)
       } else {
-        ggplot2::annotate("text", x = head_rows$pos, y = -Inf,
-                          label = head_rows$label, hjust = 0.5, vjust = 2.6,
-                          fontface = "bold", size = cpb_font_pt / ggplot2::.pt,
-                          family = cpb_font_family())
+        cpb_group_headings_v(head_rows$pos, head_rows$label)
       }
     }
   }
@@ -4596,7 +4597,8 @@ cpb_dot <- function(data, x, y, lower, upper,
     data <- as.data.frame(data)
     cpb_check_box_duplicates(
       rlang::eval_tidy(x, data), rlang::eval_tidy(group, data),
-      if (has_colour) rlang::eval_tidy(colour, data)
+      if (has_colour) rlang::eval_tidy(colour, data),
+      if (!rlang::quo_is_null(facet)) rlang::eval_tidy(facet, data)
     )
     data[["cpb__x"]] <- cpb_slot_positions(slots, rlang::eval_tidy(x, data),
                                            rlang::eval_tidy(group, data))
@@ -4700,10 +4702,7 @@ cpb_dot <- function(data, x, y, lower, upper,
       p <- p + if (orientation == "horizontal") {
         cpb_group_headings_h(head_rows$pos, head_rows$label)
       } else {
-        ggplot2::annotate("text", x = head_rows$pos, y = -Inf,
-                          label = head_rows$label, hjust = 0.5, vjust = 2.6,
-                          fontface = "bold", size = cpb_font_pt / ggplot2::.pt,
-                          family = cpb_font_family())
+        cpb_group_headings_v(head_rows$pos, head_rows$label)
       }
     }
   }

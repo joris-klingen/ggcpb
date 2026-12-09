@@ -3261,6 +3261,30 @@ test_that("boxes refuse a repeated category within one group", {
   )
 })
 
+test_that("boxes and dots with group and facet repeat a category per panel", {
+  df <- data.frame(
+    cat = rep(c("man", "vrouw"), 4),
+    grp = rep(rep(c("Aantal", "Dichtheid"), each = 2), 2),
+    pnl = rep(c("2024", "2025"), each = 4),
+    p5 = 0, p25 = 0.5, p50 = 1, p75 = 1.5, p95 = 2, lo = 0, hi = 2
+  )
+  for (o in c("horizontal", "vertical")) {
+    expect_no_error(ggplot2::ggplot_build(
+      cpb_box(df, x = cat, p5 = p5, p25 = p25, p50 = p50, p75 = p75,
+              p95 = p95, group = grp, facet = pnl, orientation = o)
+    ))
+    expect_no_error(ggplot2::ggplot_build(
+      cpb_dot(df, x = cat, y = p50, lower = lo, upper = hi, group = grp,
+              facet = pnl, orientation = o)
+    ))
+  }
+  expect_error(
+    cpb_box(rbind(df, df[1, ]), x = cat, p5 = p5, p25 = p25, p50 = p50,
+            p75 = p75, p95 = p95, group = grp, facet = pnl),
+    "in group `Aantal` in panel `2024`"
+  )
+})
+
 test_that("cpb_dot lets the same category stand in several groups", {
   df <- data.frame(
     cat = rep(c("man", "vrouw"), 2),
