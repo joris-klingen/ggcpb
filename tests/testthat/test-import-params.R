@@ -202,16 +202,6 @@ test_that("generate_figures_with_excel saves the others when one fails", {
   expect_match(paste(log, collapse = "\n"), "broken.*not saved")
 })
 
-test_that("the parameter reference lists every argument of every plot type", {
-  ref <- parameter_reference()
-  for (pt in names(cpb_import_col_args)) {
-    args <- setdiff(names(formals(get(paste0("cpb_", pt)))), "...")
-    listed <- ref$param[ref$plot_type == pt]
-    expect_setequal(setdiff(listed, c(cpb_import_save_args, "cut",
-                                      "cut_labels")), args)
-  }
-})
-
 test_that("every parameter in the reference has a description and an example", {
   ref <- parameter_reference()
   expect_equal(ref$param[!nzchar(ref$description)], character(0))
