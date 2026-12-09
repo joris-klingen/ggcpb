@@ -3370,6 +3370,52 @@ test_that("a group name wider than the category labels gets room on the left", {
   expect_equal(left(cpb_scale_y_lab_gap(p, 7.5)), left(p))
 })
 
+test_that("the group names have the size of the category labels", {
+  d <- data.frame(cat = c("a", "b", "c", "d"), grp = c("G1", "G1", "G2", "G2"),
+                  y = 1:4)
+  # the font size of the bold group names, from their grob or text layer
+  name_pt <- function(p) {
+    sizes <- unlist(lapply(p$layers, function(l) {
+      grob <- l$geom_params$grob
+      if (!is.null(grob) && identical(unname(grob$gp$font), 2L)) {
+        grob$gp$fontsize
+      } else if (inherits(l$geom, "GeomText") &&
+                   identical(l$aes_params$fontface, "bold")) {
+        l$aes_params$size * ggplot2::.pt
+      }
+    }))
+    unique(sizes)
+  }
+  box <- function(...) {
+    cpb_box(d, x = cat, p5 = y, p25 = y, p50 = y, p75 = y, p95 = y,
+            group = grp, ...)
+  }
+  for (sz in c(5, 10)) {
+    expect_equal(name_pt(cpb_col(d, x = cat, y = y, group = grp,
+                                 axis_text_size = sz)), sz)
+    expect_equal(name_pt(cpb_col(d, x = cat, y = y, group = grp,
+                                 orientation = "horizontal",
+                                 axis_text_size = sz)), sz)
+    expect_equal(name_pt(box(axis_text_size = sz)), sz)
+    expect_equal(name_pt(box(orientation = "horizontal",
+                             axis_text_size = sz)), sz)
+    expect_equal(name_pt(cpb_dot(d, x = cat, y = y, lower = y, upper = y,
+                                 group = grp, axis_text_size = sz)), sz)
+  }
+  # the room on the left is measured at that size, so a larger size
+  # needs more room for the same names
+  left <- function(sz) {
+    p <- cpb_col(data.frame(cat = c("a", "b"), grp = "Bevolkingsdichtheid",
+                            y = 1:2),
+                 x = cat, y = y, group = grp, orientation = "horizontal",
+                 axis_text_size = sz)
+    grid::convertWidth(p$theme$axis.text.y.left$margin[4], "cm",
+                       valueOnly = TRUE)
+  }
+  expect_gt(left(10), left(7))
+  expect_gt(left(7), left(5))
+})
+
 test_that("cpb_boxplot_extended keeps one colour for the groups by default", {
   df <- data.frame(
     cat = c("a", "b", "c", "d"), grp = c("g1", "g1", "g2", "g2"),

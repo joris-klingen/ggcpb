@@ -1,5 +1,6 @@
 # ggcpb 0.4.0
 
+* The bold group names of `cpb_col()`, `cpb_box()` and `cpb_dot()` have the size of the category labels, `axis_text_size`. Before, they were always 7 points, so with `axis_text_size = 5` a name stood left of the title, and with `axis_text_size = 10` it overlapped the category labels of a vertical chart.
 * A message says when the data runs past `value_breaks` and the ticks are extended to cover it, as `value_limits` already did. Before, the axis was extended without a word. When the data also runs past `value_limits`, only the message about `value_limits` appears.
 * `cpb_box()` and `cpb_dot()` with `group` and `facet` work in both orientations, and the same category in the same group may stand in several panels. Before, this was an error that said boxes cannot be stacked.
 * `figures_from_csv()` reads a `params.csv` and datasets that Excel saved as plain "CSV" (Windows-1252), such as with a euro sign or an accent. Before, the import stopped with "invalid UTF-8". A "CSV UTF-8" reads as before.

@@ -17,9 +17,10 @@ cpb_y_lab_gap_cm <- function(width_cm) 0.015 * width_cm
 
 # The bold group names of a horizontal chart end at the same place as the
 # category labels: at the plot area, less the gap in cm. Each name is a text
-# grob in the panel, at the height of its row.
+# grob in the panel, at the height of its row, in the size of the category
+# labels (`axis_text_size`).
 # @noRd
-cpb_group_headings_h <- function(pos, labels) {
+cpb_group_headings_h <- function(pos, labels, size_pt = cpb_font_pt) {
   # the gap is that of a half page. cpb_scale_y_lab_gap() sets it for the
   # width the figure is drawn at, which it finds by the mark on the grob
   gap_cm <- cpb_y_lab_gap_cm(cpb_page_width_cm[["half"]])
@@ -27,7 +28,7 @@ cpb_group_headings_h <- function(pos, labels) {
     grob <- grid::textGrob(
       labels[i], x = grid::unit(0, "npc") - grid::unit(gap_cm, "cm"),
       hjust = 1, vjust = 0.5,
-      gp = grid::gpar(fontface = "bold", fontsize = cpb_font_pt,
+      gp = grid::gpar(fontface = "bold", fontsize = size_pt,
                       fontfamily = cpb_font_family())
     )
     attr(grob, "cpb_heading") <- TRUE
@@ -37,15 +38,15 @@ cpb_group_headings_h <- function(pos, labels) {
 }
 
 # The bold group names of a vertical chart, centred under the category
-# labels of their group. The names are a text layer with its own data, so a
-# faceted chart repeats them in every panel.
+# labels of their group, in the size of those labels. The names are a text
+# layer with its own data, so a faceted chart repeats them in every panel.
 # @noRd
-cpb_group_headings_v <- function(pos, labels) {
+cpb_group_headings_v <- function(pos, labels, size_pt = cpb_font_pt) {
   ggplot2::geom_text(
     data = data.frame(x = pos, y = -Inf, label = labels),
     ggplot2::aes(x = .data$x, y = .data$y, label = .data$label),
     hjust = 0.5, vjust = 2.6, fontface = "bold",
-    size = cpb_font_pt / ggplot2::.pt, family = cpb_font_family(),
+    size = size_pt / ggplot2::.pt, family = cpb_font_family(),
     inherit.aes = FALSE
   )
 }
@@ -77,11 +78,13 @@ cpb_text_width_cm <- function(text, bold = FALSE, size_pt = cpb_font_pt) {
 # A bold group name wider than its category labels would stand left of the
 # title. This is the overhang in cm, so that the category labels of a
 # horizontal chart can be given room for it and the widest name starts where
-# the title starts. Zero when the names fit.
+# the title starts. Zero when the names fit. Names and labels are measured at
+# `size_pt`, the size of both.
 # @noRd
-cpb_heading_overhang_cm <- function(cat_labels, headings) {
-  overhang <- cpb_text_width_cm(headings, bold = TRUE) -
-    cpb_text_width_cm(cpb_label_wrap()(cat_labels))
+cpb_heading_overhang_cm <- function(cat_labels, headings,
+                                    size_pt = cpb_font_pt) {
+  overhang <- cpb_text_width_cm(headings, bold = TRUE, size_pt = size_pt) -
+    cpb_text_width_cm(cpb_label_wrap()(cat_labels), size_pt = size_pt)
   if (is.finite(overhang) && overhang > 0) overhang else 0
 }
 

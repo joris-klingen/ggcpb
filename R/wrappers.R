@@ -102,18 +102,21 @@ cpb_group_positions <- function(cats, groups, gap = 0.8, repeated = FALSE) {
 # below the tick marks the category labels hang from. That keeps them
 # clear of the legend, whose first row is centred 1 cm below the axis.
 # Category labels wrapped over more lines push the names down by those
-# lines' height.
+# lines' height. The names have the size of the category labels. Each point
+# above or below 7 moves them 1.5 point: one for the category labels and half
+# a point for the names themselves.
 # @noRd
-cpb_group_labels <- function(centres, cats) {
+cpb_group_labels <- function(centres, cats, size_pt = cpb_font_pt) {
   lines <- max(lengths(strsplit(cpb_label_wrap()(cats), "\n", fixed = TRUE)))
   pt <- 2.54 / 72.27
-  y_cm <- cpb_x_lab_group_cm + 2.2 * pt + (lines - 1) * cpb_font_pt * 0.9 * pt
+  y_cm <- cpb_x_lab_group_cm + 2.2 * pt + (size_pt - cpb_font_pt) * 1.5 * pt +
+    (lines - 1) * size_pt * 0.9 * pt
   lapply(seq_along(centres), function(i) {
     ggplot2::annotation_custom(
       grid::textGrob(
         names(centres)[i], y = grid::unit(0, "npc") - grid::unit(y_cm, "cm"),
         vjust = 0.5,
-        gp = grid::gpar(fontface = "bold", fontsize = cpb_font_pt,
+        gp = grid::gpar(fontface = "bold", fontsize = size_pt,
                         fontfamily = cpb_font_family())
       ),
       xmin = centres[[i]], xmax = centres[[i]], ymin = -Inf, ymax = Inf
@@ -2340,7 +2343,8 @@ cpb_col <- function(data, x, y, fill = NULL,
     cat_rows <- slots[!slots$heading, , drop = FALSE]
     head_rows <- slots[slots$heading, , drop = FALSE]
     heading_overhang_cm <- cpb_heading_overhang_cm(cat_rows$label,
-                                                   head_rows$label)
+                                                   head_rows$label,
+                                                   axis_text_size)
     p <- p +
       ggplot2::scale_x_continuous(
         breaks = cat_rows$pos,
@@ -2350,7 +2354,7 @@ cpb_col <- function(data, x, y, fill = NULL,
       ) +
       # the bold group names stand left of the category labels, like the
       # group headings of cpb_box()
-      cpb_group_headings_h(head_rows$pos, head_rows$label) +
+      cpb_group_headings_h(head_rows$pos, head_rows$label, axis_text_size) +
       ggplot2::coord_flip(ylim = value_limits_visual, clip = "off")
   } else if (has_group) {
     p <- p +
@@ -2361,7 +2365,8 @@ cpb_col <- function(data, x, y, fill = NULL,
       ) +
       # The group names sit in bold under the category labels. Clip is
       # off so the text can be drawn below the panel.
-      cpb_group_labels(grp$centres, as.character(grp$map$cat)) +
+      cpb_group_labels(grp$centres, as.character(grp$map$cat),
+                       axis_text_size) +
       ggplot2::coord_cartesian(xlim = x_lim, ylim = value_limits_visual,
                                clip = "off")
   } else if (orientation == "horizontal") {
@@ -3927,7 +3932,8 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     head_rows <- slots[slots$heading, , drop = FALSE]
     if (orientation == "horizontal") {
       heading_overhang_cm <- cpb_heading_overhang_cm(cat_rows$label,
-                                                     head_rows$label)
+                                                     head_rows$label,
+                                                     axis_text_size)
     }
     p <- p + ggplot2::scale_x_continuous(
       breaks = cat_rows$pos,
@@ -3942,9 +3948,9 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     # for vertical boxes just below the category labels
     if (nrow(head_rows)) {
       p <- p + if (orientation == "horizontal") {
-        cpb_group_headings_h(head_rows$pos, head_rows$label)
+        cpb_group_headings_h(head_rows$pos, head_rows$label, axis_text_size)
       } else {
-        cpb_group_headings_v(head_rows$pos, head_rows$label)
+        cpb_group_headings_v(head_rows$pos, head_rows$label, axis_text_size)
       }
     }
   }
@@ -4760,7 +4766,8 @@ cpb_dot <- function(data, x, y, lower, upper,
     head_rows <- slots[slots$heading, , drop = FALSE]
     if (orientation == "horizontal") {
       heading_overhang_cm <- cpb_heading_overhang_cm(cat_rows$label,
-                                                     head_rows$label)
+                                                     head_rows$label,
+                                                     axis_text_size)
     }
     p <- p + ggplot2::scale_x_continuous(
       breaks = cat_rows$pos,
@@ -4770,9 +4777,9 @@ cpb_dot <- function(data, x, y, lower, upper,
     )
     if (nrow(head_rows)) {
       p <- p + if (orientation == "horizontal") {
-        cpb_group_headings_h(head_rows$pos, head_rows$label)
+        cpb_group_headings_h(head_rows$pos, head_rows$label, axis_text_size)
       } else {
-        cpb_group_headings_v(head_rows$pos, head_rows$label)
+        cpb_group_headings_v(head_rows$pos, head_rows$label, axis_text_size)
       }
     }
   }
