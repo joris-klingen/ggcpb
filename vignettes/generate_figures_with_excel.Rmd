@@ -146,7 +146,7 @@ If left out, the default `half` is used.
 ## Plot types
 
 `plot_type` names the figure type: `line`, `col`, `area`, `box`,
-`boxplot_extended`, `dot`, `scatter`, `hist`, `donut` or `map`. Each
+`boxplot_extended`, `dot`, `scatter`, `hist`, `donut`, `map` or `fan`. Each
 type is in R the `cpb_` function of the same name, such as `cpb_line()`.
 Every argument of that function can be a parameter. Appendix A lists
 them all per plot type.

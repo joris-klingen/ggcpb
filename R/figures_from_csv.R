@@ -20,8 +20,12 @@ cpb_import_col_args <- list(
   donut   = c("fill", "y", "label"),
   map     = c("region", "value"),
   boxplot_extended = c("x", "p5", "p25", "p50", "p75", "p95", "mean",
-                       "fill", "group", "facet", "sec_y")
+                       "fill", "group", "facet", "sec_y"),
+  fan     = c("x", "y", "lower", "upper", "facet")
 )
+
+# Column arguments that take several columns, written as a;b;c in params.csv
+cpb_import_multi_col_args <- list(fan = c("lower", "upper"))
 
 # Parameters read by the import itself, not passed to the wrapper: the
 # ones that say how a figure is saved, and the classes of `cut`.
@@ -383,14 +387,21 @@ cpb_import_build_one <- function(params, data_df, extra_params) {
   for (nm in intersect(names(params), valid_args)) {
     val <- params[[nm]]
     if (nm %in% col_args) {
-      if (!val %in% names(data_df)) {
-        stop("plot_type = \"", plot_type, "\": `", nm, " = \"", val,
-          "\"` is not a column in the data",
+      multi <- nm %in% cpb_import_multi_col_args[[plot_type]]
+      cols <- if (multi) trimws(strsplit(val, ";", fixed = TRUE)[[1]]) else val
+      missing_col <- setdiff(cols, names(data_df))
+      if (length(missing_col)) {
+        stop("plot_type = \"", plot_type, "\": `", nm, " = \"",
+          missing_col[1], "\"` is not a column in the data",
           cpb_import_from(nm, from_general_settings), ".",
           call. = FALSE
         )
       }
-      args[[nm]] <- as.symbol(val)
+      args[[nm]] <- if (multi) {
+        as.call(c(as.name("c"), lapply(cols, as.symbol)))
+      } else {
+        as.symbol(val)
+      }
     } else if (nm %in% cpb_import_formatter_args &&
                  !is.null(cpb_import_formatter(val, style))) {
       args[[nm]] <- cpb_import_formatter(val, style)
@@ -574,8 +585,8 @@ cpb_import_write_log <- function(params_csv, data_dir, entries,
 #'
 #' `params_csv` needs a `plot_type` field naming the wrapper to use
 #' (`"col"`, `"area"`, `"line"`, `"box"`, `"boxplot_extended"`, `"dot"`,
-#' `"scatter"`, `"hist"`, `"donut"` or `"map"` -- i.e. the `cpb_*()` name
-#' without the prefix), plus whichever
+#' `"scatter"`, `"hist"`, `"donut"`, `"map"` or `"fan"` -- i.e. the
+#' `cpb_*()` name without the prefix), plus whichever
 #' of that wrapper's own arguments the figure needs. Column-referencing
 #' arguments (`x`, `y`, `fill`, `colour`, `p5`..`p95`, `sec_y`, ...) take
 #' a column name from the dataset; everything else (`title`, `ylab`,

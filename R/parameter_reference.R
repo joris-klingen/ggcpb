@@ -84,7 +84,11 @@ param_ref_literal_examples <- c(
   x_lim_follow_data = "TRUE",
   panel_size       = "1.8",
   zero_indicator   = "TRUE",
-  ylab_position    = "left"
+  ylab_position    = "left",
+  line_label       = "inflatie",
+  band_labels      = paste("5-95ste percentiel", "20-80ste percentiel",
+                           "35-65ste percentiel", sep = ";"),
+  band_colours     = "#87d2ff;#00aeef;#005faf"
 )
 
 # A short description per parameter, in plain language. Every parameter of
@@ -291,8 +295,25 @@ param_ref_descriptions <- c(
   ),
   width = "The width of the bars or boxes, as a share of the space.",
   value_axis = "Whether the value axis is at the bottom or at the top.",
-  lower = "The column with the lower bound of the interval.",
-  upper = "The column with the upper bound of the interval.",
+  lower = paste0(
+    "The column with the lower bound of the interval. In fan the columns ",
+    "of the bands from the outer band in, such as p5;p20;p35."
+  ),
+  upper = paste0(
+    "The column with the upper bound of the interval. In fan the columns ",
+    "of the bands from the outer band in, such as p95;p80;p65."
+  ),
+  line_label = paste0(
+    "The name of the line in the legend. Blank uses the column name."
+  ),
+  band_labels = paste0(
+    "The names of the bands in the legend, from the outer band in. Blank ",
+    "names each band after its columns."
+  ),
+  band_colours = paste0(
+    "The colours of the bands, from the outer band in. Blank gives light ",
+    "blue, blue and dark blue."
+  ),
   symbol_colour = "The colour of the dots.",
   cap_width = "The width of the end caps of the interval.",
   x_labels = paste0(

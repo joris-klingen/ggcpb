@@ -59,8 +59,8 @@ dataset, the figure number in \code{params_csv} (the first figure column is
 
 \code{params_csv} needs a \code{plot_type} field naming the wrapper to use
 (\code{"col"}, \code{"area"}, \code{"line"}, \code{"box"}, \code{"boxplot_extended"}, \code{"dot"},
-\code{"scatter"}, \code{"hist"}, \code{"donut"} or \code{"map"} -- i.e. the \verb{cpb_*()} name
-without the prefix), plus whichever
+\code{"scatter"}, \code{"hist"}, \code{"donut"}, \code{"map"} or \code{"fan"} -- i.e. the
+\verb{cpb_*()} name without the prefix), plus whichever
 of that wrapper's own arguments the figure needs. Column-referencing
 arguments (\code{x}, \code{y}, \code{fill}, \code{colour}, \code{p5}..\code{p95}, \code{sec_y}, ...) take
 a column name from the dataset; everything else (\code{title}, \code{ylab},
