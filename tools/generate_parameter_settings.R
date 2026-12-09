@@ -362,6 +362,7 @@ choices <- list(
   palette = c("qualitative", "sequential", "blues", "extended",
               "kansrijk"),
   legend = c("bottom", "right", "left", "top", "none"),
+  legend_spacing = c("standard", "compact"),
   facet_scales = c("fixed", "free", "free_x", "free_y"),
   style = c("dutch", "english"),
   ylab_position = c("left", "middle", "right")
