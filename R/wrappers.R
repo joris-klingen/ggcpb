@@ -3266,8 +3266,8 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'   `fill` mapping, the positions colour the boxes instead: one position
 #'   per `group`, or one per row of `data`, recycled. With `group` and a
 #'   `palette` of your own (and no `colour_index`), the boxes of a group
-#'   share one colour of that palette, in the order of the groups. Without
-#'   either, all boxes have one colour.
+#'   share one colour of that palette, in the order of the groups, in every
+#'   style except `"dot"`. Without either, all boxes have one colour.
 #' @param value_axis Where the value axis is drawn: `"bottom"`
 #'   (default) or `"top"`. `"top"` places the numeric scale along the
 #'   top of the panel, the convention of the CPB koopkracht figures;
@@ -3569,13 +3569,13 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
   # a palette without colour_index: one colour per group, from the palette
   # (a palette has its own order for fewer than four groups). The boxes
   # have no legend: the bold group names say what the colours mean.
-  if (box_style != "ggcpb" && is.null(fill_colour) && !has_fill &&
+  if (box_style != "dot" && is.null(fill_colour) && !has_fill && !has_sec &&
         is.null(index) && has_group && palette_chosen) {
     grp_val <- factor(rlang::eval_tidy(group, data))
     pal <- cpb_pal(palette)(nlevels(grp_val))
     fill_colour <- pal[as.integer(grp_val)]
   }
-  if (box_style != "ggcpb" && length(fill_colour) > 1) {
+  if (box_style != "dot" && length(fill_colour) > 1) {
     data <- as.data.frame(data)
     data[["cpb__boxcol"]] <- rep_len(fill_colour, nrow(data))
     row_cols <- TRUE
@@ -3663,7 +3663,12 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
                      linewidth = linewidth, key_glyph = "rect",
                      show.legend = c(fill = TRUE, colour = FALSE), ...)
     style_fill_col <- cpb_single_colour(fill_colour, 6)
-    if (!has_fill && !has_sec) {
+    if (!is.null(row_cols)) {
+      # one colour per box, carried as a data column (see row_cols above)
+      box_args$mapping <- utils::modifyList(
+        mapping_box, ggplot2::aes(fill = I(.data[["cpb__boxcol"]]))
+      )
+    } else if (!has_fill && !has_sec) {
       # fill is a literal constant here; with has_sec it is aes-mapped
       # to primary_lab instead (set above), so a literal value here
       # would silently override that mapping
