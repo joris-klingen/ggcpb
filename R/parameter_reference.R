@@ -379,6 +379,12 @@ param_ref_import_rows <- data.frame(
 
 # The default of one argument as text, with its kind.
 param_ref_default <- function(val) {
+  # A default getOption("ggcpb.x", fallback) shows its fallback, the same in
+  # every session.
+  if (is.call(val) && identical(val[[1]], as.name("getOption")) &&
+      length(val) == 3) {
+    val <- val[[3]]
+  }
   if (is.symbol(val) && identical(as.character(val), "")) {
     return(list(kind = "required", text = "(required)", is_blank = FALSE))
   }

@@ -217,3 +217,13 @@ test_that("every parameter in the reference has a description and an example", {
   expect_equal(ref$param[!nzchar(ref$description)], character(0))
   expect_equal(ref$param[!nzchar(ref$example)], character(0))
 })
+
+test_that("the reference shows the fallback of an option as the default", {
+  withr::local_options(ggcpb.legend_spacing = "compact",
+                       ggcpb.style = "english", ggcpb.legend = "none")
+  ref <- parameter_reference()
+  col <- ref[ref$plot_type == "col", ]
+  expect_equal(col$default[col$param == "legend_spacing"], "standard")
+  expect_equal(col$default[col$param == "style"], "dutch")
+  expect_equal(col$default[col$param == "legend"], "bottom")
+})
