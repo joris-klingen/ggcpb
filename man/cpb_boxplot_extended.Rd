@@ -17,7 +17,7 @@ cpb_boxplot_extended(
   fill_colour = NULL,
   group = NULL,
   group_gap = 0.7,
-  box_style = c("modern", "ggcpb", "james", "dot"),
+  box_style = c("modern", "ggcpb", "james", "dot", "kik"),
   dot_labels = NULL,
   box_labels = NULL,
   label_accuracy = 0.1,
@@ -99,7 +99,8 @@ eval), e.g. for grouped boxes side by side. Only supported by
 \item{fill_colour}{Constant box fill used when no \code{fill} column is
 mapped. Defaults to \code{NULL}, which resolves to the CPB primary blue
 (\code{cpb_cols(6)}, \code{"#005faf"}) for \code{"ggcpb"}/\code{"james"} and the CPB
-light blue (\code{cpb_cols(5)}, \code{"#87d2ff"}) for \code{"modern"}. Ignored
+light blue (\code{cpb_cols(5)}, \code{"#87d2ff"}) for \code{"modern"} and the CPB
+pink (\code{cpb_cols(1)}, \code{"#F596AF"}) for \code{"kik"}. Ignored
 when \code{fill} is supplied. For the \code{"james"}/\code{"modern"} styles it
 may also be a \emph{vector} with one colour per row of \code{data} (e.g.
 one colour per \code{group}), recycled if shorter.}
@@ -123,7 +124,13 @@ category ticks; the bold headings carry none and are outdented.}
 widths; defaults to \code{0.7}.}
 
 \item{box_style}{One of \code{"modern"} (default here), \code{"ggcpb"},
-\code{"james"}, or \code{"dot"}; see \code{\link[=cpb_box]{cpb_box()}}.}
+\code{"james"}, \code{"dot"} or \code{"kik"}; see \code{\link[=cpb_box]{cpb_box()}}. \code{"kik"} also changes
+the look around the boxes: a white panel on the usual background of a
+figure, thin light grey gridlines, a dotted light grey line at every
+category, a grey zero line, no axis line and the value axis at the
+bottom and at the top (\code{value_axis = "both"}). \code{panel_fill},
+\code{grid_colour}, \code{grid_linewidth} and \code{zero_indicator_linewidth} still
+take the value you give them.}
 
 \item{dot_labels}{Legend labels for \code{box_style = "dot"}, as a named
 character vector with elements \code{p5}, \code{iqr}, \code{p50}, \code{p95} and

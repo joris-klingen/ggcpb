@@ -197,7 +197,7 @@ labelling function such as \code{\link[scales:label_number]{scales::label_number
 (default) uses \code{\link[=label_number_nl]{label_number_nl()}}, like the primary axis.}
 
 \item{extra_y}{Optional column (tidy eval) with a series drawn as a line
-(or several, written \code{extra_y = c(a, b)}, one line each; then
+(or several, written \code{extra_y = c(a, b)}, one line each. Then
 \code{extra_y_legend_label}, \code{extra_y_symbol} and \code{extra_y_colour} take one
 value for all or one value per series)
 against the \strong{same} value axis as the columns, such as the total of a

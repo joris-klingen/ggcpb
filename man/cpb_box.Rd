@@ -17,7 +17,7 @@ cpb_box(
   fill_colour = NULL,
   group = NULL,
   group_gap = 0.7,
-  box_style = c("ggcpb", "james", "modern", "dot"),
+  box_style = c("ggcpb", "james", "modern", "dot", "kik"),
   dot_labels = NULL,
   box_labels = NULL,
   label_accuracy = 0.1,
@@ -30,7 +30,7 @@ cpb_box(
   value_breaks = NULL,
   value_limits = NULL,
   value_crop = FALSE,
-  value_axis = c("bottom", "top"),
+  value_axis = c("bottom", "top", "both"),
   x_lim = NULL,
   x_lim_follow_data = TRUE,
   x_acc = NULL,
@@ -95,7 +95,8 @@ eval), e.g. for grouped boxes side by side. Only supported by
 \item{fill_colour}{Constant box fill used when no \code{fill} column is
 mapped. Defaults to \code{NULL}, which resolves to the CPB primary blue
 (\code{cpb_cols(6)}, \code{"#005faf"}) for \code{"ggcpb"}/\code{"james"} and the CPB
-light blue (\code{cpb_cols(5)}, \code{"#87d2ff"}) for \code{"modern"}. Ignored
+light blue (\code{cpb_cols(5)}, \code{"#87d2ff"}) for \code{"modern"} and the CPB
+pink (\code{cpb_cols(1)}, \code{"#F596AF"}) for \code{"kik"}. Ignored
 when \code{fill} is supplied. For the \code{"james"}/\code{"modern"} styles it
 may also be a \emph{vector} with one colour per row of \code{data} (e.g.
 one colour per \code{group}), recycled if shorter.}
@@ -131,6 +132,9 @@ above it.
 and whiskers, a thick dark-blue median line, the median value
 in bold above it and the p25/p75 values printed below the box
 ends (a horizontal chart) or left of it (a vertical one).
+\item \code{"kik"}: the shape of \code{"modern"} in the pink of the house palette.
+The box, the whiskers and the p25/p75 values are \code{cpb_cols(1)}, the
+median line and its value \code{cpb_cols(2)}.
 \item \code{"dot"}: the marker variant used for survey distributions --
 no box at all. A dashed connector spans p5-p95 with a light dot
 at each end, a capped bar spans the p25-p75 range, a filled dot
@@ -139,7 +143,7 @@ the mean. Unlike the other styles it draws a legend naming each
 marker, so the reader can tell the five statistics apart.
 }
 
-\code{"james"}, \code{"modern"} and \code{"dot"} follow the house convention of
+\code{"james"}, \code{"modern"}, \code{"kik"} and \code{"dot"} follow the house convention of
 horizontal boxes; combine them with
 \code{orientation = "horizontal"}.}
 
@@ -221,10 +225,10 @@ values outside are cut off at the edge. A warning says when not all
 data is shown. Needs \code{value_limits}. Default \code{FALSE}.}
 
 \item{value_axis}{Where the value axis is drawn: \code{"bottom"}
-(default) or \code{"top"}. \code{"top"} places the numeric scale along the
-top of the panel, the convention of the CPB koopkracht figures;
-it applies to horizontal boxes (the value axis is the flipped
-axis).}
+(default), \code{"top"} or \code{"both"}. \code{"top"} places the numeric scale along
+the top of the panel, the convention of the CPB koopkracht figures.
+\code{"both"} draws it at the bottom and at the top. It applies to
+horizontal boxes (the value axis is the flipped axis).}
 
 \item{x_lim}{Optional length-2 vector zooming the category (\code{x})
 axis to a range, without dropping data -- applied as a
