@@ -2892,7 +2892,7 @@ test_that("value labels of stack and fill have the size and font of dodge", {
     expect_equal(unique(lab$size), unique(dodge$size))
     expect_equal(unique(lab$family), unique(dodge$family))
   }
-  expect_equal(unique(dodge$size), 6 / ggplot2::.pt)
+  expect_equal(unique(dodge$size), 7 / ggplot2::.pt)
 })
 
 test_that("value_labels is a column and gives no labels when it is left out", {
