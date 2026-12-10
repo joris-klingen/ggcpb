@@ -270,8 +270,8 @@ param_ref_descriptions <- c(
   ),
   colour = "The column that gives lines or points their colour.",
   line_colour = paste0(
-    "One colour for the whole line. It is used when `colour` is not ",
-    "set."
+    "One colour for the whole line. In line it is used when `colour` is ",
+    "not set."
   ),
 
 
@@ -436,6 +436,9 @@ param_ref_default <- function(val) {
 }
 
 
+# Examples of the columns of fan, which take several columns
+param_ref_fan_examples <- c(lower = "p5;p20;p35", upper = "p95;p80;p65")
+
 # One row per plot type and parameter, with the columns plot_type, param,
 # kind, default, example and description.
 parameter_reference <- function() {
@@ -456,6 +459,13 @@ parameter_reference <- function() {
     for (nm in names(f)) {
       if (nm == "...") next
       if (nm == "data") {
+        # The classes of `cut` need a fill, colour or value column, which a
+        # fan chart has not
+        import_pt <- if (pt == "fan") {
+          import_rows[!import_rows$param %in% c("cut", "cut_labels"), ]
+        } else {
+          import_rows
+        }
         # In a CSV `data` holds the dataset file name(s) in the data folder,
         # so it takes a value here
         rows[[length(rows) + 1]] <- data.frame(
@@ -465,10 +475,10 @@ parameter_reference <- function() {
           stringsAsFactors = FALSE
         )
         rows[[length(rows) + 1]] <- data.frame(
-          plot_type = pt, import_rows[, "param", drop = FALSE],
-          kind = "literal", import_rows[, c("default", "example")],
+          plot_type = pt, import_pt[, "param", drop = FALSE],
+          kind = "literal", import_pt[, c("default", "example")],
           description = unname(
-            param_ref_descriptions[import_rows$param]
+            param_ref_descriptions[import_pt$param]
           ),
           stringsAsFactors = FALSE
         )
@@ -487,6 +497,9 @@ parameter_reference <- function() {
         default$text
       } else {
         unname(param_ref_literal_examples[nm])
+      }
+      if (pt == "fan" && nm %in% names(param_ref_fan_examples)) {
+        example <- param_ref_fan_examples[[nm]]
       }
       if (is.na(example)) example <- ""
 
