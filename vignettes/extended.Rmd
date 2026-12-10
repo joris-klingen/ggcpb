@@ -424,6 +424,62 @@ ptab(plot_type = "box", title = "Koopkracht per inkomensgroep",
 repro("cpb_box", "box-modern", "code-box-modern")
 ```
 
+## Pink style
+
+`kik` has the shape of `modern` in the pink of the house palette. The box,
+the whiskers and the values of the quartiles are pink, the median and its
+value are rose. In `cpb_boxplot_extended()` the style also gives the look
+around the boxes: a white panel, thin light grey gridlines, a dotted line at
+every category and the value axis at the bottom and at the top. The same
+look is available in `cpb_box()` with `value_axis = "both"`. `group` puts
+the categories under bold group names. Here "Alle huishoudens" is a group of
+its own.
+
+```{r data-box-pink}
+groepen3 <- c("Alle huishoudens", "1-20%", "21-40%", "41-60%", "61-80%",
+              "81-100%")
+bp <- tibble(
+  groep = factor(groepen3, levels = groepen3),
+  groepsnaam = factor(rep(c("Alle huishoudens", "Inkomensgroepen"), c(1, 5)),
+                      levels = c("Alle huishoudens", "Inkomensgroepen")),
+  p5  = c(-1.9, -1.1, -1.4, -0.6, -0.9, -2.4),
+  p25 = c(0.2, -0.2, 0.1, 0.4, 0.3, -0.7),
+  p50 = c(0.9, 0.5, 0.8, 1.2, 0.7, 0.2),
+  p75 = c(1.6, 1.4, 1.7, 1.9, 1.3, 1.0),
+  p95 = c(3.2, 2.7, 3.5, 3.8, 2.4, 2.0)
+)
+```
+
+::: {.figrow}
+
+```{r box-pink, fig.height = 10 / 2.54}
+cpb_boxplot_extended(bp, x = groep, group = groepsnaam,
+                     p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
+                     box_style = "kik", title = "Totaal basispad",
+                     subtitle = "gemiddelde verandering per jaar",
+                     ylab = "% koopkrachtmutatie")
+```
+
+<div>
+
+#### Relevant parameters {-}
+
+```{r par-box-pink}
+ptab(plot_type = "boxplot_extended", title = "Totaal basispad",
+     x = "groep", group = "groepsnaam", p5 = "p5", p25 = "p25",
+     p50 = "p50", p75 = "p75", p95 = "p95", box_style = "kik",
+     subtitle = "gemiddelde verandering per jaar",
+     ylab = "% koopkrachtmutatie", height = 10)
+```
+
+</div>
+
+:::
+
+```{r, results = "asis"}
+repro("cpb_boxplot_extended", "box-pink", "code-box-pink")
+```
+
 ## Grouped boxes
 
 `group` places the categories under bold group names. All boxes share one
@@ -1224,6 +1280,13 @@ options(ggcpb.style = "dutch") # style of the whole publication
 ## Modern style
 
 ```{r code-box-modern, ref.label = c("data-box-james", "box-modern"), echo = TRUE, eval = FALSE}
+```
+
+<a id="code-box-pink"></a>
+
+## Pink style
+
+```{r code-box-pink, ref.label = c("data-box-pink", "box-pink"), echo = TRUE, eval = FALSE}
 ```
 
 <a id="code-box-grouped"></a>
