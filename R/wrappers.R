@@ -2436,8 +2436,8 @@ cpb_col <- function(data, x, y, fill = NULL,
   # the text on the bars stands a little further from the base of the bar
   base_gap <- 0.025 * value_span
   font_size <- cpb_font_pt / ggplot2::.pt
-  # the text printed on and at the end of the bars is a point smaller
-  bar_text_size <- (cpb_font_pt - 1) / ggplot2::.pt
+  # the text printed on and at the end of the bars has the size of the other text
+  bar_text_size <- font_size
   # the figures of the house font hang below the line, so the text looks low
   # when its box is centred on the bar. A vjust below 0.5 lifts it to the
   # middle of the bar
