@@ -21,6 +21,27 @@ cpb_fan_columns <- function(q) {
   })
 }
 
+# Stops when the bands are not nested: from the first band in `lower` and
+# `upper` to the last, the bounds must come closer together at every x, and
+# a lower bound lies below its upper bound. Rows with a missing bound are
+# skipped.
+# @noRd
+cpb_fan_check_nested <- function(lower, upper, labels) {
+  for (i in seq_along(lower)) {
+    if (any(lower[[i]] > upper[[i]], na.rm = TRUE)) {
+      stop("In band `", labels[i], "` the lower bound lies above the upper ",
+           "bound.", call. = FALSE)
+    }
+    if (i > 1 && (any(lower[[i - 1]] > lower[[i]], na.rm = TRUE) ||
+                    any(upper[[i - 1]] < upper[[i]], na.rm = TRUE))) {
+      stop("The bands are not nested: band `", labels[i], "` is wider than ",
+           "band `", labels[i - 1], "`. Give `lower` and `upper` from the ",
+           "widest band to the narrowest.", call. = FALSE)
+    }
+  }
+  invisible(TRUE)
+}
+
 #' A CPB-styled fan chart
 #'
 #' Draws one line, such as a forecast, with bands of uncertainty around it,
@@ -52,8 +73,12 @@ cpb_fan_columns <- function(q) {
 #'   `"#005faf"`, as many as there are bands. More than three bands need
 #'   colours of your own.
 #' @param linewidth Line width. The default is `0.55`.
-#' @param legend_nrow Number of rows of the legend. The default `2` lets a
-#'   line with three bands fill two columns.
+#' @param legend_nrow,legend_ncol Number of rows or columns of the legend.
+#'   Without either, the legend has 2 rows, so a line with three bands fills
+#'   two columns. A legend has at most 3 rows.
+#' @param legend_title Legend title, the first row of the legend.
+#' @param zeroline If `TRUE`, draw a line at zero. The default (`NULL`) draws
+#'   it when the line or the bands span zero.
 #' @inheritParams cpb_line
 #' @param ... Further arguments passed to [ggplot2::geom_line()].
 #' @return A `ggplot` object.
@@ -91,7 +116,7 @@ cpb_fan <- function(data, x, y, lower, upper,
                     forecast_from = NULL,
                     forecast_label = "raming",
                     legend_ncol = NULL,
-                    legend_nrow = 2,
+                    legend_nrow = NULL,
                     legend_spacing = getOption("ggcpb.legend_spacing", "standard"),
                     facet = NULL,
                     facet_ncol = NULL,
@@ -123,10 +148,17 @@ cpb_fan <- function(data, x, y, lower, upper,
          call. = FALSE)
   }
   n_bands <- length(lower)
+  # a legend of the line and three bands fills two rows, unless the number of
+  # rows or columns is set
+  if (is.null(legend_nrow) && is.null(legend_ncol)) legend_nrow <- 2
 
   if (is.null(band_labels)) {
     band_labels <- paste0(vapply(lower, rlang::as_label, character(1)), "-",
                           vapply(upper, rlang::as_label, character(1)))
+  }
+  band_labels <- as.character(band_labels)
+  if (anyDuplicated(band_labels)) {
+    stop("`band_labels` needs a different name for every band.", call. = FALSE)
   }
   if (length(band_labels) != n_bands) {
     stop("`band_labels` needs one name per band (", n_bands, ").",
@@ -148,28 +180,28 @@ cpb_fan <- function(data, x, y, lower, upper,
   if (is.null(line_colour)) {
     line_colour <- unname(cpb_colors_extended[[cpb_fan_line_colour]])
   }
-  if (is.null(line_label)) line_label <- rlang::as_label(y)
+  line_label <- if (is.null(line_label)) rlang::as_label(y) else
+    as.character(line_label)
 
   data <- as.data.frame(data)
   xvals <- rlang::eval_tidy(x, data)
   yvals <- rlang::eval_tidy(y, data)
   # one row per band and x, with the band as a factor from the outer band in,
   # so the inner bands are drawn on top of the outer ones
+  lower_vals <- lapply(lower, rlang::eval_tidy, data = data)
+  upper_vals <- lapply(upper, rlang::eval_tidy, data = data)
+  cpb_fan_check_nested(lower_vals, upper_vals, band_labels)
+  # each band keeps the columns of `data`, so a facet given as an expression
+  # is evaluated on it as in the other wrappers
   bands <- do.call(rbind, lapply(seq_len(n_bands), function(i) {
-    out <- data.frame(
-      cpb__x = xvals,
-      cpb__lower = rlang::eval_tidy(lower[[i]], data),
-      cpb__upper = rlang::eval_tidy(upper[[i]], data),
-      cpb__band = band_labels[i]
-    )
-    if (!rlang::quo_is_null(facet)) {
-      out[[rlang::as_label(facet)]] <- rlang::eval_tidy(facet, data)
-    }
+    out <- data
+    out$cpb__x <- xvals
+    out$cpb__lower <- lower_vals[[i]]
+    out$cpb__upper <- upper_vals[[i]]
+    out$cpb__band <- band_labels[i]
     out
   }))
   bands$cpb__band <- factor(bands$cpb__band, levels = band_labels)
-  bands <- bands[!is.na(bands$cpb__lower) & !is.na(bands$cpb__upper), ,
-                 drop = FALSE]
 
   axis_values <- c(yvals, bands$cpb__lower, bands$cpb__upper)
   if (is.null(zeroline)) {
@@ -192,7 +224,7 @@ cpb_fan <- function(data, x, y, lower, upper,
       ggplot2::aes(x = .data[["cpb__x"]], ymin = .data[["cpb__lower"]],
                    ymax = .data[["cpb__upper"]], fill = .data[["cpb__band"]],
                    group = .data[["cpb__band"]]),
-      colour = NA, inherit.aes = FALSE, key_glyph = "rect"
+      colour = NA, inherit.aes = FALSE, key_glyph = "rect", na.rm = TRUE
     ) +
     ggplot2::geom_line(ggplot2::aes(colour = line_label, group = 1),
                        linewidth = linewidth, na.rm = TRUE, ...) +
@@ -201,11 +233,13 @@ cpb_fan <- function(data, x, y, lower, upper,
                                breaks = band_labels, name = NULL) +
     ggplot2::scale_colour_manual(values = stats::setNames(line_colour,
                                                           line_label),
-                                 name = NULL) +
+                                 name = legend_title) +
     # the line first, then the bands from the outer band in
     ggplot2::guides(
-      colour = ggplot2::guide_legend(order = 1),
-      fill = ggplot2::guide_legend(order = 2)
+      colour = ggplot2::guide_legend(order = 1, ncol = legend_ncol,
+                                     nrow = legend_nrow),
+      fill = ggplot2::guide_legend(order = 2, ncol = legend_ncol,
+                                   nrow = legend_nrow)
     )
   p <- p + cpb_forecast_label(forecast_from, xvals, forecast_label,
                               style = style)
@@ -242,8 +276,7 @@ cpb_fan <- function(data, x, y, lower, upper,
   labs <- cpb_axis_labs(title, subtitle, xlab, ylab)
   cpb_wrapper_layout(p +
     ggplot2::labs(
-      title = title, subtitle = labs$subtitle, x = labs$x, y = labs$y,
-      colour = legend_title
+      title = title, subtitle = labs$subtitle, x = labs$x, y = labs$y
     ) +
     cpb_wrapper_theme())
 }
