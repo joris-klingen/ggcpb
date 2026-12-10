@@ -3452,7 +3452,8 @@ cpb_line <- function(data, x, y, colour = NULL,
 #' @param fill_colour Constant box fill used when no `fill` column is
 #'   mapped. Defaults to `NULL`, which resolves to the CPB primary blue
 #'   (`cpb_cols(6)`, `"#005faf"`) for `"ggcpb"`/`"james"` and the CPB
-#'   light blue (`cpb_cols(5)`, `"#87d2ff"`) for `"modern"`. Ignored
+#'   light blue (`cpb_cols(5)`, `"#87d2ff"`) for `"modern"` and the CPB
+#'   pink (`cpb_cols(1)`, `"#F596AF"`) for `"kik"`. Ignored
 #'   when `fill` is supplied. For the `"james"`/`"modern"` styles it
 #'   may also be a *vector* with one colour per row of `data` (e.g.
 #'   one colour per `group`), recycled if shorter.
@@ -3484,6 +3485,9 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'     and whiskers, a thick dark-blue median line, the median value
 #'     in bold above it and the p25/p75 values printed below the box
 #'     ends (a horizontal chart) or left of it (a vertical one).
+#'   * `"kik"`: the shape of `"modern"` in the pink of the house palette.
+#'     The box, the whiskers and the p25/p75 values are `cpb_cols(1)`, the
+#'     median line and its value `cpb_cols(2)`.
 #'   * `"dot"`: the marker variant used for survey distributions --
 #'     no box at all. A dashed connector spans p5-p95 with a light dot
 #'     at each end, a capped bar spans the p25-p75 range, a filled dot
@@ -3491,7 +3495,7 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'     the mean. Unlike the other styles it draws a legend naming each
 #'     marker, so the reader can tell the five statistics apart.
 #'
-#'   `"james"`, `"modern"` and `"dot"` follow the house convention of
+#'   `"james"`, `"modern"`, `"kik"` and `"dot"` follow the house convention of
 #'   horizontal boxes; combine them with
 #'   `orientation = "horizontal"`.
 #' @param dot_labels Legend labels for `box_style = "dot"`, as a named
@@ -3596,7 +3600,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
                     fill_colour = NULL,
                     group = NULL,
                     group_gap = 0.7,
-                    box_style = c("ggcpb", "james", "modern", "dot"),
+                    box_style = c("ggcpb", "james", "modern", "dot", "kik"),
                     dot_labels = NULL,
                     box_labels = NULL,
                     label_accuracy = 0.1,
@@ -3664,7 +3668,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
   orientation <- match.arg(orientation)
   box_style <- match.arg(box_style)
   if (is.null(width)) {
-    width <- if (box_style != "modern") {
+    width <- if (!box_style %in% c("modern", "kik")) {
       0.5
     } else if (orientation == "vertical") {
       0.25
@@ -3751,7 +3755,9 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
          "fill-grouped boxes.", call. = FALSE)
   }
   # the "dot" style carries a legend instead of printed values
-  if (is.null(box_labels)) box_labels <- box_style %in% c("james", "modern")
+  if (is.null(box_labels)) {
+    box_labels <- box_style %in% c("james", "modern", "kik")
+  }
   if (isTRUE(box_labels) && box_style == "dot") {
     stop("box_style = \"dot\" does not print value labels; it names the ",
          "markers in a legend instead (see `dot_labels`).", call. = FALSE)
@@ -3945,8 +3951,8 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
       do.call(ggplot2::geom_errorbar, c(whiskers, box_dodge)) +
       do.call(ggplot2::geom_boxplot, c(box_args, box_dodge))
   } else {
-    # "james" (the legacy CPB box) and "modern" (its designer
-    # variant) share one construction: a borderless filled box over
+    # "james" (the legacy CPB box), "modern" (its designer
+    # variant) and the pink style share one construction: a borderless filled box over
     # p25-p75, plain capless whiskers in the box colour, and a median
     # line extending slightly beyond the box. They differ in colours,
     # weights and which value labels are printed.
@@ -3965,6 +3971,16 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
         med_lab_col = unname(cpb_cols(6)), med_lab_face = "bold",
         med_lab_size = 2.6,
         q_labels  = TRUE, q_lab_col = "#00a5ff", q_lab_size = 2.2
+      ),
+      # the shape of "modern" in the pink of the house palette
+      kik = list(
+        box_col   = cpb_single_colour(fill_colour, 1),
+        whisk_lw  = 0.55,
+        med_col   = unname(cpb_cols(2)), med_lw = 1.3, med_ext = 0.2,
+        med_lab_col = unname(cpb_cols(2)), med_lab_face = "bold",
+        med_lab_size = 2.6,
+        q_labels  = TRUE, q_lab_col = cpb_single_colour(fill_colour, 1),
+        q_lab_size = 2.2
       )
     )
     fmt <- label_number_nl(accuracy = label_accuracy, style = style)
@@ -4085,7 +4101,9 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     # the colours the boxes themselves use, when they have no fill column
     box_colours <- if (!has_fill) {
       # the "modern" style also draws its median in blue
-      if (box_style == "modern") {
+      if (box_style == "kik") {
+        c(cpb_single_colour(fill_colour, 1), unname(cpb_cols(2)))
+      } else if (box_style == "modern") {
         c(cpb_single_colour(fill_colour, 5), unname(cpb_cols(6)))
       } else {
         cpb_single_colour(fill_colour, 6)

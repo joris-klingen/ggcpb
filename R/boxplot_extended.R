@@ -37,9 +37,15 @@
 #'
 #' @inheritParams cpb_box
 #' @param box_style One of `"modern"` (default here), `"ggcpb"`,
-#'   `"james"`, or `"dot"`; see [cpb_box()].
-#' @param value_axis Where the value axis is drawn, `"top"`,
-#'   `"bottom"` or `"both"`; see [cpb_box()]. `NULL` (default) resolves to `"top"`
+#'   `"james"`, `"dot"` or `"kik"`; see [cpb_box()]. `"kik"` also changes
+#'   the look around the boxes: a white panel on the usual background of a
+#'   figure, thin light grey gridlines, a dotted light grey line at every
+#'   category, a grey zero line, no axis line and the value axis at the
+#'   bottom and at the top (`value_axis = "both"`). `panel_fill`,
+#'   `grid_colour`, `grid_linewidth` and `zero_indicator_linewidth` still
+#'   take the value you give them.
+#' @param value_axis Where the value axis is drawn, `"top"` or
+#'   `"bottom"`; see [cpb_box()]. `NULL` (default) resolves to `"top"`
 #'   normally, matching the published look this function is built
 #'   around, or `"bottom"` when `sec_y` is given, since [cpb_box()]
 #'   does not allow `sec_y` together with `value_axis = "top"` (both
@@ -115,7 +121,7 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
                                  group = NULL,
                                  group_gap = 0.7,
                                  box_style = c("modern", "ggcpb",
-                                               "james", "dot"),
+                                               "james", "dot", "kik"),
                                  dot_labels = NULL,
                                  box_labels = NULL,
                                  label_accuracy = 0.1,
@@ -176,10 +182,26 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
   style <- match.arg(style, c("dutch", "english"))
   box_style <- match.arg(box_style)
   orientation <- match.arg(orientation)
+  # the look of this box style: a white panel on the usual background, thin light
+  # grey gridlines, a dotted line at every category and the value axis at
+  # the bottom and at the top. Settings the caller gives stay as given.
+  pink_look <- box_style == "kik"
+  if (pink_look) {
+    if (missing(panel_fill)) panel_fill <- "white"
+    if (missing(grid_colour)) grid_colour <- "#d9d9d9"
+    if (missing(grid_linewidth)) grid_linewidth <- 0.3
+    if (missing(zero_indicator_linewidth)) zero_indicator_linewidth <- 0.6
+  }
   has_facet <- !rlang::quo_is_null(rlang::enquo(facet))
   has_sec <- !rlang::quo_is_null(rlang::enquo(sec_y))
   if (is.null(value_axis)) {
-    value_axis <- if (has_sec) "bottom" else "top"
+    value_axis <- if (has_sec) {
+      "bottom"
+    } else if (pink_look) {
+      "both"
+    } else {
+      "top"
+    }
   } else {
     value_axis <- match.arg(value_axis, c("top", "bottom", "both"))
   }
@@ -235,14 +257,14 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
   # line/gridlines there would compete with the category labels
   # instead of the data
   if (orientation == "horizontal") {
-    value_axis_line <- if (value_axis == "top") {
+    value_axis_line <- if (value_axis == "top" && !pink_look) {
       ggplot2::element_line(colour = "black", linewidth = value_axis_linewidth)
     } else {
       ggplot2::element_blank()
     }
     theme_extra <- ggplot2::theme(
       axis.line.x.top    = value_axis_line,
-      axis.line.x.bottom = if (value_axis == "bottom") {
+      axis.line.x.bottom = if (value_axis == "bottom" && !pink_look) {
         value_axis_line
       } else {
         ggplot2::element_blank()
@@ -250,7 +272,12 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
       axis.line.y        = ggplot2::element_blank(),
       panel.grid.major.x = ggplot2::element_line(colour = grid_colour,
                                                  linewidth = grid_linewidth),
-      panel.grid.major.y = ggplot2::element_blank()
+      panel.grid.major.y = if (pink_look) {
+        ggplot2::element_line(colour = "#e3e3e3", linewidth = 0.3,
+                              linetype = "dotted")
+      } else {
+        ggplot2::element_blank()
+      }
     )
   } else {
     # the vertical case has no published example to check this
@@ -267,9 +294,16 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
     )
   }
 
+  if (pink_look) {
+    theme_extra <- theme_extra +
+      ggplot2::theme(axis.ticks.x = ggplot2::element_blank())
+  }
+
   p <- p + ggplot2::theme(
     panel.background    = ggplot2::element_rect(fill = panel_fill, colour = NA),
-    plot.background      = ggplot2::element_rect(fill = "white", colour = NA),
+    plot.background      = ggplot2::element_rect(
+      fill = if (pink_look) cpb_bg else "white", colour = NA
+    ),
     strip.text           = ggplot2::element_text(hjust = 0.5),
     strip.placement       = "outside"
   ) + theme_extra
@@ -320,7 +354,8 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
   if (isTRUE(zero_indicator)) {
     p$layers <- c(
       ggplot2::geom_hline(
-        yintercept = 0, colour = "white", linewidth = zero_indicator_linewidth
+        yintercept = 0, colour = if (pink_look) "#8c8c8c" else "white",
+        linewidth = zero_indicator_linewidth
       ),
       p$layers
     )
