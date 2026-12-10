@@ -90,6 +90,8 @@ cpb_donut(data = df, fill = group, y = share)
 cpb_scatter(data = df, x = income, y = spending)
 # Histogram
 cpb_hist(data = df, x = duration)
+# Fan chart
+cpb_fan(data = df, x = year, y = value, lower = c(p5, p20), upper = c(p95, p80))
 # Map
 cpb_map(data = df, region = code, value = share)
 ```
