@@ -824,3 +824,27 @@ test_that("save_cpb() says when the value labels of boxes may overlap", {
   expect_no_message(save_cpb(f, box("vertical"), page = "full"),
                     message = "may overlap")
 })
+
+test_that("the advice on overlapping box labels counts the rows of panels", {
+  q <- data.frame(k = rep(sprintf("c%02d", 1:12), 3),
+                  f = rep(c("a", "b", "c"), each = 12),
+                  p5 = -4, p25 = -1.5, p50 = 0.5, p75 = 2.5, p95 = 6)
+  p <- cpb_box(q, x = k, p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
+               box_style = "modern", orientation = "horizontal", facet = f,
+               facet_ncol = 1)
+  f <- withr::local_tempfile(fileext = ".png")
+  room <- attr(p, "cpb_box_label_room")
+  msg <- tryCatch(save_cpb(f, p, height = cpb_cm_to_in(15)),
+                  message = function(m) conditionMessage(m))
+  cm <- as.numeric(regmatches(msg, regexpr("[0-9.]+(?= cm high)", msg,
+                                           perl = TRUE)))
+  # three panels need their own room each, so more than for one panel
+  expect_gt(cm, 3 * room$cm_per_unit * room$n_units)
+  # a figure of the advised height gives the labels room
+  expect_no_message(save_cpb(f, p, height = cpb_cm_to_in(cm)),
+                    message = "may overlap")
+  # a full page that is still too narrow does not advise a full page
+  wide <- cpb_box(q, x = k, p5 = p5, p25 = p25, p50 = p50, p75 = p75,
+                  p95 = p95, box_style = "modern", facet = f, facet_ncol = 3)
+  expect_message(save_cpb(f, wide, page = "full"), "facet_ncol")
+})

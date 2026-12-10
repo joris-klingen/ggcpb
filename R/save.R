@@ -1437,26 +1437,37 @@ cpb_check_category_labels <- function(plot, width) {
 # Gives a message when the value labels of cpb_box() may overlap at the size
 # the figure is saved at. The category axis is as long as the figure, less
 # 2.5 cm in height or 1.5 cm in width, as on a half page (see
-# cpb_cat_cm_to_units()). Panels side by side share the width.
+# cpb_cat_cm_to_units()). Panels side by side share the width and rows of
+# panels share the height. The advice is the size that gives every panel
+# the room.
 # @noRd
 cpb_check_box_label_room <- function(plot, width, height) {
   room <- attr(plot, "cpb_box_label_room")
   if (is.null(room)) return(invisible(TRUE))
   vertical <- room$orientation == "vertical"
-  axis_cm <- if (vertical) {
-    panel_cols <- tryCatch(
+  panels <- if (vertical) {
+    tryCatch(
       max(ggplot2::ggplot_build(plot)$layout$layout$COL),
       error = function(e) 1L
     )
-    (cpb_in_to_cm(width) - 1.5) / panel_cols
   } else {
-    (cpb_in_to_cm(height) - 2.5) / cpb_facet_rows(plot)
+    cpb_facet_rows(plot)
   }
+  need_cm <- room$cm_per_unit * room$n_units
+  axis_cm <- (cpb_in_to_cm(if (vertical) width else height) -
+                if (vertical) 1.5 else 2.5) / panels
   if (axis_cm / room$n_units >= room$cm_per_unit) return(invisible(TRUE))
   advice <- if (vertical) {
-    "A wider figure (`page = \"full\"`) gives them more room."
+    full <- cpb_page_width_cm[["full"]]
+    if (cpb_in_to_cm(width) < full - 1e-6 && need_cm * panels + 1.5 <= full) {
+      "A wider figure (`page = \"full\"`) gives them more room."
+    } else if (panels > 1) {
+      "Fewer panels next to each other (`facet_ncol`) give them more room."
+    } else {
+      "A shorter number format or fewer categories gives them more room."
+    }
   } else {
-    cm <- ceiling((room$cm_per_unit * room$n_units + 2.5) * 2) / 2
+    cm <- ceiling((need_cm * panels + 2.5) * 2) / 2
     paste0("A figure of about ", cm, " cm high gives them room (`height = ",
            round(cpb_cm_to_in(cm), 2), "` in save_cpb(), or ", cm,
            " in params.csv).")
