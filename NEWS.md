@@ -1,5 +1,6 @@
 # ggcpb 0.4.0
 
+* New value `"both"` for `value_axis` of `cpb_box()` and `cpb_boxplot_extended()`. The value axis is then drawn at the bottom and at the top of the panel. It cannot be combined with `sec_y`.
 * The text of `value_labels` and `bar_end_label` has the size of the other text of the figure (7 points). Before, it was one p
 * `sec_y` and `extra_y` take several columns, written `sec_y = c(a, b)` in R and `a;b` in `params.csv`. Each column is a series of its own with the next colour of the palette and a name in the legend. `sec_type`, `sec_colour`, `sec_legend_label` and `sec_linewidth` of `sec_y`, and `extra_y_legend_label`, `extra_y_symbol` and `extra_y_colour` of `extra_y`, take one value for all series or one value per series, such as `sec_type = c("col", "line")`. A single column works as before.
 * **Breaking:** in `cpb_line()` the columns of `sec_type = "col"` are drawn first, so the lines run over them. Before, the columns covered the lines.

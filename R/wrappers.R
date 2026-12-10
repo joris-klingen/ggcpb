@@ -3524,10 +3524,10 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'   share one colour of that palette, in the order of the groups, in every
 #'   style except `"dot"`. Without either, all boxes have one colour.
 #' @param value_axis Where the value axis is drawn: `"bottom"`
-#'   (default) or `"top"`. `"top"` places the numeric scale along the
-#'   top of the panel, the convention of the CPB koopkracht figures;
-#'   it applies to horizontal boxes (the value axis is the flipped
-#'   axis).
+#'   (default), `"top"` or `"both"`. `"top"` places the numeric scale along
+#'   the top of the panel, the convention of the CPB koopkracht figures.
+#'   `"both"` draws it at the bottom and at the top. It applies to
+#'   horizontal boxes (the value axis is the flipped axis).
 #' @param x_lim Optional length-2 vector zooming the category (`x`)
 #'   axis to a range, without dropping data -- applied as a
 #'   coordinate-system zoom ([ggplot2::coord_cartesian()] /
@@ -3609,7 +3609,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
                     value_breaks = NULL,
                     value_limits = NULL,
                     value_crop = FALSE,
-                    value_axis = c("bottom", "top"),
+                    value_axis = c("bottom", "top", "both"),
                     x_lim = NULL,
                     x_lim_follow_data = TRUE,
                     x_acc = NULL,
@@ -3708,8 +3708,9 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
       stop("`sec_y` cannot be combined with box_style = \"dot\": both ",
            "need the colour aesthetic and its one legend.", call. = FALSE)
     }
-    if (value_axis == "top") {
-      stop("`sec_y` cannot be combined with value_axis = \"top\": both ",
+    if (value_axis != "bottom") {
+      stop("`sec_y` cannot be combined with value_axis = \"", value_axis,
+           "\": both ",
            "claim the right/top edge of the panel.", call. = FALSE)
     }
   }
@@ -4115,6 +4116,8 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
   # (the koopkracht-figure convention). The value is the y aesthetic;
   # under coord_flip() its "right" position renders along the top edge.
   if (value_axis == "top") scale_args$position <- "right"
+  # both: the scale at the bottom with a copy of it at the top
+  if (value_axis == "both") scale_args$sec.axis <- ggplot2::dup_axis(name = NULL)
   if (length(scale_args)) {
     p <- p + do.call(ggplot2::scale_y_continuous, scale_args)
   }

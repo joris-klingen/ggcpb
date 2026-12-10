@@ -38,8 +38,8 @@
 #' @inheritParams cpb_box
 #' @param box_style One of `"modern"` (default here), `"ggcpb"`,
 #'   `"james"`, or `"dot"`; see [cpb_box()].
-#' @param value_axis Where the value axis is drawn, `"top"` or
-#'   `"bottom"`; see [cpb_box()]. `NULL` (default) resolves to `"top"`
+#' @param value_axis Where the value axis is drawn, `"top"`,
+#'   `"bottom"` or `"both"`; see [cpb_box()]. `NULL` (default) resolves to `"top"`
 #'   normally, matching the published look this function is built
 #'   around, or `"bottom"` when `sec_y` is given, since [cpb_box()]
 #'   does not allow `sec_y` together with `value_axis = "top"` (both
@@ -181,7 +181,7 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
   if (is.null(value_axis)) {
     value_axis <- if (has_sec) "bottom" else "top"
   } else {
-    value_axis <- match.arg(value_axis, c("top", "bottom"))
+    value_axis <- match.arg(value_axis, c("top", "bottom", "both"))
   }
   if (is.null(ylab_position)) {
     # on the right, the caption reads as the top value axis's own title
