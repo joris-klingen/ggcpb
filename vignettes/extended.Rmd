@@ -426,8 +426,7 @@ repro("cpb_box", "box-modern", "code-box-modern")
 
 ## Pink style
 
-`kik` has the shape of `modern` in the pink of the house palette. The box,
-the whiskers and the values of the quartiles are pink, the median and its
+With `box_style` is `kik`, the box, whiskers and the values of the quartiles are pink, the median and its
 value are rose. In `cpb_boxplot_extended()` the style also gives the look
 around the boxes: a white panel, thin light grey gridlines, a dotted line at
 every category and the value axis at the bottom and at the top. The same
