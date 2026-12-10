@@ -26,7 +26,7 @@ cpb_fan(
   forecast_from = NULL,
   forecast_label = "raming",
   legend_ncol = NULL,
-  legend_nrow = 2,
+  legend_nrow = NULL,
   legend_spacing = getOption("ggcpb.legend_spacing", "standard"),
   facet = NULL,
   facet_ncol = NULL,
@@ -156,13 +156,9 @@ values.}
 \item{forecast_label}{Label for the forecast window; defaults to
 \code{"raming"}. Use \code{NULL} (or \code{""}) for no label.}
 
-\item{legend_ncol}{Number of columns to lay the legend keys out in,
-passed to \code{guide_legend(ncol = )}. \code{NULL} (default) keeps
-the house 3 keys per column, filled column by column. A set
-number spreads the keys over that many columns instead.}
-
-\item{legend_nrow}{Number of rows of the legend. The default \code{2} lets a
-line with three bands fill two columns.}
+\item{legend_nrow, legend_ncol}{Number of rows or columns of the legend.
+Without either, the legend has 2 rows, so a line with three bands fills
+two columns. A legend has at most 3 rows.}
 
 \item{legend_spacing}{Room for a bottom legend. \code{"standard"} (default):
 the plot area 2.3 cm above the
@@ -196,10 +192,8 @@ mini-figure with its own axes and axis labels.}
 
 \item{legend}{Legend position, forwarded to \code{\link[=theme_cpb]{theme_cpb()}}.}
 
-\item{zeroline}{If \code{TRUE}, draw a solid black line at zero on the
-value axis underneath the data lines. \code{NULL} (default) draws it
-automatically when the \code{y} data spans (or touches) zero, the
-house bold-axis-if-zero convention.}
+\item{zeroline}{If \code{TRUE}, draw a line at zero. The default (\code{NULL}) draws
+it when the line or the bands span zero.}
 
 \item{minor, ticks, flush_legend, axis_text_size, grid_colour, grid_linewidth}{Forwarded to \code{\link[=theme_cpb]{theme_cpb()}} for per-figure deviations from the
 house defaults.}
@@ -215,10 +209,7 @@ caption above the panel (e.g. the unit, \code{"\%"}) -- unless an
 explicit \code{subtitle} is also given, in which case it falls back to
 a rotated y-axis title.}
 
-\item{legend_title}{Legend title, drawn in italic as the first row of
-the legend, with at most 2 rows of legend items below it (title and
-items together take the 3 rows a legend has without a title).
-\code{NULL} (default) draws no title, matching CPB house style.}
+\item{legend_title}{Legend title, the first row of the legend.}
 
 \item{style}{Formatting style: \code{"dutch"} (default, \code{.} thousands, \verb{,}
 decimal)
