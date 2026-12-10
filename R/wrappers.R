@@ -565,9 +565,22 @@ cpb_time_ticks <- function(lo, hi, edge = TRUE, ends = FALSE) {
 # The ticks and axis range of a numeric, Date or POSIXct x, shared by
 # cpb_x_scale() and cpb_x_flush_xlim() so they cannot disagree.
 # @noRd
-cpb_x_ticks <- function(xvals, lo, hi, edge, ends = FALSE) {
+cpb_x_ticks <- function(xvals, lo, hi, edge, ends = FALSE, x_acc = NULL) {
   if (inherits(xvals, c("Date", "POSIXt"))) return(cpb_time_ticks(lo, hi,
                                                                   edge, ends))
+  if (!is.null(x_acc)) {
+    if (!is.numeric(x_acc) || length(x_acc) != 1 || !(x_acc > 0)) {
+      stop("`x_acc` is one positive number, the step between the ticks ",
+           "of the x-axis, such as x_acc = 5.", call. = FALSE)
+    }
+    # the multiples of x_acc inside the axis, so 1999.083 to 2025.917 with
+    # x_acc = 5 is labelled 2000, 2005, ... 2025
+    first <- ceiling(lo / x_acc - 1e-9)
+    last <- floor(hi / x_acc + 1e-9)
+    if (last >= first) {
+      return(list(breaks = (first:last) * x_acc, lo = lo, hi = hi))
+    }
+  }
   whole <- all(c(xvals, lo, hi) == round(c(xvals, lo, hi)), na.rm = TRUE)
   cpb_axis_ticks(lo, hi, whole, edge)
 }
@@ -619,7 +632,7 @@ cpb_date_labels <- function(x) {
 # category (a real bug, previously found and fixed) -- so it keeps the
 # more limited, collision-prone scale-based flush instead.
 cpb_x_scale <- function(p, x, data, flush, domain = NULL, bars = FALSE,
-                        ends = FALSE) {
+                        ends = FALSE, x_acc = NULL) {
   xvals <- rlang::eval_tidy(x, data)
   user_lim <- !is.null(domain)
   if (is.null(domain)) domain <- xvals
@@ -627,12 +640,16 @@ cpb_x_scale <- function(p, x, data, flush, domain = NULL, bars = FALSE,
   # FALSE for both, so without these branches it fell through to
   # scale_x_discrete(), which cannot map it at all. Its flush already
   # comes from the coord (cpb_x_flush_xlim()), as for a numeric x.
+  if (!is.null(x_acc) && !is.numeric(xvals)) {
+    stop("`x_acc` is for a numeric `x`, such as a year. A date axis has ",
+         "calendar ticks, see `x_ticks_ends`.", call. = FALSE)
+  }
   if (inherits(xvals, c("Date", "POSIXt")) || is.numeric(xvals)) {
     edge <- user_lim || !bars
     # an explicit x_lim is always labelled at both ends
     tk <- cpb_x_ticks(xvals, min(domain, na.rm = TRUE),
                       max(domain, na.rm = TRUE),
-                      edge, ends = ends || user_lim)
+                      edge, ends = ends || user_lim, x_acc = x_acc)
     if (inherits(xvals, "Date")) {
       p + ggplot2::scale_x_date(breaks = tk$breaks, labels = cpb_date_labels)
     } else if (inherits(xvals, "POSIXt")) {
@@ -767,7 +784,8 @@ cpb_is_datetime <- function(x) {
 # clipped for display"), so that one keeps clipping.
 cpb_apply_coord <- function(p, orientation, x_lim, value_limits,
                             x, data, x_lim_follow_data, has_group,
-                            skip_x_flush = FALSE, scale_args = NULL) {
+                            skip_x_flush = FALSE, scale_args = NULL,
+                            x_acc = NULL) {
   clip <- cpb_clip(x_lim, scale_args)
   do_flush <- is.null(x_lim) && !has_group && !skip_x_flush
   flush_xlim <- if (do_flush) cpb_x_flush_xlim(x, data,
@@ -800,9 +818,10 @@ cpb_apply_coord <- function(p, orientation, x_lim, value_limits,
     p <- p + ggplot2::coord_cartesian(clip = "off")
   }
   if (do_flush) {
-    p <- cpb_x_scale(p, x, data, flush = isTRUE(x_lim_follow_data))
+    p <- cpb_x_scale(p, x, data, flush = isTRUE(x_lim_follow_data),
+                     x_acc = x_acc)
   } else if (!is.null(x_lim) && !has_group && !skip_x_flush) {
-    p <- cpb_x_scale(p, x, data, flush = FALSE, domain = x_lim)
+    p <- cpb_x_scale(p, x, data, flush = FALSE, domain = x_lim, x_acc = x_acc)
   }
   p
 }
@@ -1950,6 +1969,12 @@ cpb_forecast_label <- function(forecast_from, xvals, label, style = "dutch") {
 #'   when they fall on one. `TRUE` always labels the first and last
 #'   month too, with at most 4 calendar breaks in between. Default
 #'   `FALSE`. With `x_lim` both ends are always labelled.
+#' @param x_acc The step between the ticks of a numeric `x` axis, such as
+#'   `x_acc = 5` for the labels 2000, 2005, 2010. The ticks are the
+#'   multiples of this number inside the axis, so a monthly year such as
+#'   1999.083 starts at the first multiple after it. `NULL` (default)
+#'   chooses the step itself. Not for a date `x`, which has calendar
+#'   ticks (see `x_ticks_ends`).
 #' @param palette CPB palette to use for `fill`; one of
 #'   `"qualitative"` (default), `"sequential"`
 #'   (pink ramp), `\"blues\"` (blue ramp) or `\"extended\"`
@@ -2131,6 +2156,7 @@ cpb_col <- function(data, x, y, fill = NULL,
                     bar_end_label_symbol = c("none", "%", "\u20ac"),
                     x_lim = NULL,
                     x_lim_follow_data = FALSE,
+                    x_acc = NULL,
                     x_ticks_ends = FALSE,
                     forecast_from = NULL,
                     forecast_label = "raming",
@@ -2494,9 +2520,10 @@ cpb_col <- function(data, x, y, fill = NULL,
   }
   if (do_flush) {
     p <- cpb_x_scale(p, x, data, flush = isTRUE(x_lim_follow_data), bars = TRUE,
-                     ends = x_ticks_ends)
+                     ends = x_ticks_ends, x_acc = x_acc)
   } else if (!is.null(x_lim) && !has_group) {
-    p <- cpb_x_scale(p, x, data, flush = FALSE, domain = x_lim)
+    p <- cpb_x_scale(p, x, data, flush = FALSE, domain = x_lim,
+                     x_acc = x_acc)
   }
 
   p <- cpb_add_sec_ylab(p, has_sec, sec_ylab)
@@ -2752,6 +2779,7 @@ cpb_area <- function(data, x, y, fill,
                      value_crop = FALSE,
                      x_lim = NULL,
                      x_lim_follow_data = FALSE,
+                     x_acc = NULL,
                      x_ticks_ends = FALSE,
                      forecast_from = NULL,
                      forecast_label = "raming",
@@ -2875,9 +2903,10 @@ cpb_area <- function(data, x, y, fill,
   }
   if (do_flush) {
     p <- cpb_x_scale(p, x, data, flush = isTRUE(x_lim_follow_data),
-                     ends = x_ticks_ends)
+                     ends = x_ticks_ends, x_acc = x_acc)
   } else if (!is.null(x_lim)) {
-    p <- cpb_x_scale(p, x, data, flush = FALSE, domain = x_lim)
+    p <- cpb_x_scale(p, x, data, flush = FALSE, domain = x_lim,
+                     x_acc = x_acc)
   }
 
   p <- cpb_add_sec_ylab(p, has_sec, sec_ylab)
@@ -3031,6 +3060,7 @@ cpb_line <- function(data, x, y, colour = NULL,
                      value_crop = FALSE,
                      x_lim = NULL,
                      x_lim_follow_data = TRUE,
+                     x_acc = NULL,
                      x_ticks_ends = FALSE,
                      ymin = NULL,
                      ymax = NULL,
@@ -3325,9 +3355,10 @@ cpb_line <- function(data, x, y, colour = NULL,
   }
   if (do_flush) {
     p <- cpb_x_scale(p, x, data, flush = isTRUE(x_lim_follow_data),
-                     ends = x_ticks_ends)
+                     ends = x_ticks_ends, x_acc = x_acc)
   } else if (!is.null(x_lim)) {
-    p <- cpb_x_scale(p, x, data, flush = FALSE, domain = x_lim)
+    p <- cpb_x_scale(p, x, data, flush = FALSE, domain = x_lim,
+                     x_acc = x_acc)
   }
 
   if (has_colour || has_sec) {
@@ -3550,6 +3581,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
                     value_axis = c("bottom", "top"),
                     x_lim = NULL,
                     x_lim_follow_data = TRUE,
+                    x_acc = NULL,
                     orientation = c("vertical", "horizontal"),
                     sec_y = NULL,
                     sec_type = c("line", "point", "col"),
@@ -4044,7 +4076,8 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
   p <- cpb_apply_coord(
     p, orientation, x_lim, value_limits_visual,
     x, data, x_lim_follow_data, has_group,
-    skip_x_flush = isTRUE(box_labels) && !has_group, scale_args = scale_args
+    skip_x_flush = isTRUE(box_labels) && !has_group, scale_args = scale_args,
+    x_acc = x_acc
   )
 
   # value_axis = "top" draws the value scale at the top of the panel
@@ -4741,6 +4774,7 @@ cpb_dot <- function(data, x, y, lower, upper,
                     value_crop = FALSE,
                     x_lim = NULL,
                     x_lim_follow_data = TRUE,
+                    x_acc = NULL,
                     zeroline = NULL,
                     reverse_legend = FALSE,
                     legend_ncol = NULL,
@@ -4905,7 +4939,8 @@ cpb_dot <- function(data, x, y, lower, upper,
 
   p <- cpb_apply_coord(
     p, orientation, x_lim, value_limits_visual,
-    x, data, x_lim_follow_data, has_group, scale_args = scale_args
+    x, data, x_lim_follow_data, has_group, scale_args = scale_args,
+    x_acc = x_acc
   )
 
   if (length(scale_args)) {

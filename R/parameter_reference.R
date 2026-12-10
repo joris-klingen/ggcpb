@@ -60,6 +60,7 @@ param_ref_literal_examples <- c(
   value_breaks     = "0;25;50;75;100",
   value_limits     = "0;100",
   x_lim            = "2015;2025",
+  x_acc            = "5",
   forecast_from       = "2025",
   legend_ncol      = "2",
   facet_ncol       = "2",
@@ -216,6 +217,10 @@ param_ref_descriptions <- c(
   x_lim = "The first and last value shown on the x-axis.",
   x_lim_follow_data = paste0(
     "TRUE lets the x-axis follow the data when it runs past x_lim."
+  ),
+  x_acc = paste0(
+    "The step between the ticks of a numeric x-axis, such as 5 for the ",
+    "labels 2000, 2005, 2010."
   ),
   x_ticks_ends = "TRUE also labels the first and last month of a monthly axis.",
   forecast_from = paste0(
