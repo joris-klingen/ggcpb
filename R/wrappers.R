@@ -3652,7 +3652,9 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     pal <- cpb_pal(palette)(nlevels(grp_val))
     fill_colour <- pal[as.integer(grp_val)]
   }
-  if (box_style != "dot" && length(fill_colour) > 1) {
+  # a fill mapping or a secondary axis of the ggcpb style keeps its own fill
+  if (box_style != "dot" && length(fill_colour) > 1 &&
+        (box_style != "ggcpb" || (!has_fill && !has_sec))) {
     data <- as.data.frame(data)
     data[["cpb__boxcol"]] <- rep_len(fill_colour, nrow(data))
     row_cols <- TRUE

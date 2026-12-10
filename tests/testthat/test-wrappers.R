@@ -3462,3 +3462,16 @@ test_that("a horizontal grouped chart with text layers draws and saves", {
   expect_no_error(suppressMessages(save_cpb(f, p)))
   expect_true(file.exists(f))
 })
+
+test_that("a fill mapping keeps its fill in the ggcpb box style", {
+  d <- data.frame(g = c("a", "b"), c = c("x", "y"), p5 = 1, p25 = 2, p50 = 3,
+                  p75 = 4, p95 = 5)
+  p <- cpb_box(d, x = g, p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
+               fill = c, fill_colour = c("red", "green"))
+  fills <- unique(unlist(lapply(ggplot2::ggplot_build(p)$data,
+                                function(x) x$fill)))
+  expect_false(any(c("red", "green") %in% fills))
+  expect_true(any(vapply(p$layers, function(l) {
+    "fill" %in% names(l$mapping) || "fill" %in% names(p$mapping)
+  }, logical(1))))
+})
