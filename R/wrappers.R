@@ -989,6 +989,31 @@ odd_elements <- function(x) {
   x[seq(1, length(x), by = 2)]
 }
 
+# The breaks of the second axis when the value axis crosses zero and so does
+# the second series: the same number of gridlines, with zero on the same
+# one, so a column starts on the zero line of both axes. The step is the
+# smallest round one that holds the data. NULL when this does not apply: the
+# primary axis has no gridline at zero, or the data of the second series
+# does not run on both sides of zero.
+cpb_sec_zero_breaks <- function(primary_breaks, sec_vals) {
+  finite <- sec_vals[is.finite(sec_vals)]
+  n <- length(primary_breaks)
+  if (!length(finite) || min(finite) >= 0 || max(finite) <= 0) return(NULL)
+  tol <- 1e-9 * diff(range(primary_breaks))
+  zero <- which(abs(primary_breaks) < tol)
+  if (length(zero) != 1 || zero == 1 || zero == n) return(NULL)
+  need <- max(-min(finite) / (zero - 1), max(finite) / (n - zero))
+  power <- 10^floor(log10(need))
+  step <- NULL
+  for (m in c(1, 2, 2.5, 3, 4, 5, 10)) {
+    if (m * power >= need * (1 - 1e-9)) {
+      step <- m * power
+      break
+    }
+  }
+  (seq_len(n) - zero) * step
+}
+
 cpb_find_sec_breaks <- function(primary_breaks, sec_vals, sec_limits = NULL,
                                 sec_at = NULL, sec_scale_auto = TRUE) {
   n_labels <- length(primary_breaks)
@@ -1025,6 +1050,12 @@ cpb_find_sec_breaks <- function(primary_breaks, sec_vals, sec_limits = NULL,
       )
     }
     return(sec_at)
+  }
+
+  # both axes cross zero: put the two zeros on the same gridline
+  if (is.null(sec_limits) && isTRUE(sec_scale_auto)) {
+    aligned <- cpb_sec_zero_breaks(primary_breaks, sec_vals)
+    if (!is.null(aligned)) return(aligned)
   }
 
   # explicit limits are kept, even when they equal the data range
