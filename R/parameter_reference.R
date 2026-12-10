@@ -131,10 +131,14 @@ param_ref_descriptions <- c(
     "(`fill`)."
   ),
   orientation = "Draws the figure upright (vertical) or turned (horizontal).",
-  sec_y = "The column drawn on a secondary axis.",
+  sec_y = paste0(
+    "The column drawn on a secondary axis. Write a;b for several columns, ",
+    "each drawn on that axis."
+  ),
   extra_y = paste0(
     "The column drawn as a line on the same axis as the columns, such as a ",
-    "total. It takes the next colour."
+    "total. It takes the next colour. Write a;b for several columns, one ",
+    "line each."
   ),
   extra_y_legend_label = "The name of the line of extra_y in the legend.",
   extra_y_symbol = paste0(
@@ -145,7 +149,10 @@ param_ref_descriptions <- c(
     "The colour of the line of extra_y. Blank takes the next colour of the ",
     "series."
   ),
-  sec_type = "How the second series is drawn.",
+  sec_type = paste0(
+    "How the second series is drawn: `line`, `point` or `col`. With several ",
+    "columns in sec_y, write one value for each, such as col;line."
+  ),
   sec_limits = "The lowest and highest value of the secondary axis.",
   sec_legend_label = "The name of the second series in the legend.",
   sec_ylab = "The unit above the secondary axis.",

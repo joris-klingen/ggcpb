@@ -818,16 +818,62 @@ cpb_single_colour <- function(value, index = 6) {
 # The number of series in a column that is mapped to fill or colour.
 cpb_n_series <- function(values) length(unique(values[!is.na(values)]))
 
+# The series of `sec_y` and `extra_y`: one column, or several written as
+# c(a, b). A list with one quosure per series, empty for NULL.
+cpb_series_quos <- function(q) {
+  if (rlang::quo_is_null(q)) return(list())
+  e <- rlang::quo_get_expr(q)
+  if (is.call(e) && identical(e[[1]], as.name("c")) && length(e) > 1) {
+    env <- rlang::quo_get_env(q)
+    return(lapply(as.list(e)[-1], rlang::new_quosure, env = env))
+  }
+  list(q)
+}
+
+# A setting with one value per series: a single value holds for every
+# series, otherwise there must be one value for each. NULL stays NULL.
+cpb_per_series <- function(value, n, name) {
+  if (is.null(value) || n < 1) return(value)
+  if (length(value) == 1) return(rep(value, n))
+  if (length(value) != n) {
+    stop("`", name, "` has ", length(value), " values for ", n,
+         " series: give one value, or one value per series.", call. = FALSE)
+  }
+  value
+}
+
+# The legend names of the series: the given labels, or the column names.
+cpb_series_labels <- function(quos, labels, name) {
+  own <- vapply(quos, rlang::as_label, character(1))
+  if (is.null(labels)) return(own)
+  cpb_per_series(labels, length(quos), name)
+}
+
+# The choice(s) of an argument such as sec_type = c("line", "point", "col").
+# Left at its default it is the first choice. A vector of choices, one for
+# each series, is kept.
+cpb_match_choices <- function(value, choices, name) {
+  if (identical(value, choices)) return(choices[[1]])
+  value <- as.character(value)
+  bad <- setdiff(value, choices)
+  if (length(bad)) {
+    stop("`", name, "` should be one of ",
+         paste0("\"", choices, "\"", collapse = ", "), ", not \"", bad[[1]],
+         "\".", call. = FALSE)
+  }
+  value
+}
+
 # The colour of the series on the second axis. An explicit sec_colour wins.
 # Otherwise it counts as one more series and takes the next colour of the
 # palette: the first colour, in the order the series take
 # them, that the primary series do not use. `used` holds the primary colours
 # when they do not come from the palette.
 cpb_sec_colour <- function(sec_colour, palette, n_primary = 1, index = NULL,
-                           used = NULL) {
+                           used = NULL, n_sec = 1) {
   if (!is.null(sec_colour)) return(sec_colour)
   swatches <- unname(cpb_palette_colours(palette))
-  n <- n_primary + 1
+  n <- n_primary + n_sec
   ordered <- if (palette %in% c("qualitative", "extended")) {
     # not through cpb_pal(), which would warn a second time for "extended"
     swatches[cpb_series_positions(length(swatches), n)]
@@ -840,7 +886,9 @@ cpb_sec_colour <- function(sec_colour, palette, n_primary = 1, index = NULL,
     used <- primary[seq_len(min(n_primary, length(primary)))]
   }
   free <- ordered[!toupper(ordered) %in% toupper(used)]
-  if (length(free)) free[[1]] else ordered[[1]]
+  if (!length(free)) free <- ordered
+  # one colour for each series on the second axis
+  rep_len(free, n_sec)
 }
 
 # A horizontal chart reads from the top down: the first category is
@@ -1211,39 +1259,55 @@ cpb_sec_axis <- function(sec_map, accuracy = NULL, sec_axis_labels = NULL,
 cpb_sec_layer <- function(p, data, x, sec_vals, sec_map, sec_type,
                           sec_col, sec_lab, sec_linewidth, sec_points,
                           sec_symbol_size, sec_col_width, style = "dutch") {
-  sec_df <- as.data.frame(data)
-  sec_df[["cpb__sec"]] <- cpb_sec_to_primary(sec_vals, sec_map)
-  sec_df <- sec_df[!duplicated(rlang::eval_tidy(x, data)), , drop = FALSE]
-
-  if (sec_type == "col") {
-    p <- p + ggplot2::geom_col(
-      data = sec_df,
-      ggplot2::aes(x = !!x, y = .data[["cpb__sec"]], colour = sec_lab),
-      fill = sec_col, width = sec_col_width
-    )
-  } else if (sec_type == "point") {
-    p <- p + ggplot2::geom_point(
-      data = sec_df,
-      ggplot2::aes(x = !!x, y = .data[["cpb__sec"]], colour = sec_lab),
-      size = sec_symbol_size
-    )
+  # one series, or a list of them: every argument that belongs to a series
+  # has one value per series
+  if (!is.list(sec_vals)) sec_vals <- list(sec_vals)
+  n <- length(sec_vals)
+  sec_type <- rep_len(sec_type, n)
+  sec_col <- rep_len(sec_col, n)
+  sec_lab <- rep_len(sec_lab, n)
+  sec_linewidth <- if (is.null(sec_linewidth)) {
+    rep(list(NULL), n)
   } else {
-    p <- p + ggplot2::geom_line(
-      data = sec_df,
-      ggplot2::aes(
-        x = !!x, y = .data[["cpb__sec"]], colour = sec_lab,
-        group = 1
-      ),
-      linewidth = sec_linewidth
-    )
-    if (isTRUE(sec_points)) {
-      # a smaller marker than a standalone sec_type = "point" series --
-      # here it is decorating a line, not standing in as the only mark
+    as.list(rep_len(sec_linewidth, n))
+  }
+  keep <- !duplicated(rlang::eval_tidy(x, data))
+  # the columns are drawn first, so the lines and points run over them
+  for (i in order(sec_type != "col")) {
+    sec_df <- as.data.frame(data)
+    sec_df[["cpb__sec"]] <- cpb_sec_to_primary(sec_vals[[i]], sec_map)
+    sec_df <- sec_df[keep, , drop = FALSE]
+    lab <- sec_lab[[i]]
+    if (sec_type[[i]] == "col") {
+      p <- p + ggplot2::geom_col(
+        data = sec_df,
+        ggplot2::aes(x = !!x, y = .data[["cpb__sec"]], colour = !!lab),
+        fill = sec_col[[i]], width = sec_col_width
+      )
+    } else if (sec_type[[i]] == "point") {
       p <- p + ggplot2::geom_point(
         data = sec_df,
-        ggplot2::aes(x = !!x, y = .data[["cpb__sec"]], colour = sec_lab),
-        size = sec_symbol_size * 0.7
+        ggplot2::aes(x = !!x, y = .data[["cpb__sec"]], colour = !!lab),
+        size = sec_symbol_size
       )
+    } else {
+      p <- p + ggplot2::geom_line(
+        data = sec_df,
+        ggplot2::aes(
+          x = !!x, y = .data[["cpb__sec"]], colour = !!lab,
+          group = 1
+        ),
+        linewidth = sec_linewidth[[i]]
+      )
+      if (isTRUE(sec_points)) {
+        # a smaller marker than a standalone sec_type = "point" series --
+        # here it is decorating a line, not standing in as the only mark
+        p <- p + ggplot2::geom_point(
+          data = sec_df,
+          ggplot2::aes(x = !!x, y = .data[["cpb__sec"]], colour = !!lab),
+          size = sec_symbol_size * 0.7
+        )
+      }
     }
   }
   sec_values <- sec_col
@@ -1251,6 +1315,7 @@ cpb_sec_layer <- function(p, data, x, sec_vals, sec_map, sec_type,
   suffix <- if (style == "english") " (right axis)" else " (rechteras)"
   p + ggplot2::scale_colour_manual(
     values = sec_values, name = NULL,
+    breaks = sec_lab,
     labels = function(b) paste0(b, suffix)
   )
 }
@@ -1273,7 +1338,7 @@ cpb_dual_axis_labels <- function(sec_lab, style = "dutch") {
   left  <- if (style == "english") " (left axis)" else " (linkeras)"
   right <- if (style == "english") " (right axis)" else " (rechteras)"
   function(b) {
-    ifelse(as.character(b) == sec_lab, paste0(b, right),
+    ifelse(as.character(b) %in% sec_lab, paste0(b, right),
            paste0(b, left))
   }
 }
@@ -1283,30 +1348,38 @@ cpb_dual_axis_labels <- function(sec_lab, style = "dutch") {
 # @noRd
 cpb_add_extra_y <- function(p, data, x, extra_y, facet, lab, colour,
                            symbol = "line") {
-  line_df <- as.data.frame(data)
-  line_df[["cpb__line"]] <- rlang::eval_tidy(extra_y, data)
+  quos <- cpb_series_quos(extra_y)
+  n <- length(quos)
+  lab <- cpb_per_series(lab, n, "extra_y_legend_label")
+  colour <- cpb_per_series(colour, n, "extra_y_colour")
+  symbol <- cpb_per_series(symbol, n, "extra_y_symbol")
   by <- data.frame(x = rlang::eval_tidy(x, data))
   if (!rlang::quo_is_null(facet)) by$facet <- rlang::eval_tidy(facet, data)
-  once <- !duplicated(data.frame(by, line = line_df[["cpb__line"]]))
-  if (anyDuplicated(by[once, , drop = FALSE])) {
-    stop("`extra_y` needs one value per `x`, but some have several.",
-         call. = FALSE)
-  }
-  line_df <- line_df[once, , drop = FALSE]
-  mapping <- ggplot2::aes(x = !!x, y = .data[["cpb__line"]], colour = lab,
-                          group = 1)
-  # "line", "dot" (points only) or "dot-line"; the legend key shows the same
-  if (symbol != "dot") {
-    p <- p + ggplot2::geom_line(data = line_df, mapping = mapping,
-                                linewidth = 0.55, inherit.aes = FALSE)
-  }
-  if (symbol != "line") {
-    p <- p + ggplot2::geom_point(data = line_df, mapping = mapping,
-                                 size = 1.6, inherit.aes = FALSE)
+  for (i in seq_len(n)) {
+    line_df <- as.data.frame(data)
+    line_df[["cpb__line"]] <- rlang::eval_tidy(quos[[i]], data)
+    once <- !duplicated(data.frame(by, line = line_df[["cpb__line"]]))
+    if (anyDuplicated(by[once, , drop = FALSE])) {
+      stop("`extra_y` needs one value per `x`, but some have several.",
+           call. = FALSE)
+    }
+    line_df <- line_df[once, , drop = FALSE]
+    this_lab <- lab[[i]]
+    mapping <- ggplot2::aes(x = !!x, y = .data[["cpb__line"]],
+                            colour = !!this_lab, group = 1)
+    # "line", "dot" or "dot-line". The legend key shows the same
+    if (symbol[[i]] != "dot") {
+      p <- p + ggplot2::geom_line(data = line_df, mapping = mapping,
+                                  linewidth = 0.55, inherit.aes = FALSE)
+    }
+    if (symbol[[i]] != "line") {
+      p <- p + ggplot2::geom_point(data = line_df, mapping = mapping,
+                                   size = 1.6, inherit.aes = FALSE)
+    }
   }
   p +
     ggplot2::scale_colour_manual(values = stats::setNames(colour, lab),
-                                 name = NULL)
+                                 breaks = lab, name = NULL)
 }
 
 # Step 6: once has_sec is TRUE, the primary fill guide and sec_y's own
@@ -1353,19 +1426,21 @@ cpb_add_sec_y <- function(p, scale_args, env = parent.frame()) {
               "sec_accuracy", "sec_limits", "sec_at", "sec_scale_auto",
               "sec_axis_labels",
               "style"), envir = env)
-  sec_vals <- rlang::eval_tidy(a$sec_y, a$data)
+  quos <- cpb_series_quos(a$sec_y)
+  n <- length(quos)
+  sec_vals <- lapply(quos, rlang::eval_tidy, data = a$data)
   sec_map <- cpb_sec_map(
-    sec_vals, primary_breaks = scale_args$breaks, sec_limits = a$sec_limits,
+    unlist(sec_vals), primary_breaks = scale_args$breaks,
+    sec_limits = a$sec_limits,
     sec_at = a$sec_at, sec_scale_auto = a$sec_scale_auto
   )
-  sec_lab <- if (is.null(a$sec_legend_label)) {
-    rlang::as_label(a$sec_y)
-  } else {
-    a$sec_legend_label
-  }
-  p <- cpb_sec_layer(p, a$data, a$x, sec_vals, sec_map, a$sec_type,
-                     cpb_single_colour(a$sec_colour, 2), sec_lab,
-                     a$sec_linewidth,
+  sec_lab <- cpb_series_labels(quos, a$sec_legend_label, "sec_legend_label")
+  p <- cpb_sec_layer(p, a$data, a$x, sec_vals, sec_map,
+                     cpb_per_series(a$sec_type, n, "sec_type"),
+                     cpb_per_series(cpb_single_colour(a$sec_colour, 2), n,
+                                    "sec_colour"),
+                     sec_lab,
+                     cpb_per_series(a$sec_linewidth, n, "sec_linewidth"),
                      a$sec_points, a$sec_symbol_size, a$sec_col_width,
                      style = a$style)
   scale_args$sec.axis <- cpb_sec_axis(
@@ -1743,6 +1818,10 @@ cpb_forecast_label <- function(forecast_from, xvals, label, style = "dutch") {
 #' @param orientation `"vertical"` (default) or `"horizontal"` (adds
 #'   [ggplot2::coord_flip()] and is forwarded to [theme_cpb()]).
 #' @param sec_y Optional column (tidy eval) holding a series to draw
+#'   (or several, written `sec_y = c(a, b)`: each is drawn on the same
+#'   secondary axis. `sec_type`, `sec_colour`, `sec_legend_label` and
+#'   `sec_linewidth` then take one value for all series or one value per
+#'   series, such as `sec_type = c("col", "line")`)
 #'   against a **secondary value axis** on the right, the house
 #'   combination chart (e.g. a stacked wealth total in billions with
 #'   the tax raised on it, an order of magnitude smaller, alongside).
@@ -1809,6 +1888,9 @@ cpb_forecast_label <- function(forecast_from, xvals, label, style = "dutch") {
 #'   labelling function such as [scales::label_number()]). `NULL`
 #'   (default) uses [label_number_nl()], like the primary axis.
 #' @param extra_y Optional column (tidy eval) with a series drawn as a line
+#'   (or several, written `extra_y = c(a, b)`, one line each. Then
+#'   `extra_y_legend_label`, `extra_y_symbol` and `extra_y_colour` take one
+#'   value for all or one value per series)
 #'   against the **same** value axis as the columns, such as the total of a
 #'   decomposition. One value per `x` (and per panel). It counts as one more
 #'   series and takes the next colour of the order in [cpb_pal()]. Cannot be
@@ -2084,8 +2166,11 @@ cpb_col <- function(data, x, y, fill = NULL,
   orientation <- match.arg(orientation)
   # passing width = NULL on would make ggplot2 warn about an empty aesthetic
   width_arg <- if (is.null(width)) list() else list(width = width)
-  sec_type <- match.arg(sec_type)
-  extra_y_symbol <- match.arg(extra_y_symbol)
+  sec_type <- cpb_match_choices(sec_type, c("line", "point", "col"),
+                                "sec_type")
+  extra_y_symbol <- cpb_match_choices(extra_y_symbol,
+                                      c("line", "dot", "dot-line"),
+                                      "extra_y_symbol")
   if (identical(bar_end_label_symbol, "euro")) bar_end_label_symbol <- "\u20ac"
   bar_end_label_symbol <- match.arg(bar_end_label_symbol,
                                    c("none", "%", "\u20ac"))
@@ -2109,6 +2194,7 @@ cpb_col <- function(data, x, y, fill = NULL,
   has_fill <- !rlang::quo_is_null(fill)
   has_group <- !rlang::quo_is_null(group)
   has_sec <- !rlang::quo_is_null(sec_y)
+  n_sec_series <- length(cpb_series_quos(sec_y))
 
   if (has_sec) {
     if (orientation == "horizontal") {
@@ -2147,6 +2233,7 @@ cpb_col <- function(data, x, y, fill = NULL,
   }
   # a second series, on either axis, needs a legend key next to the bars'
   has_extra <- has_sec || has_line
+  n_extra_series <- n_sec_series + length(cpb_series_quos(extra_y))
 
   if (has_group) {
     # a two-level category axis: categories in gapped group blocks on
@@ -2266,7 +2353,8 @@ cpb_col <- function(data, x, y, fill = NULL,
     dodge = c(rlang::eval_tidy(y, data), 0)
   )
   if (has_line) {
-    axis_values <- c(axis_values, rlang::eval_tidy(extra_y, data))
+    axis_values <- c(axis_values, unlist(lapply(cpb_series_quos(extra_y),
+                                                rlang::eval_tidy, data = data)))
   }
   scale_args <- cpb_value_scale(axis_values,
                                 pct_scale = if (position == "fill") 100 else 1)
@@ -2287,7 +2375,7 @@ cpb_col <- function(data, x, y, fill = NULL,
       } else {
         1
       },
-      used = if (!has_fill) single_fill
+      used = if (!has_fill) single_fill, n_sec = n_sec_series
     )
     sec <- cpb_add_sec_y(p, scale_args)
     p <- sec$p
@@ -2296,11 +2384,9 @@ cpb_col <- function(data, x, y, fill = NULL,
 
   # the line counts as one more series: it takes the next colour
   if (has_line) {
-    line_lab <- if (is.null(extra_y_legend_label)) {
-      rlang::as_label(extra_y)
-    } else {
-      extra_y_legend_label
-    }
+    line_lab <- cpb_series_labels(cpb_series_quos(extra_y),
+                                  extra_y_legend_label,
+                                  "extra_y_legend_label")
     extra_y_colour <- cpb_sec_colour(
       extra_y_colour, palette, index = index,
       n_primary = if (has_fill) {
@@ -2308,7 +2394,8 @@ cpb_col <- function(data, x, y, fill = NULL,
       } else {
         1
       },
-      used = if (!has_fill) single_fill
+      used = if (!has_fill) single_fill,
+      n_sec = length(cpb_series_quos(extra_y))
     )
   }
 
@@ -2539,7 +2626,7 @@ cpb_col <- function(data, x, y, fill = NULL,
     p <- p + cpb_discrete_scale(
       "fill", index, palette,
       labels = cpb_linkeras_labels(has_sec, style = style),
-      n_extra = as.integer(has_extra)
+      n_extra = n_extra_series
     )
     p <- cpb_add_legend_guide(p, "fill", reverse_legend, legend_ncol,
                               legend_nrow)
@@ -2595,6 +2682,10 @@ cpb_col <- function(data, x, y, fill = NULL,
 #'   -- house convention, applied automatically; do not add it to
 #'   `fill`'s own factor levels yourself.
 #' @param sec_y Optional column (tidy eval) holding a series to draw
+#'   (or several, written `sec_y = c(a, b)`: each is drawn on the same
+#'   secondary axis. `sec_type`, `sec_colour`, `sec_legend_label` and
+#'   `sec_linewidth` then take one value for all series or one value per
+#'   series, such as `sec_type = c("col", "line")`)
 #'   against a **secondary value axis** on the right, alongside the
 #'   stacked areas. One value per `x`.
 #' @param sec_type How `sec_y` is drawn: `"line"` (default), `"point"`
@@ -2691,13 +2782,15 @@ cpb_area <- function(data, x, y, fill,
                                 "colour_index")
   index <- .cpb_idx$index
   palette <- .cpb_idx$palette
-  sec_type <- match.arg(sec_type)
+  sec_type <- cpb_match_choices(sec_type, c("line", "point", "col"),
+                                "sec_type")
   x <- rlang::enquo(x)
   y <- rlang::enquo(y)
   fill <- rlang::enquo(fill)
   facet <- rlang::enquo(facet)
   sec_y <- rlang::enquo(sec_y)
   has_sec <- !rlang::quo_is_null(sec_y)
+  n_sec_series <- length(cpb_series_quos(sec_y))
 
   p <- ggplot2::ggplot(data, ggplot2::aes(x = !!x, y = !!y, fill = !!fill))
 
@@ -2744,7 +2837,8 @@ cpb_area <- function(data, x, y, fill,
   if (has_sec) {
     sec_colour <- cpb_sec_colour(
       sec_colour, palette, index = index,
-      n_primary = cpb_n_series(rlang::eval_tidy(fill, data))
+      n_primary = cpb_n_series(rlang::eval_tidy(fill, data)),
+      n_sec = n_sec_series
     )
     sec <- cpb_add_sec_y(p, scale_args)
     p <- sec$p
@@ -2791,7 +2885,7 @@ cpb_area <- function(data, x, y, fill,
   p <- p + cpb_discrete_scale(
     "fill", index, palette,
     labels = cpb_linkeras_labels(has_sec, style = style),
-    n_extra = as.integer(has_sec)
+    n_extra = n_sec_series
   )
 
   p <- cpb_add_legend_guide(p, "fill", reverse_legend, legend_ncol, legend_nrow)
@@ -2848,6 +2942,10 @@ cpb_area <- function(data, x, y, fill,
 #'   `1.1`, which reads as the published dot against the default
 #'   `linewidth`.
 #' @param sec_y Optional column (tidy eval) holding a series to draw
+#'   (or several, written `sec_y = c(a, b)`: each is drawn on the same
+#'   secondary axis. `sec_type`, `sec_colour`, `sec_legend_label` and
+#'   `sec_linewidth` then take one value for all series or one value per
+#'   series, such as `sec_type = c("col", "line")`)
 #'   against a **secondary value axis** on the right, alongside the
 #'   line. One value per `x`. Requires `colour` to be unset (see
 #'   above); the primary line stays a plain, unlabelled line in
@@ -2965,7 +3063,8 @@ cpb_line <- function(data, x, y, colour = NULL,
                                 "colour_index")
   index <- .cpb_idx$index
   palette <- .cpb_idx$palette
-  sec_type <- match.arg(sec_type)
+  sec_type <- cpb_match_choices(sec_type, c("line", "point", "col"),
+                                "sec_type")
   x <- rlang::enquo(x)
   y <- rlang::enquo(y)
   colour <- rlang::enquo(colour)
@@ -2975,6 +3074,7 @@ cpb_line <- function(data, x, y, colour = NULL,
   facet <- rlang::enquo(facet)
   has_colour <- !rlang::quo_is_null(colour)
   has_sec <- !rlang::quo_is_null(sec_y)
+  n_sec_series <- length(cpb_series_quos(sec_y))
   has_band <- !rlang::quo_is_null(ymin) && !rlang::quo_is_null(ymax)
 
   if (is.null(zeroline)) {
@@ -3008,32 +3108,35 @@ cpb_line <- function(data, x, y, colour = NULL,
   # the secondary series is placed by mapping its range linearly onto
   # the primary one, so the two axes always start together
   if (has_sec) {
-    sec_vals <- rlang::eval_tidy(sec_y, data)
-    if (!is.numeric(sec_vals)) {
+    sec_quos <- cpb_series_quos(sec_y)
+    sec_list <- lapply(sec_quos, rlang::eval_tidy, data = data)
+    if (!all(vapply(sec_list, is.numeric, logical(1)))) {
       stop("`sec_y` must be a numeric column.", call. = FALSE)
     }
-    sec_lab <- if (is.null(sec_legend_label)) {
-      rlang::as_label(sec_y)
-    } else {
-      sec_legend_label
-    }
+    sec_lab <- cpb_series_labels(sec_quos, sec_legend_label,
+                                 "sec_legend_label")
     prim_lab <- if (is.null(ylab)) rlang::as_label(y) else ylab
 
     sec_map <- cpb_sec_map(
-      sec_vals, primary_breaks = scale_args$breaks, sec_limits = sec_limits,
+      unlist(sec_list), primary_breaks = scale_args$breaks,
+      sec_limits = sec_limits,
       sec_at = sec_at, sec_scale_auto = sec_scale_auto
     )
-    sec_df <- as.data.frame(data)
-    sec_df[["cpb__sec"]] <- cpb_sec_to_primary(sec_vals, sec_map)
-    # without a colour mapping, factor the shared-scale labels so the
-    # primary series stays first (CPB blue) and sec_y second (pink) --
-    # a bare character would order the palette alphabetically instead
-    sec_df[["cpb__seclab"]] <- if (has_colour) {
-      sec_lab
-    } else {
-      factor(sec_lab, levels = c(prim_lab, sec_lab))
-    }
-    sec_df <- sec_df[!duplicated(rlang::eval_tidy(x, data)), , drop = FALSE]
+    keep <- !duplicated(rlang::eval_tidy(x, data))
+    # one data frame for each series on the second axis
+    sec_dfs <- lapply(seq_along(sec_list), function(i) {
+      sec_df <- as.data.frame(data)
+      sec_df[["cpb__sec"]] <- cpb_sec_to_primary(sec_list[[i]], sec_map)
+      # without a colour mapping, factor the shared-scale labels so the
+      # primary series stays first (CPB blue) and sec_y second (pink) --
+      # a bare character would order the palette alphabetically instead
+      sec_df[["cpb__seclab"]] <- if (has_colour) {
+        sec_lab[[i]]
+      } else {
+        factor(sec_lab[[i]], levels = c(prim_lab, sec_lab))
+      }
+      sec_df[keep, , drop = FALSE]
+    })
   }
 
   if (has_colour) {
@@ -3071,7 +3174,7 @@ cpb_line <- function(data, x, y, colour = NULL,
       ) +
         # a second axis adds a series to the lines, not to the bands
         cpb_discrete_scale("fill", index, palette,
-                           n_extra = as.integer(has_sec)) +
+                           n_extra = n_sec_series) +
         ggplot2::guides(fill = "none")
     } else {
       p <- p + ggplot2::geom_ribbon(
@@ -3114,49 +3217,62 @@ cpb_line <- function(data, x, y, colour = NULL,
   if (has_sec) {
     sec_aes <- ggplot2::aes(x = !!x, y = .data[["cpb__sec"]],
                             colour = .data[["cpb__seclab"]])
-    if (sec_type == "col") {
-      # the fill of the columns is the colour of their key: the next one
-      if (is.null(sec_colour)) {
-        n_all <- 1 + if (has_colour) {
-          cpb_n_series(rlang::eval_tidy(colour, data))
-        } else {
-          1
-        }
-        sec_colour <- if (is.null(index)) {
-          suppressWarnings(cpb_pal(palette)(n_all))[[n_all]]
-        } else {
-          unname(cpb_palette_colours(palette))[index[n_all]]
-        }
-      }
-      p <- p + ggplot2::geom_col(
-        data = sec_df, sec_aes,
-        fill = sec_colour, width = sec_col_width,
-        show.legend = TRUE
-      )
-    } else if (sec_type == "point") {
-      p <- p + ggplot2::geom_point(
-        data = sec_df, sec_aes, size = sec_symbol_size, show.legend = TRUE
-      )
+    sec_types <- cpb_per_series(sec_type, n_sec_series, "sec_type")
+    sec_colours <- cpb_per_series(sec_colour, n_sec_series, "sec_colour")
+    sec_widths <- cpb_per_series(sec_linewidth, n_sec_series,
+                                 "sec_linewidth")
+    n_primary <- 1 + if (has_colour) {
+      cpb_n_series(rlang::eval_tidy(colour, data)) - 1
     } else {
-      p <- p + ggplot2::geom_line(
-        data = sec_df,
-        ggplot2::aes(x = !!x, y = .data[["cpb__sec"]],
-                     colour = .data[["cpb__seclab"]],
-                     group = 1),
-        linewidth = if (is.null(sec_linewidth)) linewidth else sec_linewidth,
-        show.legend = TRUE
-      )
-      # markers keep following the primary series' own `points` (a line
-      # chart with markers wants them on both series, and that is what
-      # this wrapper has always done); sec_points turns them on for the
-      # secondary series by itself, at cpb_sec_layer()'s smaller
-      # decorating-a-line size
-      if (isTRUE(points) || isTRUE(sec_points)) {
-        p <- p + ggplot2::geom_point(
+      0
+    }
+    for (i in seq_len(n_sec_series)) {
+      sec_df <- sec_dfs[[i]]
+      if (sec_types[[i]] == "col") {
+        # the fill of the columns is the colour of their key: the next one
+        fill_i <- if (is.null(sec_colours)) {
+          n_all <- n_primary + i
+          if (is.null(index)) {
+            suppressWarnings(cpb_pal(palette)(n_all))[[n_all]]
+          } else {
+            unname(cpb_palette_colours(palette))[index[n_all]]
+          }
+        } else {
+          sec_colours[[i]]
+        }
+        p <- p + ggplot2::geom_col(
           data = sec_df, sec_aes,
-          size = if (isTRUE(points)) symbol_size else sec_symbol_size * 0.7,
+          fill = fill_i, width = sec_col_width,
           show.legend = TRUE
         )
+        # the columns are drawn first, so the lines run over them
+        n_layers <- length(p$layers)
+        p$layers <- c(p$layers[n_layers], p$layers[-n_layers])
+      } else if (sec_types[[i]] == "point") {
+        p <- p + ggplot2::geom_point(
+          data = sec_df, sec_aes, size = sec_symbol_size, show.legend = TRUE
+        )
+      } else {
+        p <- p + ggplot2::geom_line(
+          data = sec_df,
+          ggplot2::aes(x = !!x, y = .data[["cpb__sec"]],
+                       colour = .data[["cpb__seclab"]],
+                       group = 1),
+          linewidth = if (is.null(sec_widths)) linewidth else sec_widths[[i]],
+          show.legend = TRUE
+        )
+        # markers keep following the primary series' own `points` (a line
+        # chart with markers wants them on both series, and that is what
+        # this wrapper has always done). sec_points turns them on for the
+        # secondary series by itself, at cpb_sec_layer()'s smaller
+        # decorating-a-line size
+        if (isTRUE(points) || isTRUE(sec_points)) {
+          p <- p + ggplot2::geom_point(
+            data = sec_df, sec_aes,
+            size = if (isTRUE(points)) symbol_size else sec_symbol_size * 0.7,
+            show.legend = TRUE
+          )
+        }
       }
     }
   }
@@ -3356,6 +3472,10 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'   [ggplot2::coord_flip()] `xlim`). `NULL` (default) shows the full
 #'   range.
 #' @param sec_y Optional column (tidy eval) holding a series to draw
+#'   (or several, written `sec_y = c(a, b)`: each is drawn on the same
+#'   secondary axis. `sec_type`, `sec_colour`, `sec_legend_label` and
+#'   `sec_linewidth` then take one value for all series or one value per
+#'   series, such as `sec_type = c("col", "line")`)
 #'   against a **secondary value axis** on the right, alongside the
 #'   boxes. One value per `x`. Only supported for vertical boxes with
 #'   no `group` mapping, `box_style` other than `"dot"`, and
@@ -3490,7 +3610,8 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     }
   }
   value_axis <- match.arg(value_axis)
-  sec_type <- match.arg(sec_type)
+  sec_type <- cpb_match_choices(sec_type, c("line", "point", "col"),
+                                "sec_type")
 
   x <- rlang::enquo(x)
   p5  <- rlang::enquo(p5)
@@ -3507,6 +3628,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
   has_fill <- !rlang::quo_is_null(fill)
   has_group <- !rlang::quo_is_null(group)
   has_sec <- !rlang::quo_is_null(sec_y)
+  n_sec_series <- length(cpb_series_quos(sec_y))
 
   if (has_sec) {
     if (orientation == "horizontal") {
@@ -3912,7 +4034,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
       } else {
         1
       },
-      used = box_colours
+      used = box_colours, n_sec = n_sec_series
     )
     sec <- cpb_add_sec_y(p, scale_args)
     p <- sec$p
@@ -3982,7 +4104,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     p <- p + cpb_discrete_scale(
       "fill", index, palette,
       labels = cpb_linkeras_labels(has_sec, style = style),
-      n_extra = as.integer(has_sec)
+      n_extra = n_sec_series
     )
     p <- cpb_add_legend_guide(p, "fill", reverse_legend, legend_ncol,
                               legend_nrow)
@@ -4515,6 +4637,10 @@ cpb_hist <- function(data, x, fill = NULL,
 #' @param orientation `"horizontal"` (default, the published form,
 #'   adding [ggplot2::coord_flip()]) or `"vertical"`.
 #' @param sec_y Optional column (tidy eval) holding a series to draw
+#'   (or several, written `sec_y = c(a, b)`: each is drawn on the same
+#'   secondary axis. `sec_type`, `sec_colour`, `sec_legend_label` and
+#'   `sec_linewidth` then take one value for all series or one value per
+#'   series, such as `sec_type = c("col", "line")`)
 #'   against a **secondary value axis** on the right, alongside the
 #'   points. One value per `x`. Requires `orientation = "vertical"`
 #'   (the secondary axis is drawn on the right of the value axis), no
@@ -4643,7 +4769,8 @@ cpb_dot <- function(data, x, y, lower, upper,
   index <- .cpb_idx$index
   palette <- .cpb_idx$palette
   orientation <- match.arg(orientation)
-  sec_type <- match.arg(sec_type)
+  sec_type <- cpb_match_choices(sec_type, c("line", "point", "col"),
+                                "sec_type")
 
   x <- rlang::enquo(x)
   y <- rlang::enquo(y)
@@ -4656,6 +4783,7 @@ cpb_dot <- function(data, x, y, lower, upper,
   has_colour <- !rlang::quo_is_null(colour)
   has_group <- !rlang::quo_is_null(group)
   has_sec <- !rlang::quo_is_null(sec_y)
+  n_sec_series <- length(cpb_series_quos(sec_y))
 
   if (has_sec) {
     if (orientation == "horizontal") {
@@ -4768,7 +4896,8 @@ cpb_dot <- function(data, x, y, lower, upper,
   }
 
   if (has_sec) {
-    sec_colour <- cpb_sec_colour(sec_colour, palette, used = single_colour)
+    sec_colour <- cpb_sec_colour(sec_colour, palette, used = single_colour,
+                                 n_sec = n_sec_series)
     sec <- cpb_add_sec_y(p, scale_args)
     p <- sec$p
     scale_args <- sec$scale_args

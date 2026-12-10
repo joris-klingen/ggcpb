@@ -1,6 +1,8 @@
 # ggcpb 0.4.0
 
 * The text of `value_labels` and `bar_end_label` has the size of the other text of the figure (7 points). Before, it was one p
+* `sec_y` and `extra_y` take several columns, written `sec_y = c(a, b)` in R and `a;b` in `params.csv`. Each column is a series of its own with the next colour of the palette and a name in the legend. `sec_type`, `sec_colour`, `sec_legend_label` and `sec_linewidth` of `sec_y`, and `extra_y_legend_label`, `extra_y_symbol` and `extra_y_colour` of `extra_y`, take one value for all series or one value per series, such as `sec_type = c("col", "line")`. A single column works as before.
+* **Breaking:** in `cpb_line()` the columns of `sec_type = "col"` are drawn first, so the lines run over them. Before, the columns covered the lines.
 
 * The bold group names under the category labels of a vertical `cpb_col()` keep 0.18 cm clear of the legend, as wrapped category labels do. With category labels of two lines, or a larger `axis_text_size`, the plot area ends a little higher and the legend keeps its place. Before, the names could touch the legend.
 * The bold group names of `cpb_col()`, `cpb_box()` and `cpb_dot()` have the size of the category labels, `axis_text_size`. Before, they were always 7 points, so with `axis_text_size = 5` a name stood left of the title, and with `axis_text_size = 10` it overlapped the category labels of a vertical chart.

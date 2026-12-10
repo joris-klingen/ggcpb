@@ -3052,7 +3052,8 @@ test_that("cpb_line: the second axis is the last series", {
   expect_equal(sc$get_limits(), c("a", "b", "c", "A"))
   expect_equal(sec_hex(p), hex(1))
   b <- ggplot2::ggplot_build(p)
-  expect_equal(unique(b$data[[2]]$fill), hex(1))
+  # the columns of the second axis are drawn first, under the line
+  expect_equal(unique(b$data[[1]]$fill), hex(1))
 })
 
 test_that("the second axis takes the next colour of every palette", {

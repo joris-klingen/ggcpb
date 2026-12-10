@@ -23,6 +23,10 @@ cpb_import_col_args <- list(
                        "fill", "group", "facet", "sec_y")
 )
 
+# The column arguments that take several columns, with a semicolon between
+# the column names in a CSV
+cpb_import_multi_col_args <- c("sec_y", "extra_y")
+
 # Parameters read by the import itself, not passed to the wrapper: the
 # ones that say how a figure is saved, and the classes of `cut`.
 cpb_import_save_args <- c("page", "height", "preset", "dpi", "lock")
@@ -383,14 +387,26 @@ cpb_import_build_one <- function(params, data_df, extra_params) {
   for (nm in intersect(names(params), valid_args)) {
     val <- params[[nm]]
     if (nm %in% col_args) {
-      if (!val %in% names(data_df)) {
-        stop("plot_type = \"", plot_type, "\": `", nm, " = \"", val,
-          "\"` is not a column in the data",
-          cpb_import_from(nm, from_general_settings), ".",
-          call. = FALSE
-        )
+      # sec_y and extra_y take several columns, with a semicolon between them
+      cols <- if (nm %in% cpb_import_multi_col_args) {
+        trimws(strsplit(val, ";", fixed = TRUE)[[1]])
+      } else {
+        val
       }
-      args[[nm]] <- as.symbol(val)
+      for (col in cols) {
+        if (!col %in% names(data_df)) {
+          stop("plot_type = \"", plot_type, "\": `", nm, " = \"", col,
+            "\"` is not a column in the data",
+            cpb_import_from(nm, from_general_settings), ".",
+            call. = FALSE
+          )
+        }
+      }
+      args[[nm]] <- if (length(cols) > 1) {
+        as.call(c(list(as.name("c")), lapply(cols, as.symbol)))
+      } else {
+        as.symbol(cols)
+      }
     } else if (nm %in% cpb_import_formatter_args &&
                  !is.null(cpb_import_formatter(val, style))) {
       args[[nm]] <- cpb_import_formatter(val, style)
