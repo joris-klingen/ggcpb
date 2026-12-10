@@ -1,5 +1,6 @@
 # ggcpb 0.4.0
 
+* `cpb_tokens()` also returns `white`, `grid_dotted` and `zero`, the colours that the pink box style needs besides the palette. The gridlines of that style are the house gridline colour `grid`.
 * New value `"both"` for `value_axis` of `cpb_box()` and `cpb_boxplot_extended()`. The value axis is then drawn at the bottom and at the top of the panel. It cannot be combined with `sec_y`.
 * New value `box_style = "kik"` in `cpb_box()` and `cpb_boxplot_extended()`. It has the shape of `"modern"` in the pink of the house palette: box, whiskers and the p25 and p75 values in `cpb_cols(1)`, the median line and its value in `cpb_cols(2)`. In `cpb_boxplot_extended()` it also gives a white panel on the usual background, thin light grey gridlines, a dotted line at every category, a grey zero line and the value axis at the bottom and at the top.
 * The text of `value_labels` and `bar_end_label` has the size of the other text of the figure (7 points). Before, it was one p

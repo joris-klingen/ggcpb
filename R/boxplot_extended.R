@@ -187,8 +187,8 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
   # the bottom and at the top. Settings the caller gives stay as given.
   pink_look <- box_style == "kik"
   if (pink_look) {
-    if (missing(panel_fill)) panel_fill <- "white"
-    if (missing(grid_colour)) grid_colour <- "#d9d9d9"
+    if (missing(panel_fill)) panel_fill <- cpb_white
+    if (missing(grid_colour)) grid_colour <- cpb_grid
     if (missing(grid_linewidth)) grid_linewidth <- 0.3
     if (missing(zero_indicator_linewidth)) zero_indicator_linewidth <- 0.6
   }
@@ -273,7 +273,7 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
       panel.grid.major.x = ggplot2::element_line(colour = grid_colour,
                                                  linewidth = grid_linewidth),
       panel.grid.major.y = if (pink_look) {
-        ggplot2::element_line(colour = "#e3e3e3", linewidth = 0.3,
+        ggplot2::element_line(colour = cpb_grid_dotted, linewidth = 0.3,
                               linetype = "dotted")
       } else {
         ggplot2::element_blank()
@@ -302,7 +302,7 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
   p <- p + ggplot2::theme(
     panel.background    = ggplot2::element_rect(fill = panel_fill, colour = NA),
     plot.background      = ggplot2::element_rect(
-      fill = if (pink_look) cpb_bg else "white", colour = NA
+      fill = if (pink_look) cpb_bg else cpb_white, colour = NA
     ),
     strip.text           = ggplot2::element_text(hjust = 0.5),
     strip.placement       = "outside"
@@ -354,7 +354,7 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
   if (isTRUE(zero_indicator)) {
     p$layers <- c(
       ggplot2::geom_hline(
-        yintercept = 0, colour = if (pink_look) "#8c8c8c" else "white",
+        yintercept = 0, colour = if (pink_look) cpb_zero else cpb_white,
         linewidth = zero_indicator_linewidth
       ),
       p$layers

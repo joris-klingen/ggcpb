@@ -66,6 +66,9 @@ cpb_colors_blues <- c(
 cpb_bg   <- "#eef8ff" # plot background
 cpb_grid <- "#c9d1da" # gridline colour
 cpb_na   <- "lightgrey" # NA fill/colour -- always the last entry above
+cpb_white       <- "white"   # white panel, and the white of gridlines
+cpb_grid_dotted <- "#e3e3e3" # the dotted line at every category
+cpb_zero        <- "#8c8c8c" # the line at zero of the pink box style
 
 # table accents (exposed for completeness; used by other CPB tooling) ----
 cpb_table_header <- "#a81256"
@@ -118,8 +121,8 @@ cpb_palette_colours <- function(palette = c("qualitative", "sequential",
 #' @return A named list (classed `"cpb_tokens"`) with elements
 #'   `colors`, `colors_scale`, `colors_blues`,
 #'   `colors_extended`, `colors_kansrijk` (character vectors of data
-#'   colours), `bg`, `grid`, `na`, `table_header`, `table_total` (single
-#'   hex strings).
+#'   colours), `bg`, `grid`, `na`, `white`, `grid_dotted`, `zero`,
+#'   `table_header`, `table_total` (single hex strings).
 #' @examples
 #' cpb_tokens()$colors
 #' cpb_tokens()$bg
@@ -135,6 +138,9 @@ cpb_tokens <- function() {
       bg           = cpb_bg,
       grid         = cpb_grid,
       na           = cpb_na,
+      white        = cpb_white,
+      grid_dotted  = cpb_grid_dotted,
+      zero         = cpb_zero,
       table_header = cpb_table_header,
       table_total  = cpb_table_total
     ),

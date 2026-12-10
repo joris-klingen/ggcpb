@@ -10,8 +10,8 @@ cpb_tokens()
 A named list (classed \code{"cpb_tokens"}) with elements
 \code{colors}, \code{colors_scale}, \code{colors_blues},
 \code{colors_extended}, \code{colors_kansrijk} (character vectors of data
-colours), \code{bg}, \code{grid}, \code{na}, \code{table_header}, \code{table_total} (single
-hex strings).
+colours), \code{bg}, \code{grid}, \code{na}, \code{white}, \code{grid_dotted}, \code{zero},
+\code{table_header}, \code{table_total} (single hex strings).
 }
 \description{
 Returns the canonical CPB colour tokens as a list. Use this to

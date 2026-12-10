@@ -68,14 +68,16 @@ test_that("the extended box plot gives the pink style its own look", {
                             p50 = p50, p75 = p75, p95 = p95,
                             box_style = "kik")
   th <- p$theme
-  expect_equal(th$panel.background$fill, "white")
+  expect_equal(th$panel.background$fill, cpb_white)
   expect_equal(th$plot.background$fill, cpb_bg)
+  expect_equal(th$panel.grid.major.x$colour, cpb_grid)
+  expect_equal(th$panel.grid.major.y$colour, cpb_grid_dotted)
   expect_equal(th$panel.grid.major.y$linetype, "dotted")
   expect_s3_class(th$axis.ticks.x, "element_blank")
   expect_true(has_second_axis(p))
   # the zero line is grey and thin
   line <- p$layers[[1]]
-  expect_equal(line$aes_params$colour, "#8c8c8c")
+  expect_equal(line$aes_params$colour, cpb_zero)
   expect_equal(line$aes_params$linewidth, 0.6)
 })
 
@@ -93,7 +95,7 @@ test_that("the other extended look is as before", {
                             p50 = p50, p75 = p75, p95 = p95)
   th <- p$theme
   expect_equal(th$panel.background$fill, "#eef8ff")
-  expect_equal(th$plot.background$fill, "white")
+  expect_equal(th$plot.background$fill, cpb_white)
 })
 
 test_that("the pink style can be saved", {
