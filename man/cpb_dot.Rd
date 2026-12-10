@@ -41,6 +41,7 @@ cpb_dot(
   value_crop = FALSE,
   x_lim = NULL,
   x_lim_follow_data = TRUE,
+  x_acc = NULL,
   zeroline = NULL,
   reverse_legend = FALSE,
   legend_ncol = NULL,
@@ -104,6 +105,10 @@ defaults to \code{0.25}. Use \code{0} for plain capless intervals.}
 adding \code{\link[ggplot2:coord_flip]{ggplot2::coord_flip()}}) or \code{"vertical"}.}
 
 \item{sec_y}{Optional column (tidy eval) holding a series to draw
+(or several, written \code{sec_y = c(a, b)}: each is drawn on the same
+secondary axis. \code{sec_type}, \code{sec_colour}, \code{sec_legend_label} and
+\code{sec_linewidth} then take one value for all series or one value per
+series, such as \code{sec_type = c("col", "line")})
 against a \strong{secondary value axis} on the right, alongside the
 points. One value per \code{x}. Requires \code{orientation = "vertical"}
 (the secondary axis is drawn on the right of the value axis), no
@@ -259,6 +264,13 @@ its own fixed margin). Adding your own
 one entirely (ggplot2 keeps only one scale per aesthetic) -- add
 \code{expand = ggplot2::expansion(mult = 0)} to it to keep the flush
 behaviour.}
+
+\item{x_acc}{The step between the ticks of a numeric \code{x} axis, such as
+\code{x_acc = 5} for the labels 2000, 2005, 2010. The ticks are the
+multiples of this number inside the axis, so a monthly year such as
+1999.083 starts at the first multiple after it. \code{NULL} (default)
+chooses the step itself. Not for a date \code{x}, which has calendar
+ticks (see \code{x_ticks_ends}).}
 
 \item{zeroline}{Draw a solid black reference
 line at zero on the value axis -- the line the intervals are read

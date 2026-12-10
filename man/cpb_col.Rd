@@ -45,6 +45,7 @@ cpb_col(
   bar_end_label_symbol = c("none", "\%", "€"),
   x_lim = NULL,
   x_lim_follow_data = FALSE,
+  x_acc = NULL,
   x_ticks_ends = FALSE,
   forecast_from = NULL,
   forecast_label = "raming",
@@ -113,6 +114,10 @@ other), \code{"stack"} or \code{"fill"}.}
 \code{\link[ggplot2:coord_flip]{ggplot2::coord_flip()}} and is forwarded to \code{\link[=theme_cpb]{theme_cpb()}}).}
 
 \item{sec_y}{Optional column (tidy eval) holding a series to draw
+(or several, written \code{sec_y = c(a, b)}: each is drawn on the same
+secondary axis. \code{sec_type}, \code{sec_colour}, \code{sec_legend_label} and
+\code{sec_linewidth} then take one value for all series or one value per
+series, such as \code{sec_type = c("col", "line")})
 against a \strong{secondary value axis} on the right, the house
 combination chart (e.g. a stacked wealth total in billions with
 the tax raised on it, an order of magnitude smaller, alongside).
@@ -192,6 +197,9 @@ labelling function such as \code{\link[scales:label_number]{scales::label_number
 (default) uses \code{\link[=label_number_nl]{label_number_nl()}}, like the primary axis.}
 
 \item{extra_y}{Optional column (tidy eval) with a series drawn as a line
+(or several, written \code{extra_y = c(a, b)}, one line each; then
+\code{extra_y_legend_label}, \code{extra_y_symbol} and \code{extra_y_colour} take one
+value for all or one value per series)
 against the \strong{same} value axis as the columns, such as the total of a
 decomposition. One value per \code{x} (and per panel). It counts as one more
 series and takes the next colour of the order in \code{\link[=cpb_pal]{cpb_pal()}}. Cannot be
@@ -314,6 +322,13 @@ its own fixed margin). Adding your own
 one entirely (ggplot2 keeps only one scale per aesthetic) -- add
 \code{expand = ggplot2::expansion(mult = 0)} to it to keep the flush
 behaviour.}
+
+\item{x_acc}{The step between the ticks of a numeric \code{x} axis, such as
+\code{x_acc = 5} for the labels 2000, 2005, 2010. The ticks are the
+multiples of this number inside the axis, so a monthly year such as
+1999.083 starts at the first multiple after it. \code{NULL} (default)
+chooses the step itself. Not for a date \code{x}, which has calendar
+ticks (see \code{x_ticks_ends}).}
 
 \item{x_ticks_ends}{For a monthly date \code{x} (all dates on the 1st of
 a month, e.g. a \code{Date} or data.table \code{IDate}): the axis gets

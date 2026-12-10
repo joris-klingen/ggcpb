@@ -32,6 +32,7 @@ cpb_area(
   value_crop = FALSE,
   x_lim = NULL,
   x_lim_follow_data = FALSE,
+  x_acc = NULL,
   x_ticks_ends = FALSE,
   forecast_from = NULL,
   forecast_label = "raming",
@@ -74,6 +75,10 @@ tell it apart from \code{sec_y}'s own \code{"(rechteras)"} (right axis) key
 \code{fill}'s own factor levels yourself.}
 
 \item{sec_y}{Optional column (tidy eval) holding a series to draw
+(or several, written \code{sec_y = c(a, b)}: each is drawn on the same
+secondary axis. \code{sec_type}, \code{sec_colour}, \code{sec_legend_label} and
+\code{sec_linewidth} then take one value for all series or one value per
+series, such as \code{sec_type = c("col", "line")})
 against a \strong{secondary value axis} on the right, alongside the
 stacked areas. One value per \code{x}.}
 
@@ -229,6 +234,13 @@ its own fixed margin). Adding your own
 one entirely (ggplot2 keeps only one scale per aesthetic) -- add
 \code{expand = ggplot2::expansion(mult = 0)} to it to keep the flush
 behaviour.}
+
+\item{x_acc}{The step between the ticks of a numeric \code{x} axis, such as
+\code{x_acc = 5} for the labels 2000, 2005, 2010. The ticks are the
+multiples of this number inside the axis, so a monthly year such as
+1999.083 starts at the first multiple after it. \code{NULL} (default)
+chooses the step itself. Not for a date \code{x}, which has calendar
+ticks (see \code{x_ticks_ends}).}
 
 \item{x_ticks_ends}{For a monthly date \code{x} (all dates on the 1st of
 a month, e.g. a \code{Date} or data.table \code{IDate}): the axis gets
