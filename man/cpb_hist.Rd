@@ -11,7 +11,7 @@ cpb_hist(
   fill_colour = NULL,
   binwidth = NULL,
   bins = NULL,
-  outline = "white",
+  outline = NULL,
   position = "stack",
   palette = "qualitative",
   colour_index = NULL,
@@ -62,7 +62,7 @@ blue (\code{cpb_cols(6)}, \code{"#005faf"}).}
 of them (ggplot2 defaults to \code{bins = 30} with a warning
 otherwise).}
 
-\item{outline}{Bar outline colour; defaults to \code{"white"}, the house
+\item{outline}{Bar outline colour. \code{NULL} (default) is white, the house
 look for histograms.}
 
 \item{position}{Position adjustment for grouped histograms;

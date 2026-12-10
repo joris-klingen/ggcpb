@@ -1786,7 +1786,7 @@ cpb_forecast_rect <- function(forecast_from, xvals) {
                        tzone = attr(forecast_from, "tzone"))
   }
   ggplot2::annotate("rect", xmin = forecast_from, xmax = x_end,
-                    ymin = -Inf, ymax = Inf, fill = "white", alpha = 0.45)
+                    ymin = -Inf, ymax = Inf, fill = cpb_white, alpha = 0.45)
 }
 
 # The window's label. NULL without a forecast_from or label.
@@ -4481,7 +4481,7 @@ cpb_hist_bin_args <- function(xvals, binwidth, bins, dots, facet_scales) {
 #' @param binwidth,bins Passed to [ggplot2::geom_histogram()]; set one
 #'   of them (ggplot2 defaults to `bins = 30` with a warning
 #'   otherwise).
-#' @param outline Bar outline colour; defaults to `"white"`, the house
+#' @param outline Bar outline colour. `NULL` (default) is white, the house
 #'   look for histograms.
 #' @param position Position adjustment for grouped histograms;
 #'   defaults to `"stack"`.
@@ -4518,7 +4518,7 @@ cpb_hist <- function(data, x, fill = NULL,
                      fill_colour = NULL,
                      binwidth = NULL,
                      bins = NULL,
-                     outline = "white",
+                     outline = NULL,
                      position = "stack",
                      palette = "qualitative",
                      colour_index = NULL,
@@ -4551,6 +4551,7 @@ cpb_hist <- function(data, x, fill = NULL,
                      style = getOption("ggcpb.style", "dutch"),
                      ...) {
   style <- match.arg(style, c("dutch", "english"))
+  if (is.null(outline)) outline <- cpb_white
   .cpb_idx <- cpb_resolve_index(colour_index, palette, !missing(palette),
                                 "colour_index")
   index <- .cpb_idx$index

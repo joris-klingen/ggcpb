@@ -24,7 +24,7 @@
 #' A handful of [cpb_box()]'s own defaults are changed to match, since
 #' this look was built around them: `box_style = "modern"`,
 #' `orientation = "horizontal"`, `value_axis = "top"`, `width = 0.45`,
-#' `grid_colour = "white"`, `ticks = FALSE`, and `zeroline = FALSE`
+#' `grid_colour = "white"` (`NULL`), `ticks = FALSE`, and `zeroline = FALSE`
 #' (the zero reference is instead drawn as a thick white line under
 #' every layer, see `zero_indicator` below, which reads better than a
 #' black one against the light blue panel). Every one of them can
@@ -53,10 +53,11 @@
 #'   detail does not have to be worked around by hand every time.
 #' @param orientation `"horizontal"` (default here) or `"vertical"`;
 #'   see [cpb_box()].
-#' @param grid_colour Major gridline colour; defaults to `"white"`
+#' @param grid_colour Major gridline colour. `NULL` (default) is white
 #'   here (CPB legends show plain colour squares, not miniature
 #'   boxplots) to read against `panel_fill`'s light background instead
-#'   of the usual white one.
+#'   of the usual white one. With `box_style = "kik"` it is the house
+#'   gridline colour.
 #' @param minor,ticks,flush_legend,axis_text_size,grid_linewidth
 #'   Forwarded to [theme_cpb()] for per-figure deviations from the
 #'   house defaults -- documented here rather than left to
@@ -66,8 +67,11 @@
 #'   a different default; inheriting only part of a combined entry
 #'   isn't something roxygen2 does, so the rest of that entry needs
 #'   repeating here instead of silently going undocumented.
-#' @param panel_fill Panel background colour. Defaults to `"#eef8ff"`,
-#'   the light blue this look is built around.
+#'   `grid_linewidth` is `NULL` (default) for `0.8`, and `0.3` with
+#'   `box_style = "kik"`.
+#' @param panel_fill Panel background colour. `NULL` (default) is the
+#'   light blue `"#eef8ff"` this look is built around, and white with
+#'   `box_style = "kik"`.
 #' @param value_axis_linewidth Line width of the bold value-axis edge
 #'   (`axis.line.x.top`/`axis.line.x.bottom` when `orientation` is
 #'   `"horizontal"`, `axis.line.y` when `"vertical"`); defaults to
@@ -80,7 +84,7 @@
 #'   else is covered by it. `NULL` (default) draws it only when zero is
 #'   on the value axis. `TRUE` or `FALSE` turns it on or off.
 #' @param zero_indicator_linewidth Line width of the `zero_indicator`
-#'   line; defaults to `2`. [cpb_box()]'s own `zeroline` is not
+#'   line. `NULL` (default) is `2`, and `0.6` with `box_style = "kik"`. [cpb_box()]'s own `zeroline` is not
 #'   exposed here at all (always off): it draws a black line, which
 #'   reads poorly against `panel_fill`'s light background, and the two
 #'   would otherwise draw one on top of the other.
@@ -165,17 +169,17 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
                                  ticks = FALSE,
                                  flush_legend = TRUE,
                                  axis_text_size = 7,
-                                 grid_colour = "white",
-                                 grid_linewidth = 0.8,
+                                 grid_colour = NULL,
+                                 grid_linewidth = NULL,
                                  title = NULL,
                                  subtitle = NULL,
                                  xlab = NULL,
                                  ylab = NULL,
                                  legend_title = NULL,
-                                 panel_fill = "#eef8ff",
+                                 panel_fill = NULL,
                                  value_axis_linewidth = 0.7,
                                  zero_indicator = NULL,
-                                 zero_indicator_linewidth = 2,
+                                 zero_indicator_linewidth = NULL,
                                  ylab_position = NULL,
                                  style = getOption("ggcpb.style", "dutch"),
                                  ...) {
@@ -186,11 +190,12 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
   # grey gridlines, a dotted line at every category and the value axis at
   # the bottom and at the top. Settings the caller gives stay as given.
   pink_look <- box_style == "kik"
-  if (pink_look) {
-    if (missing(panel_fill)) panel_fill <- cpb_white
-    if (missing(grid_colour)) grid_colour <- cpb_grid
-    if (missing(grid_linewidth)) grid_linewidth <- 0.3
-    if (missing(zero_indicator_linewidth)) zero_indicator_linewidth <- 0.6
+  # NULL takes the value of the look: the usual one, or that of this style
+  if (is.null(panel_fill)) panel_fill <- if (pink_look) cpb_white else cpb_bg
+  if (is.null(grid_colour)) grid_colour <- if (pink_look) cpb_grid else cpb_white
+  if (is.null(grid_linewidth)) grid_linewidth <- if (pink_look) 0.3 else 0.8
+  if (is.null(zero_indicator_linewidth)) {
+    zero_indicator_linewidth <- if (pink_look) 0.6 else 2
   }
   has_facet <- !rlang::quo_is_null(rlang::enquo(facet))
   has_sec <- !rlang::quo_is_null(rlang::enquo(sec_y))

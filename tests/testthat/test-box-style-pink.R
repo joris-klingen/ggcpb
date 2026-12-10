@@ -106,3 +106,17 @@ test_that("the pink style can be saved", {
   suppressMessages(save_cpb(path, p, height = 8))
   expect_true(file.exists(path))
 })
+
+test_that("the signatures show NULL and the functions resolve it to tokens", {
+  f <- formals(cpb_boxplot_extended)
+  for (nm in c("panel_fill", "grid_colour", "grid_linewidth",
+               "zero_indicator_linewidth")) {
+    expect_null(f[[nm]])
+  }
+  expect_null(formals(cpb_hist)$outline)
+  p <- cpb_boxplot_extended(pink_data(), x = groep, p5 = p5, p25 = p25,
+                            p50 = p50, p75 = p75, p95 = p95)
+  expect_equal(p$theme$panel.background$fill, cpb_bg)
+  expect_equal(p$theme$panel.grid.major.x$colour, cpb_white)
+  expect_equal(p$theme$panel.grid.major.x$linewidth, 0.8)
+})

@@ -61,17 +61,17 @@ cpb_boxplot_extended(
   ticks = FALSE,
   flush_legend = TRUE,
   axis_text_size = 7,
-  grid_colour = "white",
-  grid_linewidth = 0.8,
+  grid_colour = NULL,
+  grid_linewidth = NULL,
   title = NULL,
   subtitle = NULL,
   xlab = NULL,
   ylab = NULL,
   legend_title = NULL,
-  panel_fill = "#eef8ff",
+  panel_fill = NULL,
   value_axis_linewidth = 0.7,
   zero_indicator = NULL,
-  zero_indicator_linewidth = 2,
+  zero_indicator_linewidth = NULL,
   ylab_position = NULL,
   style = getOption("ggcpb.style", "dutch"),
   ...
@@ -387,12 +387,15 @@ combined \verb{@param} entry with \code{grid_colour} in \code{\link[=cpb_box]{cp
 docs, and \code{grid_colour} is documented separately just above with
 a different default; inheriting only part of a combined entry
 isn't something roxygen2 does, so the rest of that entry needs
-repeating here instead of silently going undocumented.}
+repeating here instead of silently going undocumented.
+\code{grid_linewidth} is \code{NULL} (default) for \code{0.8}, and \code{0.3} with
+\code{box_style = "kik"}.}
 
-\item{grid_colour}{Major gridline colour; defaults to \code{"white"}
+\item{grid_colour}{Major gridline colour. \code{NULL} (default) is white
 here (CPB legends show plain colour squares, not miniature
 boxplots) to read against \code{panel_fill}'s light background instead
-of the usual white one.}
+of the usual white one. With \code{box_style = "kik"} it is the house
+gridline colour.}
 
 \item{title, subtitle}{Plot title/subtitle.}
 
@@ -410,8 +413,9 @@ the legend, with at most 2 rows of legend items below it (title and
 items together take the 3 rows a legend has without a title).
 \code{NULL} (default) draws no title, matching CPB house style.}
 
-\item{panel_fill}{Panel background colour. Defaults to \code{"#eef8ff"},
-the light blue this look is built around.}
+\item{panel_fill}{Panel background colour. \code{NULL} (default) is the
+light blue \code{"#eef8ff"} this look is built around, and white with
+\code{box_style = "kik"}.}
 
 \item{value_axis_linewidth}{Line width of the bold value-axis edge
 (\code{axis.line.x.top}/\code{axis.line.x.bottom} when \code{orientation} is
@@ -427,7 +431,7 @@ else is covered by it. \code{NULL} (default) draws it only when zero is
 on the value axis. \code{TRUE} or \code{FALSE} turns it on or off.}
 
 \item{zero_indicator_linewidth}{Line width of the \code{zero_indicator}
-line; defaults to \code{2}. \code{\link[=cpb_box]{cpb_box()}}'s own \code{zeroline} is not
+line. \code{NULL} (default) is \code{2}, and \code{0.6} with \code{box_style = "kik"}. \code{\link[=cpb_box]{cpb_box()}}'s own \code{zeroline} is not
 exposed here at all (always off): it draws a black line, which
 reads poorly against \code{panel_fill}'s light background, and the two
 would otherwise draw one on top of the other.}
@@ -475,7 +479,7 @@ category, or several years/panels side by side as facets).
 A handful of \code{\link[=cpb_box]{cpb_box()}}'s own defaults are changed to match, since
 this look was built around them: \code{box_style = "modern"},
 \code{orientation = "horizontal"}, \code{value_axis = "top"}, \code{width = 0.45},
-\code{grid_colour = "white"}, \code{ticks = FALSE}, and \code{zeroline = FALSE}
+\code{grid_colour = "white"} (\code{NULL}), \code{ticks = FALSE}, and \code{zeroline = FALSE}
 (the zero reference is instead drawn as a thick white line under
 every layer, see \code{zero_indicator} below, which reads better than a
 black one against the light blue panel). Every one of them can
