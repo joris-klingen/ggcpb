@@ -472,7 +472,8 @@ over the panel.
 }
 
 \code{NULL} (default) picks \code{"right"} when the value axis is at the
-top, and \code{"left"} otherwise (\code{orientation = "vertical"},
+top (\code{value_axis = "top"} or \code{"both"}, as with \code{box_style = "kik"}),
+and \code{"left"} otherwise (\code{orientation = "vertical"},
 \code{value_axis = "bottom"}).}
 
 \item{style}{Formatting style: \code{"dutch"} (default, \code{.} thousands, \verb{,}

@@ -107,7 +107,8 @@
 #'     over the panel.
 #'
 #'   `NULL` (default) picks `"right"` when the value axis is at the
-#'   top, and `"left"` otherwise (`orientation = "vertical"`,
+#'   top (`value_axis = "top"` or `"both"`, as with `box_style = "kik"`),
+#'   and `"left"` otherwise (`orientation = "vertical"`,
 #'   `value_axis = "bottom"`).
 #' @param style Formatting style: `"dutch"` (default, `.` thousands, `,`
 #' decimal)
@@ -227,7 +228,7 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
     # on the right, the caption reads as the top value axis's own title
     # rather than as part of the plot title above it
     ylab_position <- if (orientation == "horizontal" &&
-                           value_axis == "top") "right" else "left"
+                           value_axis %in% c("top", "both")) "right" else "left"
   } else {
     ylab_position <- match.arg(ylab_position, c("left", "middle", "right"))
   }

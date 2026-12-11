@@ -145,6 +145,9 @@ test_that("cpb_boxplot_extended puts ylab's caption on the right by default", {
   expect_equal(attr(box(), "cpb_ylab_position"), "right")
   expect_equal(right$caption$hjust, 1)
   expect_equal(right$title$hjust, 0)
+  # a value axis at the bottom and at the top has one at the top too
+  expect_equal(attr(box(value_axis = "both"), "cpb_ylab_position"), "right")
+  expect_equal(attr(box(box_style = "kik"), "cpb_ylab_position"), "right")
   # no top value axis to belong to: under the title, as in cpb_box()
   expect_equal(attr(box(orientation = "vertical"), "cpb_ylab_position"), "left")
   expect_equal(attr(box(value_axis = "bottom"), "cpb_ylab_position"), "left")
