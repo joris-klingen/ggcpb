@@ -82,6 +82,9 @@
 #'   (`axis.line.x.top`/`axis.line.x.bottom` when `orientation` is
 #'   `"horizontal"`, `axis.line.y` when `"vertical"`); defaults to
 #'   `0.7`.
+#' @param bold_zero If `TRUE` (default), the tick label `0` of the value axis
+#'   is printed in bold when there is a tick at zero. `FALSE` keeps every
+#'   tick label in the usual type.
 #' @param zero_indicator Draw a thick white
 #'   reference line at zero underneath every other layer, standing in
 #'   for [cpb_box()]'s own black `zeroline` (forced off here, see
@@ -185,6 +188,7 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
                                  legend_title = NULL,
                                  panel_fill = NULL,
                                  value_axis_linewidth = 0.7,
+                                 bold_zero = TRUE,
                                  zero_indicator = NULL,
                                  zero_indicator_linewidth = NULL,
                                  ylab_position = NULL,
@@ -364,6 +368,8 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
       "an extended boxplot faceted into multiple panels"
   }
 
+  if (isTRUE(bold_zero)) p <- cpb_bold_zero_label(p)
+
   if (is.null(zero_indicator)) {
     # the value axis range cpb_box() set on the coord
     value_lims <- p$coordinates$limits$y
@@ -417,6 +423,26 @@ cpb_facet_labels_once <- function(p, data, facet, x, group, facet_ncol, once) {
       if (is.factor(fvals)) d[[vars]] <- factor(d[[vars]], levels = levels(fvals))
       p$layers[[i]]$data <- d
     }
+  }
+  p
+}
+
+# The label of the tick at zero of the value axis in bold. The labels of the
+# value scale come from a function, which is wrapped to give plotmath
+# expressions, bold("0") for the tick at zero and the plain text for the rest.
+# The second axis of value_axis = "both" takes its labels from this scale.
+# @noRd
+cpb_bold_zero_label <- function(p) {
+  scale <- p$scales$get_scales("y")
+  if (is.null(scale) || !is.function(scale$labels)) return(p)
+  plain <- scale$labels
+  scale$labels <- function(breaks) {
+    labs <- plain(breaks)
+    zero <- !is.na(breaks) & abs(breaks) < 1e-9
+    if (!any(zero)) return(labs)
+    out <- as.list(labs)
+    out[zero] <- lapply(labs[zero], function(l) bquote(bold(.(l))))
+    as.expression(out)
   }
   p
 }

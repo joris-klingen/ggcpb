@@ -71,6 +71,7 @@ cpb_boxplot_extended(
   legend_title = NULL,
   panel_fill = NULL,
   value_axis_linewidth = 0.7,
+  bold_zero = TRUE,
   zero_indicator = NULL,
   zero_indicator_linewidth = NULL,
   ylab_position = NULL,
@@ -429,6 +430,10 @@ light blue \code{"#eef8ff"} this look is built around, and white with
 (\code{axis.line.x.top}/\code{axis.line.x.bottom} when \code{orientation} is
 \code{"horizontal"}, \code{axis.line.y} when \code{"vertical"}); defaults to
 \code{0.7}.}
+
+\item{bold_zero}{If \code{TRUE} (default), the tick label \code{0} of the value axis
+is printed in bold when there is a tick at zero. \code{FALSE} keeps every
+tick label in the usual type.}
 
 \item{zero_indicator}{Draw a thick white
 reference line at zero underneath every other layer, standing in

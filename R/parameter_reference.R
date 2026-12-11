@@ -62,6 +62,7 @@ param_ref_literal_examples <- c(
   x_lim            = "2015;2025",
   x_acc            = "5",
   facet_labels     = "FALSE",
+  bold_zero        = "FALSE",
   outline                  = "white",
   grid_colour              = "white",
   grid_linewidth           = "0.8",
@@ -264,6 +265,10 @@ param_ref_descriptions <- c(
     "Blank shows the category labels once, at the left of each row of ",
     "panels, when every panel has the same categories. TRUE always does, ",
     "FALSE shows them in every panel."
+  ),
+  bold_zero = paste0(
+    "TRUE (default) prints the tick label 0 of the value axis in bold when ",
+    "there is a tick at zero. FALSE keeps every tick label in the usual type."
   ),
   legend = "Where the legend is placed. none removes it.",
   zeroline = paste0(

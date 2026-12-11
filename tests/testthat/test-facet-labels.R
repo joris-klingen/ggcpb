@@ -45,3 +45,23 @@ test_that("facet_labels forces either way", {
   expect_false(p$facet$params$axis_labels$y)
   expect_equal(heading_panels(p), c("a", "c"))
 })
+
+test_that("the tick label at zero of the value axis is bold", {
+  d <- facet_box_data()
+  d$p5 <- -1
+  labs <- function(...) {
+    p <- facet_box(d, ...)
+    p$scales$get_scales("y")$labels(c(-1, 0, 1))
+  }
+  out <- labs()
+  expect_true(is.expression(out))
+  expect_equal(deparse(out[[2]]), "bold(\"0\")")
+  expect_equal(as.character(out[[1]]), "-1")
+  expect_false(is.expression(labs(bold_zero = FALSE)))
+})
+
+test_that("no tick at zero leaves the labels as they are", {
+  d <- facet_box_data()
+  p <- facet_box(d)
+  expect_false(is.expression(p$scales$get_scales("y")$labels(c(1, 2, 3))))
+})
