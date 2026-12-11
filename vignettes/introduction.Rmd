@@ -672,9 +672,12 @@ ptab(plot_type = "boxplot_extended", title = "Totaal basispad",
 repro("cpb_boxplot_extended", "box-pink", "code-box-pink")
 ```
 
-`facet` splits the figure into panels. When every panel has the same
-categories, the category labels and the group names stand once, at the left of
-each row of panels. A figure in panels is saved on the full page width.
+## Boxes in panels
+
+`facet` splits the figure into panels, here in the pink style. When every
+panel has the same categories, the category labels and the group names stand
+once, at the left of each row of panels. Every panel has `ylab` above its top
+axis. A figure in panels is saved on the full page width.
 
 ```{r data-box-pink-facet}
 groepen4 <- c("Alle huishoudens", "1-20% (<116% wml)",
@@ -1357,7 +1360,7 @@ options(ggcpb.style = "dutch") # style of the whole publication
 
 <a id="code-box-pink-facet"></a>
 
-## Pink style in panels
+## Boxes in panels
 
 ```{r code-box-pink-facet, ref.label = c("data-box-pink-facet", "box-pink-facet"), echo = TRUE, eval = FALSE}
 ```
