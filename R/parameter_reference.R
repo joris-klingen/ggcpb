@@ -133,6 +133,10 @@ param_ref_descriptions <- c(
   ),
   group = "The column that splits the data into groups.",
   group_gap = "The space between the groups, in bar widths.",
+  group_cat_gap = paste0(
+    "The distance in rows between the categories inside a group. The first ",
+    "category stands 0.6 rows below its group name."
+  ),
   position = paste0(
     "How bars of one category are placed: next to each other ",
     "(`dodge`), on top of each other (`stack`) or as shares of 100% ",

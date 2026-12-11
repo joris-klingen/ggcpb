@@ -13,7 +13,8 @@ cpb_dot(
   colour = NULL,
   symbol_colour = NULL,
   group = NULL,
-  group_gap = 0.7,
+  group_gap = 0.3,
+  group_cat_gap = 1.2,
   symbol_size = 1.4,
   linewidth = 0.4,
   cap_width = 0.25,
@@ -92,7 +93,11 @@ its categories, exactly as in \code{\link[=cpb_box]{cpb_box()}}. The same catego
 stand in several groups, but only once per group (and colour).}
 
 \item{group_gap}{Extra gap between group blocks, in category widths;
-defaults to \code{0.7}.}
+defaults to \code{0.3}.}
+
+\item{group_cat_gap}{Distance in rows between the categories inside a
+group, defaults to \code{1.2}. The first category stands \code{0.6} rows below
+its bold group name.}
 
 \item{symbol_size}{Symbol size; defaults to \code{1.4}.}
 

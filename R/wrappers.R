@@ -150,7 +150,11 @@ cpb_group_labels_bottom_cm <- function(cats, size_pt = cpb_font_pt) {
 # descend from the first slot, so under coord_flip() the first group
 # reads from the top. The same category may stand in several groups, so
 # a row of data finds its slot by group and category together.
-cpb_group_heading_positions <- function(cats, groups, gap = 0.7) {
+# Distance in rows from a bold group heading to the first category below it.
+cpb_heading_step <- 0.6
+
+cpb_group_heading_positions <- function(cats, groups, gap = 0.3,
+                                        cat_gap = 1.2) {
   map <- cpb_group_positions(cats, groups, gap = 0, repeated = TRUE)$map
   out <- NULL
   pos <- 0
@@ -168,8 +172,11 @@ cpb_group_heading_positions <- function(cats, groups, gap = 0.7) {
     pos <- pos - 1
     out <- rbind(out, data.frame(label = g, grp = g, cat = NA_character_,
                                  heading = TRUE, pos = pos))
+    # the heading has no box, so the first category stands close below it
+    step <- cpb_heading_step
     for (ct in cts) {
-      pos <- pos - 1
+      pos <- pos - step
+      step <- cat_gap
       out <- rbind(out, data.frame(label = ct, grp = g, cat = ct,
                                    heading = FALSE, pos = pos))
     }
@@ -3472,7 +3479,10 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'   `orientation = "horizontal"`. The category rows keep the house
 #'   category ticks; the bold headings carry none and are outdented.
 #' @param group_gap Extra gap between group blocks, in category
-#'   widths; defaults to `0.7`.
+#'   widths; defaults to `0.3`.
+#' @param group_cat_gap Distance in rows between the categories inside a
+#'   group; defaults to `1.2`. It applies with `group` only. The first
+#'   category stands `0.6` rows below its bold group name.
 #' @param box_style How the boxes are constructed:
 #'   * `"ggcpb"` (default): the style already used in CPB
 #'     distributional figures -- capped errorbar whiskers plus an
@@ -3599,7 +3609,8 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
                     fill = NULL,
                     fill_colour = NULL,
                     group = NULL,
-                    group_gap = 0.7,
+                    group_gap = 0.3,
+                    group_cat_gap = 1.2,
                     box_style = c("ggcpb", "james", "modern", "dot", "kik"),
                     dot_labels = NULL,
                     box_labels = NULL,
@@ -3737,7 +3748,8 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     # categories; all boxes share one value axis
     slots <- cpb_group_heading_positions(rlang::eval_tidy(x, data),
                                          rlang::eval_tidy(group, data),
-                                         gap = group_gap)
+                                         gap = group_gap,
+                                         cat_gap = group_cat_gap)
     data <- as.data.frame(data)
     cpb_check_box_duplicates(
       rlang::eval_tidy(x, data), rlang::eval_tidy(group, data),
@@ -4715,7 +4727,10 @@ cpb_hist <- function(data, x, fill = NULL,
 #'   its categories, exactly as in [cpb_box()]. The same category may
 #'   stand in several groups, but only once per group (and colour).
 #' @param group_gap Extra gap between group blocks, in category widths;
-#'   defaults to `0.7`.
+#'   defaults to `0.3`.
+#' @param group_cat_gap Distance in rows between the categories inside a
+#'   group, defaults to `1.2`. The first category stands `0.6` rows below
+#'   its bold group name.
 #' @param symbol_size Symbol size; defaults to `1.4`.
 #' @param linewidth Interval line width; defaults to `0.4`.
 #' @param cap_width Width of the interval end caps, in category widths;
@@ -4799,7 +4814,8 @@ cpb_dot <- function(data, x, y, lower, upper,
                     colour = NULL,
                     symbol_colour = NULL,
                     group = NULL,
-                    group_gap = 0.7,
+                    group_gap = 0.3,
+                    group_cat_gap = 1.2,
                     symbol_size = 1.4,
                     linewidth = 0.4,
                     cap_width = 0.25,
@@ -4907,7 +4923,8 @@ cpb_dot <- function(data, x, y, lower, upper,
     # above the categories they collect, one shared value axis
     slots <- cpb_group_heading_positions(rlang::eval_tidy(x, data),
                                          rlang::eval_tidy(group, data),
-                                         gap = group_gap)
+                                         gap = group_gap,
+                                         cat_gap = group_cat_gap)
     data <- as.data.frame(data)
     cpb_check_box_duplicates(
       rlang::eval_tidy(x, data), rlang::eval_tidy(group, data),

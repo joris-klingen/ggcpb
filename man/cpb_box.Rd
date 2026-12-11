@@ -16,7 +16,8 @@ cpb_box(
   fill = NULL,
   fill_colour = NULL,
   group = NULL,
-  group_gap = 0.7,
+  group_gap = 0.3,
+  group_cat_gap = 1.2,
   box_style = c("ggcpb", "james", "modern", "dot", "kik"),
   dot_labels = NULL,
   box_labels = NULL,
@@ -117,7 +118,11 @@ the group headings. Typically used with
 category ticks; the bold headings carry none and are outdented.}
 
 \item{group_gap}{Extra gap between group blocks, in category
-widths; defaults to \code{0.7}.}
+widths; defaults to \code{0.3}.}
+
+\item{group_cat_gap}{Distance in rows between the categories inside a
+group; defaults to \code{1.2}. It applies with \code{group} only. The first
+category stands \code{0.6} rows below its bold group name.}
 
 \item{box_style}{How the boxes are constructed:
 \itemize{
