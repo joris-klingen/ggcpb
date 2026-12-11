@@ -473,7 +473,7 @@ bw <- tibble(
 ```{r box-extended, fig.width = 15.5 / 2.54, fig.height = 7.5 / 2.54}
 cpb_boxplot_extended(bw, x = leeftijd,
                      p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
-                     facet = jaar, facet_ncol = 2,
+                     facet = jaar,
                      title = "Koopkracht per leeftijdsgroep",
                      ylab = "% koopkrachtmutatie")
 ```
@@ -485,7 +485,7 @@ cpb_boxplot_extended(bw, x = leeftijd,
 ```{r par-box-extended}
 ptab(plot_type = "boxplot_extended", title = "Koopkracht per leeftijdsgroep",
      x = "leeftijd", p5 = "p5", p25 = "p25", p50 = "p50", p75 = "p75",
-     p95 = "p95", facet = "jaar", facet_ncol = 2,
+     p95 = "p95", facet = "jaar",
      ylab = "% koopkrachtmutatie", page = "full")
 ```
 
