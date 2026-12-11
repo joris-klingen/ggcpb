@@ -46,22 +46,56 @@ test_that("facet_labels forces either way", {
   expect_equal(heading_panels(p), c("a", "c"))
 })
 
+# The faces of the labels of the value axis, from the axis guide.
+value_label_faces <- function(p) {
+  scale <- p$scales$get_scales("y")
+  scale$guide$build_labels(
+    key = data.frame(.value = c(-1, 0, 1), y = c(0.1, 0.5, 0.9),
+                     .label = c("-1", "0", "1")),
+    elements = list(text = ggplot2::calc_element("axis.text.x.top",
+                                                 ggplot2::theme_grey())),
+    params = list(aes = "y", vertical = FALSE)
+  )
+}
+
+find_text <- function(g) {
+  if (inherits(g, "text")) return(g)
+  if (inherits(g, "gTree")) for (ch in g$children) {
+    out <- find_text(ch)
+    if (!is.null(out)) return(out)
+  }
+  NULL
+}
+
 test_that("the tick label at zero of the value axis is bold", {
   d <- facet_box_data()
   d$p5 <- -1
-  labs <- function(...) {
-    p <- facet_box(d, ...)
-    p$scales$get_scales("y")$labels(c(-1, 0, 1))
-  }
-  out <- labs()
-  expect_true(is.expression(out))
-  expect_equal(deparse(out[[2]]), "bold(\"0\")")
-  expect_equal(as.character(out[[1]]), "-1")
-  expect_false(is.expression(labs(bold_zero = FALSE)))
+  p <- facet_box(d)
+  text <- find_text(value_label_faces(p)[[1]])
+  expect_equal(text$label, c("-1", "0", "1"))
+  # 2 is the code grid gives to bold
+  expect_equal(text$gp$font, c(plain = 1L, bold = 2L, plain = 1L))
+  expect_equal(p$scales$get_scales("y")$labels(0), "0")
+  p <- facet_box(d, bold_zero = FALSE)
+  expect_false(inherits(p$scales$get_scales("y")$guide, "Guide"))
 })
 
-test_that("no tick at zero leaves the labels as they are", {
+test_that("value_axis = \"both\" makes the zero bold on both axes", {
   d <- facet_box_data()
-  p <- facet_box(d)
-  expect_false(is.expression(p$scales$get_scales("y")$labels(c(1, 2, 3))))
+  d$p5 <- -1
+  p <- facet_box(d, value_axis = "both")
+  scale <- p$scales$get_scales("y")
+  expect_true(inherits(scale$guide, "GuideAxis"))
+  expect_true(inherits(scale$secondary.axis$guide, "GuideAxis"))
+})
+
+test_that("bold_zero keeps the height of the value axis", {
+  d <- facet_box_data()
+  d$p5 <- -1
+  height <- function(bold) {
+    g <- ggplot2::ggplotGrob(facet_box(d, bold_zero = bold))
+    i <- grep("^axis-t", g$layout$name)[1]
+    grid::convertHeight(g$heights[g$layout$t[i]], "mm", valueOnly = TRUE)
+  }
+  expect_equal(height(TRUE), height(FALSE))
 })

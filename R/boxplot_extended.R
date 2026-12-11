@@ -370,7 +370,9 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
       "an extended boxplot faceted into multiple panels"
   }
 
-  if (isTRUE(bold_zero)) p <- cpb_bold_zero_label(p)
+  if (isTRUE(bold_zero)) {
+    p <- cpb_bold_zero_label(p, both = value_axis == "both")
+  }
 
   if (is.null(zero_indicator)) {
     # the value axis range cpb_box() set on the coord
@@ -429,22 +431,57 @@ cpb_facet_labels_once <- function(p, data, facet, x, group, facet_ncol, once) {
   p
 }
 
-# The label of the tick at zero of the value axis in bold. The labels of the
-# value scale come from a function, which is wrapped to give plotmath
-# expressions, bold("0") for the tick at zero and the plain text for the rest.
-# The second axis of value_axis = "both" takes its labels from this scale.
+# The label of the tick at zero of the value axis in bold. The value scale gets
+# an axis guide that draws its labels as usual and then sets the type of the
+# label at zero to bold. The labels stay plain text, so the axis keeps its
+# height and every label its place. With `both`, the second axis of
+# value_axis = "both" gets the same guide.
 # @noRd
-cpb_bold_zero_label <- function(p) {
+cpb_bold_zero_label <- function(p, both = FALSE) {
   scale <- p$scales$get_scales("y")
-  if (is.null(scale) || !is.function(scale$labels)) return(p)
-  plain <- scale$labels
-  scale$labels <- function(breaks) {
-    labs <- plain(breaks)
-    zero <- !is.na(breaks) & abs(breaks) < 1e-9
-    if (!any(zero)) return(labs)
-    out <- as.list(labs)
-    out[zero] <- lapply(labs[zero], function(l) bquote(bold(.(l))))
-    as.expression(out)
+  if (is.null(scale)) return(p)
+  scale$guide <- cpb_guide_axis_bold_zero()
+  if (both && inherits(scale$secondary.axis, "AxisSecondary")) {
+    scale$secondary.axis$guide <- cpb_guide_axis_bold_zero()
   }
   p
+}
+
+# An axis guide of ggplot2 whose label at the break zero is bold.
+# @noRd
+cpb_guide_axis_bold_zero <- function() {
+  ggplot2::ggproto(NULL, ggplot2::guide_axis(),
+    build_labels = function(self, key, elements, params) {
+      grobs <- ggplot2::ggproto_parent(ggplot2::GuideAxis, self)$build_labels(
+        key, elements, params
+      )
+      if (".type" %in% names(key)) {
+        key <- key[key$.type == "major", , drop = FALSE]
+      }
+      if (!is.numeric(key$.value)) return(grobs)
+      zero <- !is.na(key$.value) & abs(key$.value) < 1e-9
+      if (!any(zero)) return(grobs)
+      lapply(grobs, cpb_bold_text_at, zero = zero)
+    }
+  )
+}
+
+# The text grob inside an axis label grob, with the labels at `zero` in bold
+# and the rest in the type they have.
+# @noRd
+cpb_bold_text_at <- function(g, zero) {
+  if (inherits(g, "text") && length(g$label) == length(zero)) {
+    faces <- c("plain", "bold", "italic", "bold.italic")
+    face <- if (is.null(g$gp$font)) 1L else g$gp$font
+    face <- rep_len(if (is.numeric(face)) faces[face] else face, length(zero))
+    face[zero] <- "bold"
+    gp <- unclass(g$gp)
+    gp$font <- NULL
+    gp$fontface <- face
+    g$gp <- do.call(grid::gpar, gp)
+  } else if (inherits(g, "gTree")) {
+    g$children <- do.call(grid::gList,
+                          lapply(g$children, cpb_bold_text_at, zero = zero))
+  }
+  g
 }
