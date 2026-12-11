@@ -424,114 +424,6 @@ ptab(plot_type = "box", title = "Koopkracht per inkomensgroep",
 repro("cpb_box", "box-modern", "code-box-modern")
 ```
 
-## Pink style
-
-With `box_style` is `kik`, the box, whiskers and the values of the quartiles are pink, the median and its
-value are rose. In `cpb_boxplot_extended()` the style also gives the look
-around the boxes: a white panel, thin light grey gridlines, a dotted line at
-every category and the value axis at the bottom and at the top. The same
-look is available in `cpb_box()` with `value_axis = "both"`. `group` puts
-the categories under bold group names. Here "Alle huishoudens" is a group of
-its own.
-
-```{r data-box-pink}
-groepen3 <- c("Alle huishoudens", "1-20%", "21-40%", "41-60%", "61-80%",
-              "81-100%")
-bp <- tibble(
-  groep = factor(groepen3, levels = groepen3),
-  groepsnaam = factor(rep(c("Alle huishoudens", "Inkomensgroepen"), c(1, 5)),
-                      levels = c("Alle huishoudens", "Inkomensgroepen")),
-  p5  = c(-1.9, -1.1, -1.4, -0.6, -0.9, -2.4),
-  p25 = c(0.2, -0.2, 0.1, 0.4, 0.3, -0.7),
-  p50 = c(0.9, 0.5, 0.8, 1.2, 0.7, 0.2),
-  p75 = c(1.6, 1.4, 1.7, 1.9, 1.3, 1.0),
-  p95 = c(3.2, 2.7, 3.5, 3.8, 2.4, 2.0)
-)
-```
-
-::: {.figrow}
-
-```{r box-pink, fig.height = 10 / 2.54}
-cpb_boxplot_extended(bp, x = groep, group = groepsnaam,
-                     p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
-                     box_style = "kik", title = "Totaal basispad",
-                     subtitle = "gemiddelde verandering per jaar")
-```
-
-<div>
-
-#### Relevant parameters {-}
-
-```{r par-box-pink}
-ptab(plot_type = "boxplot_extended", title = "Totaal basispad",
-     x = "groep", group = "groepsnaam", p5 = "p5", p25 = "p25",
-     p50 = "p50", p75 = "p75", p95 = "p95", box_style = "kik",
-     subtitle = "gemiddelde verandering per jaar", height = 10)
-```
-
-</div>
-
-:::
-
-```{r, results = "asis"}
-repro("cpb_boxplot_extended", "box-pink", "code-box-pink")
-```
-
-## Pink style in panels
-
-`facet` splits the figure into panels. When every panel has the same
-categories, the category labels and the group names stand once, at the left of
-each row of panels. A figure in panels is saved on the full page width.
-
-```{r data-box-pink-facet}
-groepen4 <- c("Alle huishoudens", "1-20% (<116% wml)",
-              "21-40% (116-184% wml)", "41-60% (184-275% wml)",
-              "61-80% (275-405% wml)", "81-100% (>405% wml)")
-bpf <- tibble(
-  groep = factor(rep(groepen4, 2), levels = groepen4),
-  groepsnaam = factor(rep(c("Alle huishoudens", "Inkomensgroepen"),
-                          c(1, 5)), levels = c("Alle huishoudens",
-                                               "Inkomensgroepen")) |>
-    rep(2),
-  grp = factor(rep(c("Totaal basispad", "Effect van de maatregelen"),
-                   each = 6),
-               levels = c("Totaal basispad", "Effect van de maatregelen")),
-  p5  = c(-1.7, -1.3, -1.0, -0.8, -1.2, -2.1,
-          -0.4, -0.2, -0.3, -0.5, -0.6, -0.9),
-  p25 = c(-0.1, -0.4, 0.0, 0.2, 0.1, -0.5,
-          0.1, 0.3, 0.2, 0.0, -0.1, -0.3),
-  p50 = c(0.6, 0.3, 0.7, 0.9, 0.5, 0.1,
-          0.4, 0.7, 0.6, 0.4, 0.2, 0.0),
-  p75 = c(1.3, 1.1, 1.5, 1.6, 1.0, 0.8,
-          0.8, 1.2, 1.0, 0.7, 0.5, 0.3),
-  p95 = c(2.9, 2.4, 3.1, 3.3, 2.1, 1.8,
-          1.3, 1.9, 1.6, 1.2, 1.0, 0.7)
-)
-```
-
-```{r box-pink-facet, fig.width = 15.5 / 2.54, fig.height = 12 / 2.54}
-cpb_boxplot_extended(bpf, x = groep, group = groepsnaam, facet = grp,
-                     p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
-                     box_style = "kik", ylab = "gemiddelde verandering in %")
-```
-
-::: {.below}
-
-#### Relevant parameters {-}
-
-```{r par-box-pink-facet}
-ptab(plot_type = "boxplot_extended", x = "groep", group = "groepsnaam",
-     facet = "grp", p5 = "p5", p25 = "p25", p50 = "p50", p75 = "p75",
-     p95 = "p95", box_style = "kik", ylab = "gemiddelde verandering in %",
-     page = "full", height = 12)
-```
-
-:::
-
-```{r, results = "asis"}
-repro("cpb_boxplot_extended", "box-pink-facet", "code-box-pink-facet")
-```
-
 ## Grouped boxes
 
 `group` places the categories under bold group names. All boxes share one
@@ -591,37 +483,31 @@ repro("cpb_box", "box-grouped", "code-box-grouped")
 ```
 
 
-## Grouped boxes in the extended style
+## Extended boxplot on a full page
 
-The extended boxplot of the introduction takes `group` too. The categories
-stand under bold group names, as in the grouped boxes above. The figure is
-saved on the full page width, so a long list of categories fits. This one has
-15 categories and is saved with `height = 16`.
+The extended boxplot has the CPB ramingen-style. Through the `facet` parameter the data gets grouped into the year column,
+which results in one panel per year in the dataset.
+The default figure is saved at the full
+page width (15.5 cm) with `page = full`.
 
-```{r data-box-extended-grouped}
-groepen2 <- c("tot 120% wml", "120% wml - mod.", "1 - 1,5x mod.",
-              "1,5 - 2x mod.", "2 - 3x mod.", "boven 3x mod.",
-              "nog extra boven", "groep 8", "groep 9")
-categorieen2 <- c("Totaal", groepen2, "Werkenden", "Uitkeringsgerechtigden",
-                  "Gepensioneerden", "Inkomensbron 4", "Inkomensbron 5")
-ink2 <- tibble(
-  cat = factor(categorieen2, levels = categorieen2),
-  grp = factor(rep(c("Totaal", "Inkomensgroepen", "Inkomensbron"),
-                   c(1, 9, 5)),
-               levels = c("Totaal", "Inkomensgroepen", "Inkomensbron")),
-  p50 = c(0.09, 0.02, 0.07, 0.07, 0.06, 0.04, 0.05, 0.04, 0.05, 0.06,
-          0.09, 0.04, 0.05, 0.06, 0.07)
-) |>
-  mutate(p25 = p50 - 0.12 - 0.05 * sin(seq_along(p50) * 1.9),
-         p75 = p50 + 0.12 + 0.05 * sin(seq_along(p50) * 2.7 + 1),
-         p5  = p25 - 0.15 - 0.06 * sin(seq_along(p50) * 3.1),
-         p95 = p75 + 0.15 + 0.06 * sin(seq_along(p50) * 1.3 + 2))
+```{r data-box-extended}
+leeftijden <- c("15 tot 25", "25 tot 45", "45 tot 65", "65 en ouder")
+bw <- tibble(
+  leeftijd = factor(rep(leeftijden, 2), levels = leeftijden),
+  jaar = rep(c("2024", "2025"), each = 4),
+  p5  = c(-4.2, -3.1, -2.6, -1.8, -3.6, -2.7, -2.2, -1.2),
+  p25 = c(-2.1, -1.2, -0.9, 0.1, -1.6, -0.8, -0.4, 0.7),
+  p50 = c(-0.6, 0.2, 0.4, 1.3, -0.1, 0.7, 0.9, 1.9),
+  p75 = c(1.0, 1.6, 1.8, 2.7, 1.5, 2.1, 2.3, 3.3),
+  p95 = c(3.1, 3.4, 3.6, 4.5, 3.6, 3.9, 4.1, 5.0)
+)
 ```
 
-```{r box-extended-grouped, fig.width = 15.5 / 2.54, fig.height = 16 / 2.54}
-cpb_boxplot_extended(ink2, x = cat, group = grp,
+```{r box-extended, fig.width = 15.5 / 2.54, fig.height = 7.5 / 2.54}
+cpb_boxplot_extended(bw, x = leeftijd,
                      p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
-                     title = "Koopkracht naar inkomensgroep en -bron",
+                     facet = jaar,
+                     title = "Koopkracht per leeftijdsgroep",
                      ylab = "% koopkrachtmutatie")
 ```
 
@@ -629,19 +515,17 @@ cpb_boxplot_extended(ink2, x = cat, group = grp,
 
 #### Relevant parameters {-}
 
-```{r par-box-extended-grouped}
-ptab(plot_type = "boxplot_extended",
-     title = "Koopkracht naar inkomensgroep en -bron",
-     x = "cat", group = "grp", p5 = "p5", p25 = "p25", p50 = "p50",
-     p75 = "p75", p95 = "p95", ylab = "% koopkrachtmutatie",
-     page = "full", height = 16)
+```{r par-box-extended}
+ptab(plot_type = "boxplot_extended", title = "Koopkracht per leeftijdsgroep",
+     x = "leeftijd", p5 = "p5", p25 = "p25", p50 = "p50", p75 = "p75",
+     p95 = "p95", facet = "jaar",
+     ylab = "% koopkrachtmutatie", page = "full")
 ```
 
 :::
 
 ```{r, results = "asis"}
-repro("cpb_boxplot_extended", "box-extended-grouped",
-      "code-box-extended-grouped")
+repro("cpb_boxplot_extended", "box-extended", "code-box-extended")
 ```
 
 ## Boxes with a fill per year
@@ -1334,20 +1218,6 @@ options(ggcpb.style = "dutch") # style of the whole publication
 ```{r code-box-modern, ref.label = c("data-box-james", "box-modern"), echo = TRUE, eval = FALSE}
 ```
 
-<a id="code-box-pink"></a>
-
-## Pink style
-
-```{r code-box-pink, ref.label = c("data-box-pink", "box-pink"), echo = TRUE, eval = FALSE}
-```
-
-<a id="code-box-pink-facet"></a>
-
-## Pink style in panels
-
-```{r code-box-pink-facet, ref.label = c("data-box-pink-facet", "box-pink-facet"), echo = TRUE, eval = FALSE}
-```
-
 <a id="code-box-grouped"></a>
 
 ## Grouped boxes
@@ -1355,11 +1225,11 @@ options(ggcpb.style = "dutch") # style of the whole publication
 ```{r code-box-grouped, ref.label = c("data-box-grouped", "box-grouped"), echo = TRUE, eval = FALSE}
 ```
 
-<a id="code-box-extended-grouped"></a>
+<a id="code-box-extended"></a>
 
-## Grouped boxes in the extended style
+## Extended boxplot on a full page
 
-```{r code-box-extended-grouped, ref.label = c("data-box-extended-grouped", "box-extended-grouped"), echo = TRUE, eval = FALSE}
+```{r code-box-extended, ref.label = c("data-box-extended", "box-extended"), echo = TRUE, eval = FALSE}
 ```
 
 <a id="code-box-dodged"></a>
