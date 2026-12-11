@@ -542,7 +542,7 @@ cpb_box(kk, x = groep,
         p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
         orientation = "horizontal",
         title = "Koopkracht per inkomensgroep",
-        subtitle = "inkomensgroep", ylab = "% koopkrachtmutatie")
+        ylab = "inkomensgroep", xlab = "% koopkrachtmutatie")
 ```
 
 <div>
@@ -553,7 +553,7 @@ cpb_box(kk, x = groep,
 ptab(plot_type = "box", title = "Koopkracht per inkomensgroep",
      x = "groep", p5 = "p5", p25 = "p25", p50 = "p50", p75 = "p75",
      p95 = "p95", orientation = "horizontal",
-     subtitle = "inkomensgroep", ylab = "% koopkrachtmutatie")
+     ylab = "inkomensgroep", xlab = "% koopkrachtmutatie")
 ```
 
 </div>
@@ -650,7 +650,7 @@ bp <- tibble(
 cpb_boxplot_extended(bp, x = groep, group = groepsnaam,
                      p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
                      box_style = "kik", title = "Totaal basispad",
-                     subtitle = "gemiddelde verandering per jaar")
+                     ylab = "gemiddelde verandering per jaar")
 ```
 
 <div>
@@ -661,7 +661,7 @@ cpb_boxplot_extended(bp, x = groep, group = groepsnaam,
 ptab(plot_type = "boxplot_extended", title = "Totaal basispad",
      x = "groep", group = "groepsnaam", p5 = "p5", p25 = "p25",
      p50 = "p50", p75 = "p75", p95 = "p95", box_style = "kik",
-     subtitle = "gemiddelde verandering per jaar", height = 10)
+     ylab = "gemiddelde verandering per jaar", height = 10)
 ```
 
 </div>
