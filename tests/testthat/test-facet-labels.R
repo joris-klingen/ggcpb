@@ -46,6 +46,15 @@ test_that("facet_labels forces either way", {
   expect_equal(heading_panels(p), c("a", "c"))
 })
 
+test_that("free categories keep the labels in every panel", {
+  d <- facet_box_data()
+  p <- facet_box(d, facet_scales = "free_y")
+  expect_true(p$facet$params$axis_labels$y)
+  expect_message(p <- facet_box(d, facet_scales = "free", facet_labels = TRUE),
+                 "is ignored")
+  expect_true(p$facet$params$axis_labels$y)
+})
+
 # The faces of the labels of the value axis, from the axis guide.
 value_label_faces <- function(p) {
   scale <- p$scales$get_scales("y")

@@ -58,7 +58,8 @@
 #'   does that when every panel has the same categories and groups, and
 #'   leaves the labels in every panel otherwise. `TRUE` always shows them
 #'   once, so a category a panel lacks is an empty row. `FALSE` always shows
-#'   them in every panel.
+#'   them in every panel. With `facet_scales = "free_y"` or `"free"` every
+#'   panel shows its own categories, and their labels stand in every panel.
 #' @param grid_colour Major gridline colour. `NULL` (default) is white
 #'   here (CPB legends show plain colour squares, not miniature
 #'   boxplots) to read against `panel_fill`'s light background instead
@@ -359,7 +360,7 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
     if (orientation == "horizontal") {
       p <- cpb_facet_labels_once(
         p, data, rlang::enquo(facet), rlang::enquo(x), rlang::enquo(group),
-        facet_ncol, facet_labels
+        facet_ncol, facet_labels, facet_scales
       )
     }
     # One column's worth of panels (each still needing its own
@@ -398,11 +399,22 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
 # categories and groups". The category labels are the y axis labels of the
 # facet and the bold group names are layers that are drawn in every panel
 # that has a row in their data, so those get the facet value of the panels at
-# the left of a row. Only a facet on one plain column is handled.
+# the left of a row. Only a facet on one plain column is handled. With
+# `facet_scales` "free_y" or "free" every panel shows its own categories, so
+# their labels stay in every panel.
 # @noRd
-cpb_facet_labels_once <- function(p, data, facet, x, group, facet_ncol, once) {
+cpb_facet_labels_once <- function(p, data, facet, x, group, facet_ncol, once,
+                                  facet_scales = "fixed") {
   vars <- names(p$facet$params$facets)
   if (length(vars) != 1L || !vars %in% names(data)) return(p)
+  if (facet_scales %in% c("free_y", "free")) {
+    if (isTRUE(once)) {
+      message("`facet_labels = TRUE` is ignored with facet_scales = \"",
+              facet_scales, "\": every panel shows its own categories, so ",
+              "their labels stay in every panel.")
+    }
+    return(p)
+  }
   fvals <- data[[vars]]
   panels <- if (is.factor(fvals)) levels(droplevels(fvals)) else {
     sort(unique(as.character(fvals)))

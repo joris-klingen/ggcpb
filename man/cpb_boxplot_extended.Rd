@@ -357,7 +357,8 @@ plot stand once, at the left of every row of panels. \code{NULL} (default)
 does that when every panel has the same categories and groups, and
 leaves the labels in every panel otherwise. \code{TRUE} always shows them
 once, so a category a panel lacks is an empty row. \code{FALSE} always shows
-them in every panel.}
+them in every panel. With \code{facet_scales = "free_y"} or \code{"free"} every
+panel shows its own categories, and their labels stand in every panel.}
 
 \item{legend}{Legend position, forwarded to \code{\link[=theme_cpb]{theme_cpb()}}.}
 
