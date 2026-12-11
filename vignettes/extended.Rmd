@@ -259,8 +259,8 @@ kk <- tibble(
 cpb_box(kk, x = groep,
         p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
         box_style = "james", orientation = "horizontal",
-        title = "Koopkracht per inkomensgroep", subtitle = "inkomensgroep",
-        ylab = "% koopkrachtmutatie")
+        title = "Koopkracht per inkomensgroep", ylab = "inkomensgroep",
+        xlab = "% koopkrachtmutatie")
 ```
 
 <div>
@@ -271,7 +271,7 @@ cpb_box(kk, x = groep,
 ptab(plot_type = "box", title = "Koopkracht per inkomensgroep",
      x = "groep", p5 = "p5", p25 = "p25", p50 = "p50", p75 = "p75",
      p95 = "p95", box_style = "james", orientation = "horizontal",
-     subtitle = "inkomensgroep", ylab = "% koopkrachtmutatie")
+     ylab = "inkomensgroep", xlab = "% koopkrachtmutatie")
 ```
 
 </div>
@@ -296,8 +296,8 @@ draw boxes of one colour, which is set by `fill_colour`.
 cpb_box(kk, x = groep,
         p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
         box_style = "modern", orientation = "horizontal",
-        title = "Koopkracht per inkomensgroep", subtitle = "inkomensgroep",
-        ylab = "% koopkrachtmutatie")
+        title = "Koopkracht per inkomensgroep", ylab = "inkomensgroep",
+        xlab = "% koopkrachtmutatie")
 ```
 
 <div>
@@ -308,7 +308,7 @@ cpb_box(kk, x = groep,
 ptab(plot_type = "box", title = "Koopkracht per inkomensgroep",
      x = "groep", p5 = "p5", p25 = "p25", p50 = "p50", p75 = "p75",
      p95 = "p95", box_style = "modern", orientation = "horizontal",
-     subtitle = "inkomensgroep", ylab = "% koopkrachtmutatie")
+     ylab = "inkomensgroep", xlab = "% koopkrachtmutatie")
 ```
 
 </div>

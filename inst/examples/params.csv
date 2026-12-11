@@ -6,7 +6,7 @@ y,koopkracht,werkloosheid,groei,mld,aandeel,tarief,,aandeel,coef,energierekening
 ymin,,,lo,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 ymax,,,hi,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 forecast_from,,,2023.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-ylab,% mutatie,%,%,mld euro,inkomensgroep,% average rate,% koopkrachtmutatie,,,energierekening (euro per maand),aantal,,% koopkrachtmutatie,,mld euro,zakkans (%),%,%,aantal personen, x 1000,jaar,%,mld euro,% mutatie,inkomensgroep,%,% koopkrachtmutatie,% koopkrachtmutatie,size of inheritance,,,,% werkloosheid,aandeel huishoudens met een elektrische auto (% van alle huishoudens),index (2018 = 100),mln,,gemiddelde verandering in %
+ylab,% mutatie,%,%,mld euro,inkomensgroep,% average rate,inkomensgroep,,,energierekening (euro per maand),aantal,,% koopkrachtmutatie,,mld euro,zakkans (%),%,%,aantal personen, x 1000,jaar,%,mld euro,% mutatie,inkomensgroep,inkomensgroep,inkomensgroep,% koopkrachtmutatie,size of inheritance,,,,% werkloosheid,aandeel huishoudens met een elektrische auto (% van alle huishoudens),index (2018 = 100),mln,gemiddelde verandering per jaar,gemiddelde verandering in %
 fill,groep,,,soort,jaar,,,bron,,,,,,bron,groep,serie,,,klasse,klasse,,sector,scenario,,component,,,,,,,,jaar,type,,,,
 sec_y,werkloosheid,,,heffing,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 sec_limits,,,,0;3,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
@@ -16,7 +16,7 @@ position,,,,stack,,,,,,,,,,,,,,,stack,stack,,stack,,,stack,,,,,,,,,,,,,
 orientation,,,,,horizontal,,horizontal,,,,,,,,,,,,,horizontal,,,,horizontal,,horizontal,horizontal,horizontal,horizontal,,,,,horizontal,,,,
 colour_index,,,,,,,,,,,,,,,,,,7;5;4,,,,,,,,,,,endeavour;anakiwa;siren,,,,,,,,,
 value_limits,,,,,,,,,,,,,,,,,,,,,,,,0;100,,,,,,,,,,,,,,
-xlab,,,,,aandeel binnen inkomensgroep (%),,,,%punt verandering,besteedbaar inkomen (euro per maand),duur (maanden),,,,,,,,,aantal personen, x 1000,,,,aandeel huishoudens,,,,preferred tax rate (%),,,,,,,,,
+xlab,,,,,aandeel binnen inkomensgroep (%),,% koopkrachtmutatie,,%punt verandering,besteedbaar inkomen (euro per maand),duur (maanden),,,,,,,,,aantal personen, x 1000,,,,aandeel huishoudens,%,% koopkrachtmutatie,,preferred tax rate (%),,,,,,,,,
 colour,,,,,,erfenis,,,,koopkracht,,,,,,,reeks,reeks,,,,,,,,,,,,,,,,,soort,,,
 points,,,,,,TRUE,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 style,,english,,,,english,,,,,,,,,,,,,,,,,,,,,,english,,,,,,,,,,
@@ -25,7 +25,7 @@ p25,,,,,,,p25,,,,,,p25,,,,,,,,,,,,,p25,p25,p25,p25,,,p25,p25,,,,p25,p25
 p50,,,,,,,p50,,,,,,p50,,,,,,,,,,,,,p50,p50,p50,p50,,,p50,p50,,,,p50,p50
 p75,,,,,,,p75,,,,,,p75,,,,,,,,,,,,,p75,p75,p75,p75,,,p75,p75,,,,p75,p75
 p95,,,,,,,p95,,,,,,p95,,,,,,,,,,,,,p95,p95,p95,p95,,,p95,p95,,,,p95,p95
-subtitle,,,,,,,inkomensgroep,,,,,,,,,,,,,,,,,,,inkomensgroep,inkomensgroep,,,index (Nederland = 100),,,,,,,gemiddelde verandering per jaar,
+subtitle,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,index (Nederland = 100),,,,,,,,
 lower,,,,,,,,,lo,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 upper,,,,,,,,,hi,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 group,,,,,,,,,blok,,,,,,,grp,,,,,,,,,,,,,grp,,,grp,,groep,,,groepsnaam,groepsnaam
