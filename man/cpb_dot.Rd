@@ -13,7 +13,7 @@ cpb_dot(
   colour = NULL,
   symbol_colour = NULL,
   group = NULL,
-  group_gap = 0.3,
+  group_gap = NULL,
   group_cat_gap = 1.2,
   symbol_size = 1.4,
   linewidth = 0.4,
@@ -89,15 +89,19 @@ mapped. Defaults to \code{NULL}, which resolves to the CPB primary blue
 
 \item{group}{Optional column (tidy eval) assigning each \code{x} category
 to a group; every group gets its name as a bold heading row above
-its categories, exactly as in \code{\link[=cpb_box]{cpb_box()}}. The same category may
+its categories, exactly as in \code{\link[=cpb_box]{cpb_box()}}. With
+\code{orientation = "vertical"} the categories stand in blocks with the bold
+group name below them, as in \code{\link[=cpb_col]{cpb_col()}}. The same category may
 stand in several groups, but only once per group (and colour).}
 
-\item{group_gap}{Extra gap between group blocks, in category widths;
-defaults to \code{0.3}.}
+\item{group_gap}{Extra gap between group blocks, in category widths.
+\code{NULL} (default) is \code{0.3} with \code{orientation = "horizontal"} and \code{0.8}
+with \code{"vertical"}, as in \code{\link[=cpb_col]{cpb_col()}}. A number applies in both.}
 
 \item{group_cat_gap}{Distance in rows between the categories inside a
-group, defaults to \code{1.2}. The first category stands \code{0.6} rows below
-its bold group name.}
+group of a horizontal chart, defaults to \code{1.2}. The first category
+stands \code{0.6} rows below its bold group name. In a vertical chart the
+categories stand one apart.}
 
 \item{symbol_size}{Symbol size; defaults to \code{1.4}.}
 

@@ -16,7 +16,7 @@ cpb_boxplot_extended(
   fill = NULL,
   fill_colour = NULL,
   group = NULL,
-  group_gap = 0.3,
+  group_gap = NULL,
   group_cat_gap = 1.2,
   box_style = c("modern", "ggcpb", "james", "dot", "kik"),
   dot_labels = NULL,
@@ -121,14 +121,20 @@ Combines with a \code{fill} mapping (\code{"ggcpb"} style): pass a
 \code{position_dodge()} for e.g. two dodged years per category under
 the group headings. Typically used with
 \code{orientation = "horizontal"}. The category rows keep the house
-category ticks; the bold headings carry none and are outdented.}
+category ticks; the bold headings carry none and are outdented.
+With \code{orientation = "vertical"} the categories stand in blocks from
+left to right and the bold group name stands below the category labels
+of its block, as in \code{\link[=cpb_col]{cpb_col()}}. A group of one category with the name
+of that category has no name below it there.}
 
 \item{group_gap}{Extra gap between group blocks, in category
-widths; defaults to \code{0.3}.}
+widths. \code{NULL} (default) is \code{0.3} with \code{orientation = "horizontal"} and
+\code{0.8} with \code{"vertical"}, as in \code{\link[=cpb_col]{cpb_col()}}. A number applies in both.}
 
 \item{group_cat_gap}{Distance in rows between the categories inside a
-group; defaults to \code{1.2}. It applies with \code{group} only. The first
-category stands \code{0.6} rows below its bold group name.}
+group of a horizontal chart; defaults to \code{1.2}. It applies with
+\code{group} only. The first category stands \code{0.6} rows below its bold
+group name. In a vertical chart the categories stand one apart.}
 
 \item{box_style}{One of \code{"modern"} (default here), \code{"ggcpb"},
 \code{"james"}, \code{"dot"} or \code{"kik"}; see \code{\link[=cpb_box]{cpb_box()}}. \code{"kik"} also changes

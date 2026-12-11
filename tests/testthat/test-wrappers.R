@@ -1048,7 +1048,7 @@ test_that("cpb_col group lays out gapped blocks with bold group labels", {
   sc <- p$scales$get_scales("x")
   expect_equal(sc$breaks, c(1, 2, 3.8, 4.8))
   expect_equal(sc$labels, c("jongen", "meisje", "laag", "hoog"))
-  # the bold group labels are drawn at the group centres, 0.5 cm
+  # the bold group labels are drawn at the group centres, 0.53 cm
   # below the 2.2 pt tick marks
   txt <- unname(utils::tail(p$layers, 2))
   expect_equal(vapply(txt, function(l) l$geom_params$xmin, numeric(1)),
@@ -1059,7 +1059,7 @@ test_that("cpb_col group lays out gapped blocks with bold group labels", {
   expect_equal(grobs[[1]]$gp$font, c(bold = 2L))
   expect_equal(grid::convertY(grid::unit(0, "npc") - grobs[[1]]$y, "cm",
                               valueOnly = TRUE),
-               0.5 + 2.2 * 2.54 / 72.27)
+               0.53 + 2.2 * 2.54 / 72.27)
   # clip is off so the labels can render under the panel
   expect_equal(p$coordinates$clip, "off")
   # the axis-title line is reserved for the group labels

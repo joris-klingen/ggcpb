@@ -68,6 +68,7 @@ param_ref_literal_examples <- c(
   grid_linewidth           = "0.8",
   panel_fill               = "#eef8ff",
   zero_indicator_linewidth = "2",
+  group_gap                = "0.8",
   forecast_from       = "2025",
   legend_ncol      = "2",
   facet_ncol       = "2",

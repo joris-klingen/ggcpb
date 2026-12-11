@@ -102,7 +102,7 @@ cpb_group_positions <- function(cats, groups, gap = 0.8, repeated = FALSE) {
   list(map = map, centres = centres[unique(as.character(map$grp))])
 }
 
-# The bold group names under a grouped category axis, centred 0.5 cm
+# The bold group names under a grouped category axis, centred 0.53 cm
 # below the tick marks the category labels hang from. That keeps them
 # clear of the legend, whose first row is centred 1 cm below the axis.
 # Category labels wrapped over more lines push the names down by those
@@ -183,6 +183,42 @@ cpb_group_heading_positions <- function(cats, groups, gap = 0.3,
   }
   out$pos <- out$pos - min(out$pos) + 1
   out
+}
+
+# The rows of cpb_group_heading_positions() as blocks of a vertical chart:
+# the categories from left to right in the order they have from top to
+# bottom, one apart, with `gap` between the groups, as cpb_group_positions()
+# lays out cpb_col(). The group names stand below the categories, so the
+# heading rows drop out.
+# @noRd
+cpb_group_columns <- function(slots, gap = 0.8) {
+  rows <- slots[!is.na(slots$cat), , drop = FALSE]
+  rows <- rows[order(-rows$pos), , drop = FALSE]
+  gi <- as.integer(factor(rows$grp, levels = unique(rows$grp)))
+  rows$pos <- seq_len(nrow(rows)) + (gi - 1) * gap
+  rows$heading <- FALSE
+  rows
+}
+
+# The centre of every group of cpb_group_columns(), named after the group. A
+# group of one category with the name of that category gets no name below it.
+# @noRd
+cpb_group_column_centres <- function(rows) {
+  grp <- factor(rows$grp, levels = unique(rows$grp))
+  centres <- vapply(split(rows$pos, grp), mean, numeric(1))
+  cats <- split(rows$cat, grp)
+  solo <- lengths(cats) == 1L &
+    names(centres) == vapply(cats, `[`, character(1), 1L)
+  centres[!solo]
+}
+
+# The default of `group_gap` in cpb_box() and cpb_dot(): 0.3 between the
+# heading rows of a horizontal chart, 0.8 between the blocks of a vertical
+# one, as in cpb_col().
+# @noRd
+cpb_box_group_gap <- function(group_gap, orientation) {
+  if (!is.null(group_gap)) return(group_gap)
+  if (orientation == "horizontal") 0.3 else 0.8
 }
 
 # The slot position of every data row, found by group and category together.
@@ -3478,11 +3514,17 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'   the group headings. Typically used with
 #'   `orientation = "horizontal"`. The category rows keep the house
 #'   category ticks; the bold headings carry none and are outdented.
+#'   With `orientation = "vertical"` the categories stand in blocks from
+#'   left to right and the bold group name stands below the category labels
+#'   of its block, as in [cpb_col()]. A group of one category with the name
+#'   of that category has no name below it there.
 #' @param group_gap Extra gap between group blocks, in category
-#'   widths; defaults to `0.3`.
+#'   widths. `NULL` (default) is `0.3` with `orientation = "horizontal"` and
+#'   `0.8` with `"vertical"`, as in [cpb_col()]. A number applies in both.
 #' @param group_cat_gap Distance in rows between the categories inside a
-#'   group; defaults to `1.2`. It applies with `group` only. The first
-#'   category stands `0.6` rows below its bold group name.
+#'   group of a horizontal chart; defaults to `1.2`. It applies with
+#'   `group` only. The first category stands `0.6` rows below its bold
+#'   group name. In a vertical chart the categories stand one apart.
 #' @param box_style How the boxes are constructed:
 #'   * `"ggcpb"` (default): the style already used in CPB
 #'     distributional figures -- capped errorbar whiskers plus an
@@ -3609,7 +3651,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
                     fill = NULL,
                     fill_colour = NULL,
                     group = NULL,
-                    group_gap = 0.3,
+                    group_gap = NULL,
                     group_cat_gap = 1.2,
                     box_style = c("ggcpb", "james", "modern", "dot", "kik"),
                     dot_labels = NULL,
@@ -3743,13 +3785,18 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
   }
 
   slots <- NULL
+  group_gap <- cpb_box_group_gap(group_gap, orientation)
   if (has_group) {
-    # vertical grouping: every group gets a bold heading row above its
-    # categories; all boxes share one value axis
+    # a horizontal chart has a bold heading row above the categories of
+    # every group, a vertical one blocks of categories with the bold group
+    # name below them. All boxes share one value axis
     slots <- cpb_group_heading_positions(rlang::eval_tidy(x, data),
                                          rlang::eval_tidy(group, data),
                                          gap = group_gap,
                                          cat_gap = group_cat_gap)
+    if (orientation == "vertical") {
+      slots <- cpb_group_columns(slots, gap = group_gap)
+    }
     data <- as.data.frame(data)
     cpb_check_box_duplicates(
       rlang::eval_tidy(x, data), rlang::eval_tidy(group, data),
@@ -4185,15 +4232,17 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
       expand = ggplot2::expansion(add = 0)
     )
     # the bold headings are drawn as text on the axis side (no tick),
-    # right-aligned like the category labels; for horizontal boxes they
-    # sit at the value-axis minimum (the left edge after coord_flip),
-    # for vertical boxes just below the category labels
-    if (nrow(head_rows)) {
-      p <- p + if (orientation == "horizontal") {
-        cpb_group_headings_h(head_rows$pos, head_rows$label, axis_text_size)
-      } else {
-        cpb_group_headings_v(head_rows$pos, head_rows$label, axis_text_size)
-      }
+    # right-aligned like the category labels, at the value-axis minimum
+    # (the left edge after coord_flip). A vertical chart has the bold
+    # group names below the category labels, as cpb_col() has them.
+    if (orientation == "horizontal" && nrow(head_rows)) {
+      p <- p + cpb_group_headings_h(head_rows$pos, head_rows$label,
+                                    axis_text_size)
+    } else if (orientation == "vertical") {
+      group_labels_cm <- cpb_group_labels_bottom_cm(cat_rows$label,
+                                                    axis_text_size)
+      p <- p + cpb_group_labels(cpb_group_column_centres(cat_rows),
+                                cat_rows$label, axis_text_size)
     }
   }
 
@@ -4226,6 +4275,8 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     title, subtitle, xlab, ylab, orientation, force = has_sec &&
       !is.null(sec_ylab)
   )
+  # the bold group names take the line of the axis title, as in cpb_col()
+  if (has_group && orientation == "vertical") labs$x <- " "
 
   p <- p +
     ggplot2::labs(
@@ -4724,13 +4775,17 @@ cpb_hist <- function(data, x, fill = NULL,
 #'   (`cpb_cols(6)`, `"#005faf"`).
 #' @param group Optional column (tidy eval) assigning each `x` category
 #'   to a group; every group gets its name as a bold heading row above
-#'   its categories, exactly as in [cpb_box()]. The same category may
+#'   its categories, exactly as in [cpb_box()]. With
+#'   `orientation = "vertical"` the categories stand in blocks with the bold
+#'   group name below them, as in [cpb_col()]. The same category may
 #'   stand in several groups, but only once per group (and colour).
-#' @param group_gap Extra gap between group blocks, in category widths;
-#'   defaults to `0.3`.
+#' @param group_gap Extra gap between group blocks, in category widths.
+#'   `NULL` (default) is `0.3` with `orientation = "horizontal"` and `0.8`
+#'   with `"vertical"`, as in [cpb_col()]. A number applies in both.
 #' @param group_cat_gap Distance in rows between the categories inside a
-#'   group, defaults to `1.2`. The first category stands `0.6` rows below
-#'   its bold group name.
+#'   group of a horizontal chart, defaults to `1.2`. The first category
+#'   stands `0.6` rows below its bold group name. In a vertical chart the
+#'   categories stand one apart.
 #' @param symbol_size Symbol size; defaults to `1.4`.
 #' @param linewidth Interval line width; defaults to `0.4`.
 #' @param cap_width Width of the interval end caps, in category widths;
@@ -4814,7 +4869,7 @@ cpb_dot <- function(data, x, y, lower, upper,
                     colour = NULL,
                     symbol_colour = NULL,
                     group = NULL,
-                    group_gap = 0.3,
+                    group_gap = NULL,
                     group_cat_gap = 1.2,
                     symbol_size = 1.4,
                     linewidth = 0.4,
@@ -4918,13 +4973,18 @@ cpb_dot <- function(data, x, y, lower, upper,
   }
 
   slots <- NULL
+  group_gap <- cpb_box_group_gap(group_gap, orientation)
   if (has_group) {
-    # same two-level category axis as cpb_box(): bold heading rows
-    # above the categories they collect, one shared value axis
+    # same two-level category axis as cpb_box(): bold heading rows above
+    # the categories of a horizontal chart, blocks with the bold group name
+    # below them in a vertical one, one shared value axis
     slots <- cpb_group_heading_positions(rlang::eval_tidy(x, data),
                                          rlang::eval_tidy(group, data),
                                          gap = group_gap,
                                          cat_gap = group_cat_gap)
+    if (orientation == "vertical") {
+      slots <- cpb_group_columns(slots, gap = group_gap)
+    }
     data <- as.data.frame(data)
     cpb_check_box_duplicates(
       rlang::eval_tidy(x, data), rlang::eval_tidy(group, data),
@@ -5032,12 +5092,14 @@ cpb_dot <- function(data, x, y, lower, upper,
       limits = range(slots$pos) + c(-0.9, 0.9),
       expand = ggplot2::expansion(add = 0)
     )
-    if (nrow(head_rows)) {
-      p <- p + if (orientation == "horizontal") {
-        cpb_group_headings_h(head_rows$pos, head_rows$label, axis_text_size)
-      } else {
-        cpb_group_headings_v(head_rows$pos, head_rows$label, axis_text_size)
-      }
+    if (orientation == "horizontal" && nrow(head_rows)) {
+      p <- p + cpb_group_headings_h(head_rows$pos, head_rows$label,
+                                    axis_text_size)
+    } else if (orientation == "vertical") {
+      group_labels_cm <- cpb_group_labels_bottom_cm(cat_rows$label,
+                                                    axis_text_size)
+      p <- p + cpb_group_labels(cpb_group_column_centres(cat_rows),
+                                cat_rows$label, axis_text_size)
     }
   }
 
@@ -5064,6 +5126,8 @@ cpb_dot <- function(data, x, y, lower, upper,
     title, subtitle, xlab, ylab, orientation, force = has_sec &&
       !is.null(sec_ylab)
   )
+  # the bold group names take the line of the axis title, as in cpb_col()
+  if (has_group && orientation == "vertical") labs$x <- " "
 
   p <- p +
     ggplot2::labs(title = title, subtitle = labs$subtitle,
