@@ -1341,6 +1341,151 @@ cpb_sec_axis <- function(sec_map, accuracy = NULL, sec_axis_labels = NULL,
   )
 }
 
+# Columns on the second axis start at its zero. The mapping puts that zero at
+# cpb_sec_to_primary(0, sec_map) on the primary scale.
+# @noRd
+cpb_sec_col_base <- function(sec_map) {
+  cpb_sec_to_primary(0, sec_map)
+}
+
+# The position of columns that start at `base` instead of at zero: the column
+# runs from `base` to its value. Every column keeps its value as `y`, so the
+# scale keeps every column that lies on the axis.
+# @noRd
+cpb_position_base <- function(base) {
+  ggplot2::ggproto(NULL, ggplot2::Position,
+    compute_layer = function(self, data, params, layout) {
+      data$ymin <- pmin(data$y, base)
+      data$ymax <- pmax(data$y, base)
+      data
+    }
+  )
+}
+
+# The values the second axis is fitted to. Columns need their zero on the
+# axis, so with a series of sec_type = "col" the zero joins the values. A
+# range the caller gives with `sec_limits` or `sec_at` stays as given, with a
+# message when it leaves out the zero.
+# @noRd
+cpb_sec_fit_values <- function(sec_vals, sec_type, sec_limits = NULL,
+                               sec_at = NULL) {
+  if (!any(sec_type == "col")) return(sec_vals)
+  given <- if (!is.null(sec_at)) sec_at else sec_limits
+  if (is.null(given)) return(c(sec_vals, 0))
+  if (is.numeric(given) && (min(given) > 0 || max(given) < 0)) {
+    message("ggcpb: the second axis leaves out zero, so the columns of ",
+            "`sec_y` start at the edge of the plot area. Leave out ",
+            "`sec_limits` and `sec_at` to start them at zero, or use ",
+            "sec_type = \"line\".")
+  }
+  sec_vals
+}
+
+# The gridlines of both axes when the second axis has a zero: zero on a
+# gridline of the second axis, and on the zero gridline of the first axis
+# when that one has a zero too. The first axis gets extra gridlines when the
+# second series needs room past its zero. Returns list(primary, sec_at), or
+# NULL when `sec_limits` or `sec_at` is given, sec_scale_auto is FALSE, or
+# the second axis has no zero.
+# @noRd
+cpb_sec_align <- function(primary_breaks, sec_vals, sec_type,
+                          sec_limits = NULL, sec_at = NULL,
+                          sec_scale_auto = TRUE) {
+  if (!is.null(sec_limits) || !is.null(sec_at) ||
+        !isTRUE(sec_scale_auto) || length(primary_breaks) < 2) {
+    return(NULL)
+  }
+  finite <- sec_vals[is.finite(sec_vals)]
+  if (!length(finite)) return(NULL)
+  cols <- any(sec_type == "col")
+  low <- min(finite, if (cols) 0)
+  high <- max(finite, if (cols) 0)
+  if (!(high > low)) return(NULL)
+  # the second axis has a zero: columns, data on both sides of zero, or an
+  # axis that reaches zero by itself
+  plain <- tryCatch(
+    cpb_find_sec_breaks(primary_breaks, finite, sec_scale_auto = TRUE),
+    error = function(e) NULL
+  )
+  has_zero <- cols || (low < 0 && high > 0) ||
+    (!is.null(plain) && min(plain) <= 0 && max(plain) >= 0)
+  if (!has_zero) return(NULL)
+  nice <- function(need) {
+    if (!is.finite(need)) return(Inf)
+    if (need <= 0) return(0)
+    power <- 10^floor(log10(need))
+    for (m in c(1, 2, 2.5, 3, 4, 5, 10)) {
+      if (m * power >= need * (1 - 1e-9)) return(m * power)
+    }
+  }
+  step_at <- function(z, n) {
+    below <- if (low < 0) -low / (z - 1) else 0
+    above <- if (high > 0) high / (n - z) else 0
+    nice(max(below, above))
+  }
+  n <- length(primary_breaks)
+  tol <- 1e-9 * diff(range(primary_breaks))
+  z0 <- which(abs(primary_breaks) < tol)
+  if (length(z0) != 1) {
+    # the first axis has no zero: zero goes on the gridline that gives the
+    # second axis the smallest round step
+    steps <- vapply(seq_len(n), step_at, numeric(1), n = n)
+    z <- which.min(steps)
+    if (!is.finite(steps[z]) || steps[z] == 0) return(NULL)
+    return(list(primary = primary_breaks,
+                sec_at = (seq_len(n) - z) * steps[z]))
+  }
+  # both axes have a zero, on one gridline. Extra gridlines below or above
+  # the first axis give the second series room, in the step of the first
+  # axis or in twice that step. The choice fills the most of both axes,
+  # with each extra gridline counting against it, and at most
+  # max(n, max_lines) gridlines.
+  max_lines <- 8
+  d <- diff(primary_breaks[1:2])
+  bases <- list(primary_breaks)
+  wide <- seq(floor(primary_breaks[1] / (2 * d) + 1e-9) * 2 * d,
+              ceiling(primary_breaks[n] / (2 * d) - 1e-9) * 2 * d,
+              by = 2 * d)
+  if (length(wide) >= 3) bases <- c(bases, list(wide))
+  best <- NULL
+  for (b in bases) {
+    if (!is.null(best)) break
+    nb <- length(b)
+    zb <- which(abs(b) < tol)
+    step_b <- diff(b[1:2])
+    for (below in 0:(n - 1)) for (above in 0:(n - 1)) {
+      m <- nb + below + above
+      if (m > max(n, max_lines)) next
+      z <- zb + below
+      step <- step_at(z, m)
+      if (!is.finite(step) || step == 0) next
+      score <- (n - 1) * d / ((m - 1) * step_b) *
+        (high - low) / (step * (m - 1)) * 0.9^(below + above)
+      if (is.null(best) || score > best$score + 1e-9) {
+        best <- list(score = score, b = b, step_b = step_b, below = below,
+                     above = above, z = z, step = step, m = m)
+      }
+    }
+  }
+  if (is.null(best)) return(NULL)
+  b <- best$b
+  primary <- c(b[1] - rev(seq_len(best$below)) * best$step_b, b,
+               b[length(b)] + seq_len(best$above) * best$step_b)
+  list(primary = primary, sec_at = (seq_len(best$m) - best$z) * best$step)
+}
+
+# The key of the columns of the second axis: a square in their own colour,
+# and nothing in the keys of the other series of the same colour scale.
+# @noRd
+cpb_sec_col_key <- function(own) {
+  function(data, params, size) {
+    if (!identical(tolower(as.character(data$colour)), tolower(own))) {
+      return(grid::nullGrob())
+    }
+    ggplot2::draw_key_rect(data, params, size)
+  }
+}
+
 # Draws the secondary series (line, points, or bars) on the primary scale,
 # adding a legend key with axis suffix.
 # The key's label always gets " (rechteras)" ("right axis") appended --
@@ -1372,10 +1517,13 @@ cpb_sec_layer <- function(p, data, x, sec_vals, sec_map, sec_type,
     sec_df <- sec_df[keep, , drop = FALSE]
     lab <- sec_lab[[i]]
     if (sec_type[[i]] == "col") {
+      base <- cpb_sec_col_base(sec_map)
       p <- p + ggplot2::geom_col(
         data = sec_df,
         ggplot2::aes(x = !!x, y = .data[["cpb__sec"]], colour = !!lab),
-        fill = sec_col[[i]], width = sec_col_width
+        fill = sec_col[[i]], width = sec_col_width,
+        position = if (base == 0) "stack" else cpb_position_base(base),
+        key_glyph = cpb_sec_col_key(sec_col[[i]])
       )
     } else if (sec_type[[i]] == "point") {
       p <- p + ggplot2::geom_point(
@@ -1522,10 +1670,23 @@ cpb_add_sec_y <- function(p, scale_args, env = parent.frame()) {
   quos <- cpb_series_quos(a$sec_y)
   n <- length(quos)
   sec_vals <- lapply(quos, rlang::eval_tidy, data = a$data)
+  types <- cpb_per_series(a$sec_type, n, "sec_type")
+  aligned <- cpb_sec_align(scale_args$breaks, unlist(sec_vals), types,
+                           a$sec_limits, a$sec_at, a$sec_scale_auto)
+  col_at <- NULL
+  if (!is.null(aligned)) {
+    col_at <- aligned$sec_at
+    scale_args$breaks <- aligned$primary
+    if (!is.null(scale_args$limits)) {
+      scale_args$limits <- range(c(scale_args$limits, aligned$primary))
+    }
+  }
   sec_map <- cpb_sec_map(
-    unlist(sec_vals), primary_breaks = scale_args$breaks,
+    cpb_sec_fit_values(unlist(sec_vals), types, a$sec_limits, a$sec_at),
+    primary_breaks = scale_args$breaks,
     sec_limits = a$sec_limits,
-    sec_at = a$sec_at, sec_scale_auto = a$sec_scale_auto
+    sec_at = if (is.null(col_at)) a$sec_at else col_at,
+    sec_scale_auto = a$sec_scale_auto
   )
   sec_lab <- cpb_series_labels(quos, a$sec_legend_label, "sec_legend_label")
   p <- cpb_sec_layer(p, a$data, a$x, sec_vals, sec_map,
@@ -1661,7 +1822,7 @@ cpb_flush_scale_args <- function(axis_values, pct_axis = FALSE, pct_scale = 1,
   breaks_final <- if (!is.null(value_breaks)) {
     value_breaks
   } else if (fits) {
-    cpb_axis_ticks(lim[1], lim[2])$breaks
+    cpb_limit_ticks(lim, widen = TRUE)
   } else {
     pretty(needed)
   }
@@ -1711,8 +1872,85 @@ cpb_flush_scale_args <- function(axis_values, pct_axis = FALSE, pct_scale = 1,
       "of the data."
     )
   }
+  cpb_breaks_zero_message(value_breaks, args$limits)
   args$expand <- ggplot2::expansion(mult = c(0, 0))
   args
+}
+
+# A message when the caller's `value_breaks` leave out zero while the axis
+# reaches zero. The ticks stay as given.
+# @noRd
+cpb_breaks_zero_message <- function(value_breaks, limits) {
+  if (is.null(value_breaks) || !is.numeric(value_breaks)) return(invisible())
+  tol <- 1e-9 * diff(range(limits))
+  if (limits[1] <= tol && limits[2] >= -tol &&
+        !any(abs(value_breaks) < tol, na.rm = TRUE)) {
+    message("ggcpb: the value axis reaches zero, but `value_breaks` (",
+            paste(signif(value_breaks, 4), collapse = ", "),
+            ") has no tick at zero. Add 0 to `value_breaks` to give zero ",
+            "a tick.")
+  }
+  invisible()
+}
+
+# The ticks of `value_limits`. Limits that run across zero get a tick at
+# zero and at both ends:
+# - an even split from end to end when it has zero, or else a step from
+#   zero that reaches both ends.
+# - otherwise, with `widen = TRUE`, the axis runs on to the next multiple of
+#   a round step past each end. `c(-2.5, 4)` gives -3 to 4.
+# - with `widen = FALSE` (value_crop) the ends stay and take a tick of their
+#   own, with the multiples of a round step in between. An inner tick
+#   closer than three quarters of a step to an end gives way.
+#   `c(-2.5, 4)` gives -2.5, -1, 0, ..., 4.
+# @noRd
+cpb_limit_ticks <- function(lim, widen = TRUE) {
+  even <- cpb_axis_ticks(lim[1], lim[2])$breaks
+  tol <- 1e-9 * diff(lim)
+  if (!(lim[1] < -tol && lim[2] > tol) || any(abs(even) < tol)) return(even)
+  decimals <- function(step) {
+    sum(abs(step * 10^(0:3) - round(step * 10^(0:3))) > 1e-9)
+  }
+  # a step from zero that reaches both ends, in 4 to 8 ticks
+  exact <- NULL
+  for (above in 1:7) {
+    step <- lim[2] / above
+    below <- -lim[1] / step
+    n <- round(below) + above + 1
+    if (abs(below - round(below)) > 1e-6 || n < 4 || n > 8) next
+    rank <- decimals(step) * 10 + abs(n - 6)
+    if (is.null(exact) || rank < exact$rank) {
+      exact <- list(rank = rank, ticks = (-round(below):above) * step)
+    }
+  }
+  if (!is.null(exact)) return(exact$ticks)
+  power <- 10^floor(log10(diff(lim)))
+  steps <- sort(unique(c(outer(c(1, 2, 2.5, 5), power * 10^(-2:0)))))
+  ticks <- lapply(steps, function(step) {
+    if (widen) {
+      seq(floor(lim[1] / step + 1e-9), ceiling(lim[2] / step - 1e-9)) * step
+    } else {
+      seq(ceiling(lim[1] / step - 1e-9), floor(lim[2] / step + 1e-9)) * step
+    }
+  })
+  n <- lengths(ticks)
+  ok <- which(n >= 4 & n <= 8)
+  if (!length(ok)) return(even)
+  dec <- vapply(steps, decimals, numeric(1))
+  if (widen) {
+    # the least widening, then the fewest decimals, then close to six ticks
+    past <- vapply(ticks, function(t) {
+      max(0, lim[1] - min(t)) + max(0, max(t) - lim[2])
+    }, numeric(1))
+    return(ticks[[ok[order(round(past[ok], 9), dec[ok], abs(n[ok] - 6))[1]]]])
+  }
+  # the fewest decimals, then close to six ticks, then the widest reach
+  reach <- vapply(ticks, function(t) diff(range(t)), numeric(1))
+  inner <- ticks[[ok[order(dec[ok], abs(n[ok] - 6), -reach[ok])[1]]]]
+  step <- diff(inner[1:2])
+  inner <- inner[inner - lim[1] > 0.75 * step - tol &
+                   lim[2] - inner > 0.75 * step - tol]
+  c(lim[1], inner, lim[2])
 }
 
 # value_crop = TRUE: `value_limits` is a hard window. The axis is exactly
@@ -1735,11 +1973,12 @@ cpb_crop_scale_args <- function(args, data_range, value_limits, value_breaks) {
     )
   }
   args$breaks <- if (is.null(value_breaks)) {
-    cpb_axis_ticks(lim[1], lim[2])$breaks
+    cpb_limit_ticks(lim, widen = FALSE)
   } else {
     value_breaks[value_breaks >= lim[1] - tol & value_breaks <= lim[2] + tol]
   }
   args$limits <- range(c(lim, data_range))
+  cpb_breaks_zero_message(value_breaks, lim)
   args$expand <- ggplot2::expansion(mult = c(0, 0))
   attr(args, "crop") <- TRUE
   args
@@ -2480,6 +2719,7 @@ cpb_col <- function(data, x, y, fill = NULL,
     sec <- cpb_add_sec_y(p, scale_args)
     p <- sec$p
     scale_args <- sec$scale_args
+    value_limits_visual <- range(c(value_limits_visual, scale_args$breaks))
   }
 
   # the line counts as one more series: it takes the next colour
@@ -2945,6 +3185,7 @@ cpb_area <- function(data, x, y, fill,
     sec <- cpb_add_sec_y(p, scale_args)
     p <- sec$p
     scale_args <- sec$scale_args
+    value_limits_visual <- range(c(value_limits_visual, scale_args$breaks))
   }
   if (length(scale_args)) {
     p <- p + do.call(ggplot2::scale_y_continuous, scale_args)
@@ -3221,10 +3462,22 @@ cpb_line <- function(data, x, y, colour = NULL,
                                  "sec_legend_label")
     prim_lab <- if (is.null(ylab)) rlang::as_label(y) else ylab
 
+    types <- cpb_per_series(sec_type, length(sec_list), "sec_type")
+    aligned <- cpb_sec_align(scale_args$breaks, unlist(sec_list), types,
+                             sec_limits, sec_at, sec_scale_auto)
+    col_at <- NULL
+    if (!is.null(aligned)) {
+      col_at <- aligned$sec_at
+      scale_args$breaks <- aligned$primary
+      scale_args$limits <- range(c(scale_args$limits, aligned$primary))
+      value_limits_visual <- range(c(value_limits_visual, aligned$primary))
+    }
     sec_map <- cpb_sec_map(
-      unlist(sec_list), primary_breaks = scale_args$breaks,
+      cpb_sec_fit_values(unlist(sec_list), types, sec_limits, sec_at),
+      primary_breaks = scale_args$breaks,
       sec_limits = sec_limits,
-      sec_at = sec_at, sec_scale_auto = sec_scale_auto
+      sec_at = if (is.null(col_at)) sec_at else col_at,
+      sec_scale_auto = sec_scale_auto
     )
     keep <- !duplicated(rlang::eval_tidy(x, data))
     # one data frame for each series on the second axis
@@ -3344,9 +3597,12 @@ cpb_line <- function(data, x, y, colour = NULL,
         } else {
           sec_colours[[i]]
         }
+        base <- cpb_sec_col_base(sec_map)
         p <- p + ggplot2::geom_col(
           data = sec_df, sec_aes,
           fill = fill_i, width = sec_col_width,
+          position = if (base == 0) "stack" else cpb_position_base(base),
+          key_glyph = cpb_sec_col_key(fill_i),
           show.legend = TRUE
         )
         # the columns are drawn first, so the lines run over them
@@ -4180,6 +4436,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     sec <- cpb_add_sec_y(p, scale_args)
     p <- sec$p
     scale_args <- sec$scale_args
+    value_limits_visual <- range(c(value_limits_visual, scale_args$breaks))
   }
 
   p <- cpb_apply_coord(
@@ -5065,6 +5322,7 @@ cpb_dot <- function(data, x, y, lower, upper,
     sec <- cpb_add_sec_y(p, scale_args)
     p <- sec$p
     scale_args <- sec$scale_args
+    value_limits_visual <- range(c(value_limits_visual, scale_args$breaks))
   }
 
   p <- cpb_apply_coord(
