@@ -136,7 +136,7 @@ param_ref_descriptions <- c(
   group_gap = "The space between the groups, in bar widths.",
   group_cat_gap = paste0(
     "The distance in rows between the categories inside a group. The first ",
-    "category stands 0.6 rows below its group name."
+    "category stands 0.7 rows below its group name."
   ),
   position = paste0(
     "How bars of one category are placed: next to each other ",

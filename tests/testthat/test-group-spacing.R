@@ -1,9 +1,9 @@
-test_that("a group heading stands 0.6 rows above its first category", {
+test_that("a group heading stands 0.7 rows above its first category", {
   pos <- cpb_group_heading_positions(c("a", "b", "c"), c("g", "g", "g"),
                                      gap = 0.3, cat_gap = 1.2)
   # positions descend from the top: the heading, then the categories
   expect_equal(pos$heading, c(TRUE, FALSE, FALSE, FALSE))
-  expect_equal(-diff(pos$pos), c(0.6, 1.2, 1.2))
+  expect_equal(-diff(pos$pos), c(0.7, 1.2, 1.2))
 })
 
 test_that("the gap between groups is group_gap on top of one row", {

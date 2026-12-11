@@ -151,7 +151,7 @@ cpb_group_labels_bottom_cm <- function(cats, size_pt = cpb_font_pt) {
 # reads from the top. The same category may stand in several groups, so
 # a row of data finds its slot by group and category together.
 # Distance in rows from a bold group heading to the first category below it.
-cpb_heading_step <- 0.6
+cpb_heading_step <- 0.7
 
 cpb_group_heading_positions <- function(cats, groups, gap = 0.3,
                                         cat_gap = 1.2) {
