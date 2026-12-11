@@ -53,6 +53,12 @@
 #'   detail does not have to be worked around by hand every time.
 #' @param orientation `"horizontal"` (default here) or `"vertical"`;
 #'   see [cpb_box()].
+#' @param facet_labels Whether the category labels of a faceted horizontal
+#'   plot stand once, at the left of every row of panels. `NULL` (default)
+#'   does that when every panel has the same categories and groups, and
+#'   leaves the labels in every panel otherwise. `TRUE` always shows them
+#'   once, so a category a panel lacks is an empty row. `FALSE` always shows
+#'   them in every panel.
 #' @param grid_colour Major gridline colour. `NULL` (default) is white
 #'   here (CPB legends show plain colour squares, not miniature
 #'   boxplots) to read against `panel_fill`'s light background instead
@@ -160,6 +166,7 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
                                  facet = NULL,
                                  facet_ncol = NULL,
                                  facet_scales = "fixed",
+                                 facet_labels = NULL,
                                  legend = getOption("ggcpb.legend", "bottom"),
                                  reverse_legend = FALSE,
                                  legend_ncol = NULL,
@@ -343,6 +350,12 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
     # second, conflicting facet_wrap() layer just to change one of its
     # own arguments
     p$facet$params$strip.position <- "top"
+    if (orientation == "horizontal") {
+      p <- cpb_facet_labels_once(
+        p, data, rlang::enquo(facet), rlang::enquo(x), rlang::enquo(group),
+        facet_ncol, facet_labels
+      )
+    }
     # One column's worth of panels (each still needing its own
     # category labels and, per box, a full whisker-to-whisker span) is
     # rarely legible split across a half page's 7.5 cm. save_cpb()
@@ -367,5 +380,43 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
   }
 
   ggplot2::set_last_plot(p)
+  p
+}
+
+# The category labels of a horizontal faceted plot stand once, at the left of
+# each row of panels. `once` is NULL for "when every panel has the same
+# categories and groups". The category labels are the y axis labels of the
+# facet and the bold group names are layers that are drawn in every panel
+# that has a row in their data, so those get the facet value of the panels at
+# the left of a row. Only a facet on one plain column is handled.
+# @noRd
+cpb_facet_labels_once <- function(p, data, facet, x, group, facet_ncol, once) {
+  vars <- names(p$facet$params$facets)
+  if (length(vars) != 1L || !vars %in% names(data)) return(p)
+  fvals <- data[[vars]]
+  panels <- if (is.factor(fvals)) levels(droplevels(fvals)) else {
+    sort(unique(as.character(fvals)))
+  }
+  if (is.null(once)) {
+    key <- paste(rlang::eval_tidy(x, data),
+                 if (rlang::quo_is_null(group)) "" else {
+                   rlang::eval_tidy(group, data)
+                 }, sep = "\r")
+    once <- length(unique(lapply(split(key, as.character(fvals)),
+                                 function(k) sort(unique(k))))) == 1L
+  }
+  if (!isTRUE(once) || length(panels) < 2L) return(p)
+  ncol <- ggplot2::wrap_dims(length(panels), ncol = facet_ncol)[2]
+  left <- panels[seq(1, length(panels), by = ncol)]
+  p$facet$params$axis_labels$y <- FALSE
+  for (i in seq_along(p$layers)) {
+    grob <- p$layers[[i]]$geom_params$grob
+    if (isTRUE(attr(grob, "cpb_heading"))) {
+      d <- data.frame(x = NA_real_, v = left)
+      names(d)[2] <- vars
+      if (is.factor(fvals)) d[[vars]] <- factor(d[[vars]], levels = levels(fvals))
+      p$layers[[i]]$data <- d
+    }
+  }
   p
 }

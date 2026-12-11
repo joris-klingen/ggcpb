@@ -61,6 +61,7 @@ param_ref_literal_examples <- c(
   value_limits     = "0;100",
   x_lim            = "2015;2025",
   x_acc            = "5",
+  facet_labels     = "FALSE",
   outline                  = "white",
   grid_colour              = "white",
   grid_linewidth           = "0.8",
@@ -258,6 +259,11 @@ param_ref_descriptions <- c(
   facet_scales = paste0(
     "Whether the panels share their axes (fixed) or each have their own ",
     "(free)."
+  ),
+  facet_labels = paste0(
+    "Blank shows the category labels once, at the left of each row of ",
+    "panels, when every panel has the same categories. TRUE always does, ",
+    "FALSE shows them in every panel."
   ),
   legend = "Where the legend is placed. none removes it.",
   zeroline = paste0(

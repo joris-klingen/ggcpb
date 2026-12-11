@@ -52,6 +52,7 @@ cpb_boxplot_extended(
   facet = NULL,
   facet_ncol = NULL,
   facet_scales = "fixed",
+  facet_labels = NULL,
   legend = getOption("ggcpb.legend", "bottom"),
   reverse_legend = FALSE,
   legend_ncol = NULL,
@@ -344,6 +345,13 @@ mini-figure with its own axes and axis labels.}
 \item{facet_scales}{Whether facet axis ranges are shared; passed to
 \code{\link[ggplot2:facet_wrap]{ggplot2::facet_wrap()}} (\code{"fixed"} default, or \code{"free"},
 \code{"free_x"}, \code{"free_y"}).}
+
+\item{facet_labels}{Whether the category labels of a faceted horizontal
+plot stand once, at the left of every row of panels. \code{NULL} (default)
+does that when every panel has the same categories and groups, and
+leaves the labels in every panel otherwise. \code{TRUE} always shows them
+once, so a category a panel lacks is an empty row. \code{FALSE} always shows
+them in every panel.}
 
 \item{legend}{Legend position, forwarded to \code{\link[=theme_cpb]{theme_cpb()}}.}
 

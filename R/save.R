@@ -152,10 +152,15 @@ cpb_scale_y_lab_gap <- function(plot, width_cm) {
     if (inherits(layer$geom, "GeomCustomAnn") && isTRUE(attr(grob, "cpb_heading"))) {
       grob$x <- grid::unit(0, "npc") - grid::unit(gap_cm, "cm")
       attr(grob, "cpb_heading") <- TRUE
-      plot$layers[[k]] <- ggplot2::annotation_custom(
+      new_layer <- ggplot2::annotation_custom(
         grob, xmin = layer$geom_params$xmin, xmax = layer$geom_params$xmax,
         ymin = layer$geom_params$ymin, ymax = layer$geom_params$ymax
       )
+      # a name that stands in some panels only keeps its data with the panels
+      if (is.data.frame(layer$data) && ncol(layer$data) > 1L) {
+        new_layer$data <- layer$data
+      }
+      plot$layers[[k]] <- new_layer
     }
   }
   plot + ggplot2::theme(
