@@ -328,20 +328,14 @@ param_ref_descriptions <- c(
   ),
   width = "The width of the bars or boxes, as a share of the space.",
   value_axis = "Whether the value axis is at the bottom or at the top.",
-  lower = paste0(
-    "The column with the lower bound of the interval. In fan the columns ",
-    "of the bands from the outer band in, such as p5;p20;p35."
-  ),
-  upper = paste0(
-    "The column with the upper bound of the interval. In fan the columns ",
-    "of the bands from the outer band in, such as p95;p80;p65."
-  ),
+  lower = "The column with the lower bound of the interval.",
+  upper = "The column with the upper bound of the interval.",
   line_label = paste0(
     "The name of the line in the legend. Blank uses the column name."
   ),
   band_labels = paste0(
     "The names of the bands in the legend, from the outer band in. Blank ",
-    "names each band after its columns."
+    "names the bands after their percentiles, in the language of the style."
   ),
   band_colours = paste0(
     "The colours of the bands, from the outer band in. Blank gives light ",
@@ -469,9 +463,6 @@ param_ref_default <- function(val) {
 }
 
 
-# Examples of the columns of fan, which take several columns
-param_ref_fan_examples <- c(lower = "p5;p20;p35", upper = "p95;p80;p65")
-
 # One row per plot type and parameter, with the columns plot_type, param,
 # kind, default, example and description.
 parameter_reference <- function() {
@@ -530,9 +521,6 @@ parameter_reference <- function() {
         default$text
       } else {
         unname(param_ref_literal_examples[nm])
-      }
-      if (pt == "fan" && nm %in% names(param_ref_fan_examples)) {
-        example <- param_ref_fan_examples[[nm]]
       }
       if (is.na(example)) example <- ""
 

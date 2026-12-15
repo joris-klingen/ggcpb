@@ -207,7 +207,7 @@ cpb_scatter(data = df, x = income, y = spending)
 # Histogram
 cpb_hist(data = df, x = duration)
 # Fan chart
-cpb_fan(data = df, x = year, y = value, lower = c(p5, p20), upper = c(p95, p80))
+cpb_fan(data = df, x = year, y = value)
 # Map
 cpb_map(data = df, region = code, value = share)
 ```
@@ -1003,11 +1003,11 @@ repro("cpb_hist", "hist", "code-hist")
 
 ## Fan chart
 
-A fan chart shows a forecast with its uncertainty. `lower` and `upper` take
-the bounds of the bands, from the widest band to the narrowest. In Excel the
-columns are separated by a semicolon, such as `p5;p20;p35`. The bands start in
-the last year of the realisation, where they are as wide as the line. In
-the data they are empty before that year.
+A fan chart shows a forecast with its uncertainty. The bands come from the
+columns `p5` and `p95`, `p20` and `p80`, and `p35` and `p65` of the dataset.
+A band needs both of its columns, and a band without either column is left
+out. The bands start in the last year of the realisation, where they are as
+wide as the line. In the data they are empty before that year.
 
 ```{r data-fan}
 inflatie <- tibble(
@@ -1026,9 +1026,6 @@ inflatie <- tibble(
 
 ```{r fan}
 cpb_fan(inflatie, x = jaar, y = inflatie,
-        lower = c(p5, p20, p35), upper = c(p95, p80, p65),
-        band_labels = c("5-95ste percentiel", "20-80ste percentiel",
-                        "35-65ste percentiel"),
         title = "Inflatie", ylab = "mutatie in %")
 ```
 
@@ -1038,8 +1035,6 @@ cpb_fan(inflatie, x = jaar, y = inflatie,
 
 ```{r par-fan}
 ptab(plot_type = "fan", title = "Inflatie", x = "jaar", y = "inflatie",
-     lower = "p5;p20;p35", upper = "p95;p80;p65",
-     band_labels = "5-95ste percentiel;20-80ste percentiel;35-65ste percentiel",
      ylab = "mutatie in %")
 ```
 

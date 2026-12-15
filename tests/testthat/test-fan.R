@@ -27,8 +27,7 @@ layer_of <- function(p, geom) {
 
 test_that("cpb_fan draws the bands from light to dark and the line on top", {
   d <- local_fan_data()
-  p <- cpb_fan(d, x = jaar, y = inflatie, lower = c(p5, p20, p35),
-               upper = c(p95, p80, p65))
+  p <- cpb_fan(d, x = jaar, y = inflatie)
   geoms <- vapply(p$layers, function(l) class(l$geom)[1], character(1))
   expect_lt(which(geoms == "GeomRibbon"), which(geoms == "GeomLine"))
   ribbon <- layer_of(p, "GeomRibbon")
@@ -43,12 +42,11 @@ test_that("cpb_fan draws the bands from light to dark and the line on top", {
 
 test_that("cpb_fan names the line and the bands in the legend", {
   d <- local_fan_data()
-  p <- cpb_fan(d, x = jaar, y = inflatie, lower = c(p5, p20, p35),
-               upper = c(p95, p80, p65))
-  expect_equal(breaks_of(p, "fill"), c("p5-p95", "p20-p80", "p35-p65"))
-  p <- cpb_fan(d, x = jaar, y = inflatie, lower = c("p5", "p20"),
-               upper = c("p95", "p80"), line_label = "hicp",
-               band_labels = c("5-95", "20-80"))
+  p <- cpb_fan(d, x = jaar, y = inflatie)
+  expect_equal(breaks_of(p, "fill"), c("5-95ste percentiel", "20-80ste percentiel",
+                                       "35-65ste percentiel"))
+  p <- cpb_fan(d[setdiff(names(d), c("p35", "p65"))], x = jaar, y = inflatie,
+               line_label = "hicp", band_labels = c("5-95", "20-80"))
   expect_equal(breaks_of(p, "fill"), c("5-95", "20-80"))
   expect_equal(breaks_of(p, "colour"), "hicp")
   expect_equal(attr(p, "cpb_legend_grid")$nrow, 2)
@@ -56,33 +54,63 @@ test_that("cpb_fan names the line and the bands in the legend", {
 
 test_that("the value axis of cpb_fan covers the bands", {
   d <- local_fan_data()
-  p <- cpb_fan(d, x = jaar, y = inflatie, lower = p5, upper = p95)
+  p <- cpb_fan(d, x = jaar, y = inflatie)
   pp <- ggplot2::ggplot_build(p)$layout$panel_params[[1]]
   expect_gte(max(pp$y.range), 13)
 })
 
-test_that("cpb_fan checks its bands", {
+test_that("cpb_fan takes the bands that the data holds", {
+  d <- local_fan_data()
+  fill_of <- function(p) unique(layer_of(p, "GeomRibbon")$fill)
+  dark <- unname(cpb_colors_extended[c("anakiwa", "cerulean", "endeavour")])
+  # without the outer band the two inner bands remain
+  p <- cpb_fan(d[setdiff(names(d), c("p5", "p95"))], x = jaar, y = inflatie)
+  expect_equal(breaks_of(p, "fill"), c("20-80ste percentiel", "35-65ste percentiel"))
+  expect_equal(fill_of(p), dark[2:3])
+  # one band is the darkest blue
+  p <- cpb_fan(d[c("jaar", "inflatie", "p20", "p80")], x = jaar, y = inflatie)
+  expect_equal(breaks_of(p, "fill"), "20-80ste percentiel")
+  expect_equal(fill_of(p), dark[3])
+  # a band with one of its columns is an error that names both columns
+  expect_error(
+    cpb_fan(d[setdiff(names(d), "p80")], x = jaar, y = inflatie),
+    "has the column `p20` and lacks `p80`"
+  )
+  expect_error(
+    cpb_fan(d[setdiff(names(d), "p5")], x = jaar, y = inflatie),
+    "has the column `p95` and lacks `p5`"
+  )
+  # no band at all
+  expect_error(
+    cpb_fan(d[c("jaar", "inflatie")], x = jaar, y = inflatie),
+    "at least one band"
+  )
+})
+
+test_that("the default names of the bands follow the style", {
+  d <- local_fan_data()
+  p <- cpb_fan(d, x = jaar, y = inflatie, style = "english")
+  expect_equal(breaks_of(p, "fill"),
+               c("5-95th percentile", "20-80th percentile",
+                 "35-65th percentile"))
+  p <- cpb_fan(d, x = jaar, y = inflatie, style = "english",
+               band_labels = c("a", "b", "c"))
+  expect_equal(breaks_of(p, "fill"), c("a", "b", "c"))
+})
+
+test_that("cpb_fan checks its labels and colours", {
   d <- local_fan_data()
   expect_error(
-    cpb_fan(d, x = jaar, y = inflatie, lower = c(p5, p20), upper = p95),
-    "same number of columns"
-  )
-  expect_error(
-    cpb_fan(d, x = jaar, y = inflatie, lower = c(p5, p20), upper = c(p95, p80),
-            band_labels = "one"),
+    cpb_fan(d, x = jaar, y = inflatie, band_labels = "one"),
     "one name per band"
   )
-  d$p1 <- d$p5
-  d$p99 <- d$p95
   expect_error(
-    cpb_fan(d, x = jaar, y = inflatie, lower = c(p1, p5, p20, p35),
-            upper = c(p99, p95, p80, p65)),
-    "needs `band_colours`"
+    cpb_fan(d, x = jaar, y = inflatie, band_colours = c("grey90", "grey50")),
+    "one colour per band"
   )
   expect_no_error(
-    cpb_fan(d, x = jaar, y = inflatie, lower = c(p1, p5, p20, p35),
-            upper = c(p99, p95, p80, p65),
-            band_colours = c("grey90", "grey70", "grey50", "grey30"))
+    cpb_fan(d, x = jaar, y = inflatie,
+            band_colours = c("grey90", "grey60", "grey30"))
   )
 })
 
@@ -93,7 +121,6 @@ test_that("a fan chart can be built from params.csv", {
                    row.names = FALSE, na = "")
   writeLines(c(
     "plot_type,fan", "data,fan", "x,jaar", "y,inflatie",
-    "lower,p5;p20;p35", "upper,p95;p80;p65",
     "band_labels,5-95;20-80;35-65"
   ), file.path(dir, "params.csv"))
   p <- suppressMessages(figures_from_csv(file.path(dir, "params.csv")))
@@ -108,16 +135,12 @@ test_that("a fan chart can be built from params.csv", {
   expect_equal(last$ymax, unlist(d[nrow(d), c("p95", "p80", "p65")]),
                ignore_attr = TRUE)
   writeLines(c(
-    "plot_type,fan", "data,fan", "x,jaar", "y,inflatie",
-    "lower,p5;p2", "upper,p95;p80"
+    "plot_type,fan", "data,fan", "x,jaar", "y,inflatie"
   ), file.path(dir, "params.csv"))
-  # the only figure is skipped, so the import stops and names the reason
-  expect_error(
-    suppressWarnings(suppressMessages(
-      figures_from_csv(file.path(dir, "params.csv"))
-    )),
-    "`lower = \"p2\"` is not a column"
-  )
+  # the labels of the bands are the names of their columns
+  p <- suppressMessages(figures_from_csv(file.path(dir, "params.csv")))
+  expect_equal(breaks_of(p, "fill"), c("5-95ste percentiel", "20-80ste percentiel",
+                                       "35-65ste percentiel"))
 })
 
 test_that("cpb_fan takes a legend title, a number of columns and a facet expression", {
@@ -128,8 +151,7 @@ test_that("cpb_fan takes a legend title, a number of columns and a facet express
     cpb_legend_items(g$grobs[[which(g$layout$name == "guide-box-bottom")]])
   }
   mk <- function(...) {
-    cpb_fan(d, x = jaar, y = inflatie, lower = c(p5, p20, p35),
-            upper = c(p95, p80, p65), ...)
+    cpb_fan(d, x = jaar, y = inflatie, ...)
   }
   expect_equal(attr(items(mk(legend_title = "Legenda")), "title")$label,
                "Legenda")
@@ -151,18 +173,16 @@ test_that("cpb_fan takes a legend title, a number of columns and a facet express
 
 test_that("cpb_fan stops for bands that are not nested or have the same name", {
   d <- local_fan_data()
+  wide <- d
+  wide$p35 <- wide$p5 - 1
+  expect_error(cpb_fan(wide, x = jaar, y = inflatie), "not nested")
+  swapped <- d
+  swapped$p5 <- d$p95
+  swapped$p95 <- d$p5
+  expect_error(cpb_fan(swapped, x = jaar, y = inflatie),
+               "lower bound lies above")
   expect_error(
-    cpb_fan(d, x = jaar, y = inflatie, lower = c(p35, p20, p5),
-            upper = c(p65, p80, p95)),
-    "not nested"
-  )
-  expect_error(
-    cpb_fan(d, x = jaar, y = inflatie, lower = p95, upper = p5),
-    "lower bound lies above"
-  )
-  expect_error(
-    cpb_fan(d, x = jaar, y = inflatie, lower = c(p5, p20),
-            upper = c(p95, p80), band_labels = c("a", "a")),
+    cpb_fan(d, x = jaar, y = inflatie, band_labels = c("a", "a", "b")),
     "different name"
   )
 })
@@ -171,19 +191,18 @@ test_that("cpb_fan leaves a gap where a band has no value", {
   d <- local_fan_data()
   d$p5[5] <- NA
   d$p95[5] <- NA
-  p <- cpb_fan(d, x = jaar, y = inflatie, lower = p5, upper = p95)
+  p <- cpb_fan(d, x = jaar, y = inflatie)
   ribbon <- ggplot2::ggplot_build(p)$data[[
     which(vapply(p$layers, function(l) inherits(l$geom, "GeomRibbon"),
                  logical(1)))[1]]]
   # the missing year stays in the data, so the ribbon breaks there
   expect_true(anyNA(ribbon$ymin))
-  expect_equal(nrow(ribbon), nrow(d))
+  expect_equal(nrow(ribbon), 3 * nrow(d))
 })
 
 test_that("a number as line_label is a name", {
   d <- local_fan_data()
-  p <- cpb_fan(d, x = jaar, y = inflatie, lower = p5, upper = p95,
-               line_label = 2024)
+  p <- cpb_fan(d, x = jaar, y = inflatie, line_label = 2024)
   expect_no_error(ggplot2::ggplot_build(p))
   expect_equal(layer_of(p, "GeomLine")$colour[1],
                unname(cpb_colors_extended[["rose"]]))

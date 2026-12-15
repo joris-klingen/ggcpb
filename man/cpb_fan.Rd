@@ -8,8 +8,6 @@ cpb_fan(
   data,
   x,
   y,
-  lower,
-  upper,
   line_label = NULL,
   band_labels = NULL,
   line_colour = NULL,
@@ -55,25 +53,22 @@ cpb_fan(
 
 \item{y}{Column with the line (tidy eval).}
 
-\item{lower, upper}{Columns with the lower and upper bounds of the bands
-(tidy eval), from the outer band to the inner one, such as
-\code{lower = c(p5, p20, p35)} and \code{upper = c(p95, p80, p65)}. Both take the
-same number of columns. In \code{params.csv} write \verb{p5;p20;p35}.}
-
 \item{line_label}{Name of the line in the legend. \code{NULL} (default) uses
 the name of the \code{y} column.}
 
 \item{band_labels}{Names of the bands in the legend, from the outer band
-in. \code{NULL} (default) names each band after its columns, such as
-\code{"p5-p95"}.}
+in, one per band that \code{data} holds. \code{NULL} (default) names the bands
+\code{"5-95ste percentiel"}, \code{"20-80ste percentiel"} and
+\code{"35-65ste percentiel"}, or \code{"5-95th percentile"} and so on with
+\code{style = "english"}.}
 
 \item{line_colour}{Colour of the line. \code{NULL} (default) is magenta
 (\code{cpb_cols("rose")}).}
 
-\item{band_colours}{Colours of the bands, from the outer band in. \code{NULL}
-(default) takes light blue \code{"#87d2ff"}, blue \code{"#00aeef"} and dark blue
-\code{"#005faf"}, as many as there are bands. More than three bands need
-colours of your own.}
+\item{band_colours}{Colours of the bands, from the outer band in, one per
+band that \code{data} holds. \code{NULL} (default) takes light blue \code{"#87d2ff"},
+blue \code{"#00aeef"} and dark blue \code{"#005faf"}, where the inner band is
+always dark blue.}
 
 \item{linewidth}{Line width. The default is \code{0.55}.}
 
@@ -226,15 +221,20 @@ A \code{ggplot} object.
 }
 \description{
 Draws one line, such as a forecast, with bands of uncertainty around it,
-such as the 5-95th, 20-80th and 35-65th percentiles. The bands grow darker
+the 5-95th, 20-80th and 35-65th percentiles. The bands grow darker
 towards the middle: light blue, blue and dark blue. The line is magenta and
 lies on top. The legend lists the line first and then the bands, from the
 outer band in.
 }
 \details{
-The data has one row per \code{x}. Before the forecast the band columns are
-empty (\code{NA}), and in the last year of the realisation they equal the line,
-so the bands open from that point.
+The data has one row per \code{x}. The bands come from the columns of \code{data}
+named \code{p5} and \code{p95} (band 5-95), \code{p20} and \code{p80} (band 20-80), and \code{p35}
+and \code{p65} (band 35-65). Every band needs both of its columns. A band
+without either column is left out, and at least one band is required.
+With fewer than three bands the inner band keeps the darkest colour.
+Before the forecast the band columns are empty (\code{NA}), and in the last
+year of the realisation they equal the line, so the bands open from that
+point.
 }
 \examples{
 raming <- data.frame(
@@ -248,7 +248,6 @@ raming <- data.frame(
   p95 = c(NA, NA, NA, NA, NA, 4.1, 4.8, 5.2, 4.8, 4.6)
 )
 cpb_fan(raming, x = jaar, y = inflatie,
-        lower = c(p5, p20, p35), upper = c(p95, p80, p65),
         band_labels = c("5-95ste percentiel", "20-80ste percentiel",
                         "35-65ste percentiel"),
         title = "Inflatie", ylab = "mutatie in \%")

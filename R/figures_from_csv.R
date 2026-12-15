@@ -21,13 +21,12 @@ cpb_import_col_args <- list(
   map     = c("region", "value"),
   boxplot_extended = c("x", "p5", "p25", "p50", "p75", "p95", "mean",
                        "fill", "group", "facet", "sec_y"),
-  fan     = c("x", "y", "lower", "upper", "facet")
+  fan     = c("x", "y", "facet")
 )
 
 # The column arguments that take several columns, with a semicolon between
-# the column names in a CSV: the series of sec_y and extra_y, and the bands
-# of a fan chart
-cpb_import_multi_col_args <- c("sec_y", "extra_y", "lower", "upper")
+# the column names in a CSV: the series of sec_y and extra_y
+cpb_import_multi_col_args <- c("sec_y", "extra_y")
 
 # Parameters read by the import itself, not passed to the wrapper: the
 # ones that say how a figure is saved, and the classes of `cut`.
@@ -389,8 +388,8 @@ cpb_import_build_one <- function(params, data_df, extra_params) {
   for (nm in intersect(names(params), valid_args)) {
     val <- params[[nm]]
     if (nm %in% col_args) {
-      # sec_y, extra_y, lower and upper take several columns, with a
-      # semicolon between them
+      # sec_y and extra_y take several columns, with a semicolon between
+      # them
       cols <- if (nm %in% cpb_import_multi_col_args) {
         trimws(strsplit(val, ";", fixed = TRUE)[[1]])
       } else {

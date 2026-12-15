@@ -5,26 +5,60 @@
 
 # The colours of the bands, from the outer band to the inner one, and of the
 # line, by their names in cpb_colors_extended. A fan with fewer bands takes
-# the first colours.
+# the last colours, so the inner band is always the darkest.
 cpb_fan_band_colours <- c("anakiwa", "cerulean", "endeavour")
 cpb_fan_line_colour <- "rose"
 
-# The columns of `lower` or `upper` as a list of quosures. The argument takes
-# one column or several, as c(p5, p20, p35) or c("p5", "p20", "p35").
+# The bands, from the outer band to the inner one, with the columns of
+# `data` that hold their bounds.
+cpb_fan_bands <- data.frame(
+  lower = c("p5", "p20", "p35"),
+  upper = c("p95", "p80", "p65"),
+  stringsAsFactors = FALSE
+)
+
+# The bands that `data` holds, as the rows of cpb_fan_bands. A band needs
+# both of its columns. Bands without either column are left out, and at
+# least one band is required.
 # @noRd
-cpb_fan_columns <- function(q) {
-  expr <- rlang::quo_get_expr(q)
-  exprs <- if (rlang::is_call(expr, "c")) rlang::call_args(expr) else list(expr)
-  lapply(unname(exprs), function(e) {
-    if (is.character(e)) e <- rlang::sym(e)
-    rlang::new_quosure(e, rlang::quo_get_env(q))
-  })
+cpb_fan_select <- function(data) {
+  has_lower <- cpb_fan_bands$lower %in% names(data)
+  has_upper <- cpb_fan_bands$upper %in% names(data)
+  half <- xor(has_lower, has_upper)
+  if (any(half)) {
+    i <- which(half)[1]
+    present <- if (has_lower[i]) cpb_fan_bands$lower[i] else
+      cpb_fan_bands$upper[i]
+    missing <- if (has_lower[i]) cpb_fan_bands$upper[i] else
+      cpb_fan_bands$lower[i]
+    stop("`data` has the column `", present, "` and lacks `", missing,
+         "`. A band needs both columns.", call. = FALSE)
+  }
+  keep <- has_lower & has_upper
+  if (!any(keep)) {
+    stop("`data` needs the columns of at least one band: ",
+         paste0("`", cpb_fan_bands$lower, "` and `", cpb_fan_bands$upper, "`",
+                collapse = ", "), ".", call. = FALSE)
+  }
+  cpb_fan_bands[keep, , drop = FALSE]
 }
 
-# Stops when the bands are not nested: from the first band in `lower` and
-# `upper` to the last, the bounds must come closer together at every x, and
-# a lower bound lies below its upper bound. Rows with a missing bound are
-# skipped.
+# The legend names of the bands in the language of the style, such as
+# "5-95ste percentiel" or "5-95th percentile". The numbers come from the
+# column names p5 and p95.
+# @noRd
+cpb_fan_default_labels <- function(lower, upper, style) {
+  range <- paste0(sub("^p", "", lower), "-", sub("^p", "", upper))
+  if (style == "english") {
+    paste0(range, "th percentile")
+  } else {
+    paste0(range, "ste percentiel")
+  }
+}
+
+# Stops when the bands are not nested: from the first band to the last, the
+# bounds must come closer together at every x, and a lower bound lies below
+# its upper bound. Rows with a missing bound are skipped.
 # @noRd
 cpb_fan_check_nested <- function(lower, upper, labels) {
   for (i in seq_along(lower)) {
@@ -35,8 +69,8 @@ cpb_fan_check_nested <- function(lower, upper, labels) {
     if (i > 1 && (any(lower[[i - 1]] > lower[[i]], na.rm = TRUE) ||
                     any(upper[[i - 1]] < upper[[i]], na.rm = TRUE))) {
       stop("The bands are not nested: band `", labels[i], "` is wider than ",
-           "band `", labels[i - 1], "`. Give `lower` and `upper` from the ",
-           "widest band to the narrowest.", call. = FALSE)
+           "band `", labels[i - 1], "`. Check the percentile columns.",
+           call. = FALSE)
     }
   }
   invisible(TRUE)
@@ -45,33 +79,36 @@ cpb_fan_check_nested <- function(lower, upper, labels) {
 #' A CPB-styled fan chart
 #'
 #' Draws one line, such as a forecast, with bands of uncertainty around it,
-#' such as the 5-95th, 20-80th and 35-65th percentiles. The bands grow darker
+#' the 5-95th, 20-80th and 35-65th percentiles. The bands grow darker
 #' towards the middle: light blue, blue and dark blue. The line is magenta and
 #' lies on top. The legend lists the line first and then the bands, from the
 #' outer band in.
 #'
-#' The data has one row per `x`. Before the forecast the band columns are
-#' empty (`NA`), and in the last year of the realisation they equal the line,
-#' so the bands open from that point.
+#' The data has one row per `x`. The bands come from the columns of `data`
+#' named `p5` and `p95` (band 5-95), `p20` and `p80` (band 20-80), and `p35`
+#' and `p65` (band 35-65). Every band needs both of its columns. A band
+#' without either column is left out, and at least one band is required.
+#' With fewer than three bands the inner band keeps the darkest colour.
+#' Before the forecast the band columns are empty (`NA`), and in the last
+#' year of the realisation they equal the line, so the bands open from that
+#' point.
 #'
 #' @param data A data.frame with one row per `x`.
 #' @param x Column with the years or dates (tidy eval).
 #' @param y Column with the line (tidy eval).
-#' @param lower,upper Columns with the lower and upper bounds of the bands
-#'   (tidy eval), from the outer band to the inner one, such as
-#'   `lower = c(p5, p20, p35)` and `upper = c(p95, p80, p65)`. Both take the
-#'   same number of columns. In `params.csv` write `p5;p20;p35`.
 #' @param line_label Name of the line in the legend. `NULL` (default) uses
 #'   the name of the `y` column.
 #' @param band_labels Names of the bands in the legend, from the outer band
-#'   in. `NULL` (default) names each band after its columns, such as
-#'   `"p5-p95"`.
+#'   in, one per band that `data` holds. `NULL` (default) names the bands
+#'   `"5-95ste percentiel"`, `"20-80ste percentiel"` and
+#'   `"35-65ste percentiel"`, or `"5-95th percentile"` and so on with
+#'   `style = "english"`.
 #' @param line_colour Colour of the line. `NULL` (default) is magenta
 #'   (`cpb_cols("rose")`).
-#' @param band_colours Colours of the bands, from the outer band in. `NULL`
-#'   (default) takes light blue `"#87d2ff"`, blue `"#00aeef"` and dark blue
-#'   `"#005faf"`, as many as there are bands. More than three bands need
-#'   colours of your own.
+#' @param band_colours Colours of the bands, from the outer band in, one per
+#'   band that `data` holds. `NULL` (default) takes light blue `"#87d2ff"`,
+#'   blue `"#00aeef"` and dark blue `"#005faf"`, where the inner band is
+#'   always dark blue.
 #' @param linewidth Line width. The default is `0.55`.
 #' @param legend_nrow,legend_ncol Number of rows or columns of the legend.
 #'   Without either, the legend has 2 rows, so a line with three bands fills
@@ -94,12 +131,11 @@ cpb_fan_check_nested <- function(lower, upper, labels) {
 #'   p95 = c(NA, NA, NA, NA, NA, 4.1, 4.8, 5.2, 4.8, 4.6)
 #' )
 #' cpb_fan(raming, x = jaar, y = inflatie,
-#'         lower = c(p5, p20, p35), upper = c(p95, p80, p65),
 #'         band_labels = c("5-95ste percentiel", "20-80ste percentiel",
 #'                         "35-65ste percentiel"),
 #'         title = "Inflatie", ylab = "mutatie in %")
 #' @export
-cpb_fan <- function(data, x, y, lower, upper,
+cpb_fan <- function(data, x, y,
                     line_label = NULL,
                     band_labels = NULL,
                     line_colour = NULL,
@@ -140,21 +176,17 @@ cpb_fan <- function(data, x, y, lower, upper,
   x <- rlang::enquo(x)
   y <- rlang::enquo(y)
   facet <- rlang::enquo(facet)
-  lower <- cpb_fan_columns(rlang::enquo(lower))
-  upper <- cpb_fan_columns(rlang::enquo(upper))
-  if (length(lower) != length(upper)) {
-    stop("`lower` and `upper` need the same number of columns, one pair per ",
-         "band (", length(lower), " and ", length(upper), " now).",
-         call. = FALSE)
-  }
+  data <- as.data.frame(data)
+  bands_in_data <- cpb_fan_select(data)
+  lower <- bands_in_data$lower
+  upper <- bands_in_data$upper
   n_bands <- length(lower)
   # a legend of the line and three bands fills two rows, unless the number of
   # rows or columns is set
   if (is.null(legend_nrow) && is.null(legend_ncol)) legend_nrow <- 2
 
   if (is.null(band_labels)) {
-    band_labels <- paste0(vapply(lower, rlang::as_label, character(1)), "-",
-                          vapply(upper, rlang::as_label, character(1)))
+    band_labels <- cpb_fan_default_labels(lower, upper, style)
   }
   band_labels <- as.character(band_labels)
   if (anyDuplicated(band_labels)) {
@@ -165,12 +197,8 @@ cpb_fan <- function(data, x, y, lower, upper,
          call. = FALSE)
   }
   if (is.null(band_colours)) {
-    if (n_bands > length(cpb_fan_band_colours)) {
-      stop("A fan with more than ", length(cpb_fan_band_colours), " bands ",
-           "needs `band_colours`, one colour per band.", call. = FALSE)
-    }
     band_colours <- unname(
-      cpb_colors_extended[cpb_fan_band_colours[seq_len(n_bands)]]
+      cpb_colors_extended[utils::tail(cpb_fan_band_colours, n_bands)]
     )
   }
   if (length(band_colours) != n_bands) {
@@ -183,13 +211,12 @@ cpb_fan <- function(data, x, y, lower, upper,
   line_label <- if (is.null(line_label)) rlang::as_label(y) else
     as.character(line_label)
 
-  data <- as.data.frame(data)
   xvals <- rlang::eval_tidy(x, data)
   yvals <- rlang::eval_tidy(y, data)
   # one row per band and x, with the band as a factor from the outer band in,
   # so the inner bands are drawn on top of the outer ones
-  lower_vals <- lapply(lower, rlang::eval_tidy, data = data)
-  upper_vals <- lapply(upper, rlang::eval_tidy, data = data)
+  lower_vals <- lapply(lower, function(nm) data[[nm]])
+  upper_vals <- lapply(upper, function(nm) data[[nm]])
   cpb_fan_check_nested(lower_vals, upper_vals, band_labels)
   # each band keeps the columns of `data`, so a facet given as an expression
   # is evaluated on it as in the other wrappers
