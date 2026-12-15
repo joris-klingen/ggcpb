@@ -570,7 +570,7 @@ More box plot styles are in the [extended vignette](extended.html).
 
 The extended boxplot takes `group` too. The categories stand under bold group
 names. The figure is saved on the full page width, so a long list of
-categories fits. This one has 15 categories and is saved with `height = 16`.
+categories fits. This one has 15 categories and is saved with `height = 17`.
 More box plot styles are in the [extended vignette](extended.html).
 
 ```{r data-box-extended-grouped}
@@ -593,7 +593,7 @@ ink2 <- tibble(
          p95 = p75 + 0.15 + 0.06 * sin(seq_along(p50) * 1.3 + 2))
 ```
 
-```{r box-extended-grouped, fig.width = 15.5 / 2.54, fig.height = 16 / 2.54}
+```{r box-extended-grouped, fig.width = 15.5 / 2.54, fig.height = 17 / 2.54}
 cpb_boxplot_extended(ink2, x = cat, group = grp,
                      p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
                      title = "Koopkracht naar inkomensgroep en -bron",
@@ -609,7 +609,7 @@ ptab(plot_type = "boxplot_extended",
      title = "Koopkracht naar inkomensgroep en -bron",
      x = "cat", group = "grp", p5 = "p5", p25 = "p25", p50 = "p50",
      p75 = "p75", p95 = "p95", ylab = "% koopkrachtmutatie",
-     page = "full", height = 16)
+     page = "full", height = 17)
 ```
 
 :::

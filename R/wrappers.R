@@ -4355,14 +4355,14 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
       # The labels are offset along the category axis: the median value
       # beyond the end of the median line, the quartile values (modern)
       # beside the box. The gap between a label and the line or the box is
-      # 0.06 cm in a vertical chart and 0.02 cm in a horizontal one, where
+      # 0.06 cm in a vertical chart and 0.04 cm in a horizontal one, where
       # the labels of two boxes stand above each other. It is the same on any
       # number of categories, so it is worked out in category units from the
       # length of the axis.
       cat_pos <- if (has_group) slots$pos else
         seq_along(unique(rlang::eval_tidy(x, data)))
       n_units <- diff(range(cat_pos)) + 1.2
-      lab_gap <- cpb_cat_cm_to_units(if (orientation == "vertical") 0.06 else 0.02,
+      lab_gap <- cpb_cat_cm_to_units(if (orientation == "vertical") 0.06 else 0.04,
                                      n_units, orientation)
       med_end <- width * (0.5 + sty$med_ext) + lab_gap
       vertical <- orientation == "vertical"
@@ -4406,7 +4406,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
         q_pt = sty$q_lab_size * ggplot2::.pt,
         med_bold = identical(sty$med_lab_face, "bold"),
         width = width, med_line = width * (0.5 + sty$med_ext),
-        gap_cm = if (orientation == "vertical") 0.06 else 0.02,
+        gap_cm = if (orientation == "vertical") 0.06 else 0.04,
         n_units = n_units,
         n_boxes = if (has_group) sum(!slots$heading) else length(cat_pos),
         orientation = orientation
