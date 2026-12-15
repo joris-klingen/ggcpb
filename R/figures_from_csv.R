@@ -20,11 +20,12 @@ cpb_import_col_args <- list(
   donut   = c("fill", "y", "label"),
   map     = c("region", "value"),
   boxplot_extended = c("x", "p5", "p25", "p50", "p75", "p95", "mean",
-                       "fill", "group", "facet", "sec_y")
+                       "fill", "group", "facet", "sec_y"),
+  fan     = c("x", "y", "facet")
 )
 
 # The column arguments that take several columns, with a semicolon between
-# the column names in a CSV
+# the column names in a CSV: the series of sec_y and extra_y
 cpb_import_multi_col_args <- c("sec_y", "extra_y")
 
 # Parameters read by the import itself, not passed to the wrapper: the
@@ -387,7 +388,8 @@ cpb_import_build_one <- function(params, data_df, extra_params) {
   for (nm in intersect(names(params), valid_args)) {
     val <- params[[nm]]
     if (nm %in% col_args) {
-      # sec_y and extra_y take several columns, with a semicolon between them
+      # sec_y and extra_y take several columns, with a semicolon between
+      # them
       cols <- if (nm %in% cpb_import_multi_col_args) {
         trimws(strsplit(val, ";", fixed = TRUE)[[1]])
       } else {
@@ -590,8 +592,8 @@ cpb_import_write_log <- function(params_csv, data_dir, entries,
 #'
 #' `params_csv` needs a `plot_type` field naming the wrapper to use
 #' (`"col"`, `"area"`, `"line"`, `"box"`, `"boxplot_extended"`, `"dot"`,
-#' `"scatter"`, `"hist"`, `"donut"` or `"map"` -- i.e. the `cpb_*()` name
-#' without the prefix), plus whichever
+#' `"scatter"`, `"hist"`, `"donut"`, `"map"` or `"fan"` -- i.e. the
+#' `cpb_*()` name without the prefix), plus whichever
 #' of that wrapper's own arguments the figure needs. Column-referencing
 #' arguments (`x`, `y`, `fill`, `colour`, `p5`..`p95`, `sec_y`, ...) take
 #' a column name from the dataset; everything else (`title`, `ylab`,

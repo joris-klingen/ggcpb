@@ -93,7 +93,11 @@ param_ref_literal_examples <- c(
   x_lim_follow_data = "TRUE",
   panel_size       = "1.8",
   zero_indicator   = "TRUE",
-  ylab_position    = "left"
+  ylab_position    = "left",
+  line_label       = "inflatie",
+  band_labels      = paste("5-95ste percentiel", "20-80ste percentiel",
+                           "35-65ste percentiel", sep = ";"),
+  band_colours     = "#87d2ff;#00aeef;#005faf"
 )
 
 # A short description per parameter, in plain language. Every parameter of
@@ -299,8 +303,8 @@ param_ref_descriptions <- c(
   ),
   colour = "The column that gives lines or points their colour.",
   line_colour = paste0(
-    "One colour for the whole line. It is used when `colour` is not ",
-    "set."
+    "One colour for the whole line. In line it is used when `colour` is ",
+    "not set."
   ),
 
 
@@ -326,6 +330,17 @@ param_ref_descriptions <- c(
   value_axis = "Whether the value axis is at the bottom or at the top.",
   lower = "The column with the lower bound of the interval.",
   upper = "The column with the upper bound of the interval.",
+  line_label = paste0(
+    "The name of the line in the legend. Blank uses the column name."
+  ),
+  band_labels = paste0(
+    "The names of the bands in the legend, from the outer band in. Blank ",
+    "names the bands after their percentiles, in the language of the style."
+  ),
+  band_colours = paste0(
+    "The colours of the bands, from the outer band in. Blank gives light ",
+    "blue, blue and dark blue."
+  ),
   symbol_colour = "The colour of the dots.",
   cap_width = "The width of the end caps of the interval.",
   x_labels = paste0(
@@ -468,6 +483,13 @@ parameter_reference <- function() {
     for (nm in names(f)) {
       if (nm == "...") next
       if (nm == "data") {
+        # The classes of `cut` need a fill, colour or value column, which a
+        # fan chart has not
+        import_pt <- if (pt == "fan") {
+          import_rows[!import_rows$param %in% c("cut", "cut_labels"), ]
+        } else {
+          import_rows
+        }
         # In a CSV `data` holds the dataset file name(s) in the data folder,
         # so it takes a value here
         rows[[length(rows) + 1]] <- data.frame(
@@ -477,10 +499,10 @@ parameter_reference <- function() {
           stringsAsFactors = FALSE
         )
         rows[[length(rows) + 1]] <- data.frame(
-          plot_type = pt, import_rows[, "param", drop = FALSE],
-          kind = "literal", import_rows[, c("default", "example")],
+          plot_type = pt, import_pt[, "param", drop = FALSE],
+          kind = "literal", import_pt[, c("default", "example")],
           description = unname(
-            param_ref_descriptions[import_rows$param]
+            param_ref_descriptions[import_pt$param]
           ),
           stringsAsFactors = FALSE
         )
