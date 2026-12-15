@@ -414,16 +414,21 @@ house bold-axis-if-zero convention.}
 \item{minor, ticks, flush_legend, axis_text_size, grid_colour, grid_linewidth}{Forwarded to \code{\link[=theme_cpb]{theme_cpb()}} for per-figure deviations from the
 house defaults.}
 
-\item{title, subtitle}{Plot title/subtitle.}
+\item{title, subtitle}{Plot title/subtitle. An explicit \code{subtitle} takes
+the left of the subtitle line, and the caption it had becomes a
+rotated axis title.}
 
-\item{xlab}{Axis title override. Defaults to \code{NULL} (no axis
-title), matching CPB house style.}
+\item{xlab}{Label for the categories, the \code{x} column, in every
+orientation. It stands by the category axis: under it at the right
+in a vertical chart, on the subtitle line at the left in a horizontal
+chart. \code{NULL} (default) draws none.}
 
-\item{ylab}{Label for the value axis (the \code{y} aesthetic). When
-\code{orientation = "horizontal"} it is drawn as the bottom axis title
-(after \code{coord_flip()}). When \code{"vertical"}, CPB house style renders
-it as the plot \emph{subtitle} -- unless an explicit \code{subtitle} is also
-given, in which case it falls back to a rotated y-axis title.}
+\item{ylab}{Label for the values, \code{p5} to \code{p95}, in every orientation.
+It stands by the value axis. In a vertical chart that is the
+subtitle line, at the left. In a horizontal chart it stands under a
+value axis at the bottom, at the right, and on the subtitle line at
+the right above a value axis at the top (\code{value_axis = "top"} or
+\code{"both"}). \code{xlab} then takes the left of that line.}
 
 \item{legend_title}{Legend title, drawn in italic as the first row of
 the legend, with at most 2 rows of legend items below it (title and

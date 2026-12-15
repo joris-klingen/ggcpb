@@ -39,7 +39,7 @@ param_ref_column_examples <- c(
 param_ref_literal_examples <- c(
   title            = "Title of the figure",
   subtitle         = "subtitle (replaces the default unit above the figure)",
-  xlab             = "unit below the x-axis",
+  xlab             = "income group",
   ylab             = "% change",
   legend_title     = "Legend",
   fill_colour      = "#005faf",
@@ -292,8 +292,8 @@ param_ref_descriptions <- c(
   grid_linewidth = "The width of the grid lines.",
   title = "The title above the figure.",
   subtitle = "The text under the title. It replaces the unit.",
-  xlab = "The text next to the x-axis.",
-  ylab = "The unit above the value axis.",
+  xlab = "The label of the categories (x), next to the category axis.",
+  ylab = "The label of the values (y), such as the unit, next to the value axis.",
   legend_title = "The title of the legend.",
   style = paste0(
     "The language of the figure: dutch or english. It sets the number ",

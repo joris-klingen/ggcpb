@@ -121,11 +121,18 @@ cpb_print_exact <- function(x, newpage = TRUE, vp = NULL) {
                               attr(x, "cpb_legend_grid"))
   if (!is.null(bottom)) {
     # the fixed top places sec_ylab itself
-    g <- cpb_figure_top(bottom, taken$label, attr(x, "cpb_ylab_position"))
+    g <- cpb_figure_top(bottom, taken$label, attr(x, "cpb_ylab_position"),
+                        attr(x, "cpb_top_left"))
     if (fill_panel) g <- cpb_fill_panel(g, size_in[2])
-  } else if (!is.null(taken$label)) {
-    g <- cpb_place_sec_ylab(g, taken$label)
-    if (is.null(g)) return(FALSE)
+  } else {
+    if (!is.null(taken$label)) {
+      g <- cpb_place_sec_ylab(g, taken$label)
+      if (is.null(g)) return(FALSE)
+    }
+    if (!is.null(attr(x, "cpb_top_left"))) {
+      g <- cpb_place_sec_ylab(g, attr(x, "cpb_top_left"), side = "left")
+      if (is.null(g)) return(FALSE)
+    }
   }
   grid::grid.draw(g)
   TRUE
@@ -339,14 +346,15 @@ cpb_take_sec_ylab <- function(plot) {
 # plot whose legend is not at the bottom (cpb_figure_top() places it
 # otherwise). It goes on the subtitle row, the row of ylab's caption,
 # right-aligned 0.45 cm from the figure's right edge and top-anchored
-# like theme_cpb()'s plot.subtitle.
+# like theme_cpb()'s plot.subtitle. With side = "left" it places the
+# caption at the left of that row instead, 0.45 cm from the left edge.
 #
 # It spans the whole table, so it works before the gtable's elastic
 # units are resolved to an output size.
 # @return The gtable with the caption added, or NULL if there's no
 #   "subtitle" row.
 # @noRd
-cpb_place_sec_ylab <- function(g, label) {
+cpb_place_sec_ylab <- function(g, label, side = "right") {
   subtitle_idx <- which(g$layout$name == "subtitle")
   if (length(subtitle_idx) != 1) return(NULL)
   row <- g$layout$t[subtitle_idx]
@@ -354,12 +362,15 @@ cpb_place_sec_ylab <- function(g, label) {
   subtitle <- cpb_find_grob(g$grobs[[subtitle_idx]], "text")
   if (is.null(subtitle)) return(NULL)
 
+  margin <- grid::unit(cpb_labels_margin_cm, "cm")
+  left <- side == "left"
   grob <- grid::textGrob(
-    label, x = grid::unit(1, "npc") - grid::unit(cpb_labels_margin_cm, "cm"),
-    y = grid::unit(1, "npc"), hjust = 1, vjust = 1, gp = subtitle$gp
+    label, x = if (left) margin else grid::unit(1, "npc") - margin,
+    y = grid::unit(1, "npc"), hjust = if (left) 0 else 1, vjust = 1,
+    gp = subtitle$gp
   )
   gtable::gtable_add_grob(g, grob, t = row, l = 1, r = ncol(g), clip = "off",
-                          name = "sec-ylab")
+                          name = if (left) "cpb-top-left" else "sec-ylab")
 }
 
 # With a right axis the right margin is as wide as the left one, so the
@@ -720,8 +731,11 @@ cpb_figure_bottom <- function(g, legend, legend_grid = NULL) {
 # left edge, with the title centred over the panel. With facet strips
 # above the panels, "right" gives every panel its own caption, on a
 # line between its strip and its axis.
+# `top_left` is the caption at the left of the subtitle line when ylab's
+# caption stands at the right (see cpb_axis_labs() in wrappers.R).
 # @noRd
-cpb_figure_top <- function(g, sec_ylab = NULL, position = "left") {
+cpb_figure_top <- function(g, sec_ylab = NULL, position = "left",
+                           top_left = NULL) {
   if (is.null(position)) position <- "left"
   cm <- function(v) grid::unit(v, "cm")
   zero <- vapply(g$grobs, inherits, logical(1), what = "zeroGrob")
@@ -809,6 +823,10 @@ cpb_figure_top <- function(g, sec_ylab = NULL, position = "left") {
     # sec_ylab is styled like the subtitle (ylab's caption) it mirrors
     if (!is.null(sec_ylab)) g <- add(g, sec_ylab, subtitle$gp, right, y_title,
                                      1, "sec-ylab")
+    # the caption at the left of the subtitle line, next to ylab's caption
+    # at the right
+    if (!is.null(top_left)) g <- add(g, top_left, subtitle$gp, left, y_title,
+                                     0, "cpb-top-left")
   }
   g
 }
@@ -1256,19 +1274,24 @@ save_cpb <- function(filename,
   mirrored <- cpb_mirror_sec_axis_margin(grob)
   if (!is.null(mirrored)) grob <- mirrored
 
+  top_left <- attr(plot, "cpb_top_left")
   bottom <- cpb_figure_bottom(grob, attr(plot, "cpb_legend"),
                               attr(plot, "cpb_legend_grid"))
   if (!is.null(bottom)) {
     cpb_check_legend(attr(bottom, "cpb_legend_width"), width, lock)
-    # the fixed top places sec_ylab itself
+    # the fixed top places sec_ylab and the caption at the left itself
     grob <- cpb_figure_top(bottom, sec_ylab$label,
-                           attr(plot, "cpb_ylab_position"))
+                           attr(plot, "cpb_ylab_position"), top_left)
     sec_ylab$label <- NULL
+    top_left <- NULL
     if (fill_panel) grob <- cpb_fill_panel(grob, height)
+  } else if (!is.null(top_left)) {
+    placed <- cpb_place_sec_ylab(grob, top_left, side = "left")
+    if (!is.null(placed)) grob <- placed
   }
 
   if (is.null(panel_size) && is.null(sec_ylab$label) && !title_aligned &&
-        is.null(mirrored) && is.null(bottom)) {
+        is.null(mirrored) && is.null(bottom) && is.null(top_left)) {
     ggplot2::ggsave(
       filename = filename,
       plot     = plot,

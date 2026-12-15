@@ -101,17 +101,20 @@
 #'   reads poorly against `panel_fill`'s light background, and the two
 #'   would otherwise draw one on top of the other.
 #' @param ylab_position Where the `ylab` caption (the value axis's
-#'   title) is placed.
-#'   * `"right"`: at the figure's right edge. With `facet`, every panel
-#'     gets its own caption, under its facet name.
-#'   * `"left"`: under the title, as in [cpb_box()] and [cpb_col()].
+#'   title) is placed on the subtitle line.
+#'   * `"right"`: at the figure's right edge, with `xlab` at the left.
+#'     With `facet`, every panel gets its own caption, under its facet
+#'     name.
+#'   * `"left"`: under the title, as in a vertical [cpb_box()] and
+#'     [cpb_col()]. `xlab` then becomes the title of the category axis.
 #'   * `"middle"`: at the panel's left edge, with the title centred
-#'     over the panel.
+#'     over the panel. `xlab` then becomes the title of the category axis.
 #'
-#'   `NULL` (default) picks `"right"` when the value axis is at the
-#'   top (`value_axis = "top"` or `"both"`, as with `box_style = "kik"`),
-#'   and `"left"` otherwise (`orientation = "vertical"`,
-#'   `value_axis = "bottom"`).
+#'   `NULL` (default) picks `"right"` when `ylab` stands above a value
+#'   axis at the top (`value_axis = "top"` or `"both"`, as with
+#'   `box_style = "kik"`), and `"left"` otherwise. A horizontal plot with
+#'   its value axis at the bottom has `ylab` under that axis, so there
+#'   the subtitle line keeps `xlab` at the left.
 #' @param style Formatting style: `"dutch"` (default, `.` thousands, `,`
 #' decimal)
 #'   or `"english"` (`,` thousands, `.` decimal, English forecast / axis
@@ -226,12 +229,7 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
   } else {
     value_axis <- match.arg(value_axis, c("top", "bottom", "both"))
   }
-  if (is.null(ylab_position)) {
-    # on the right, the caption reads as the top value axis's own title
-    # rather than as part of the plot title above it
-    ylab_position <- if (orientation == "horizontal" &&
-                           value_axis %in% c("top", "both")) "right" else "left"
-  } else {
+  if (!is.null(ylab_position)) {
     ylab_position <- match.arg(ylab_position, c("left", "middle", "right"))
   }
 
@@ -340,6 +338,29 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
     strip.placement       = "outside"
   ) + theme_extra
 
+  # cpb_box() puts ylab at the right of the subtitle line when it stands
+  # above a value axis at the top, where it reads as that axis's own
+  # title. A ylab_position the caller gives moves it to the left or the
+  # middle, and xlab becomes the title of the category axis.
+  box_position <- attr(p, "cpb_ylab_position")
+  if (is.null(box_position)) box_position <- "left"
+  if (is.null(ylab_position)) ylab_position <- box_position
+  # ylab_position = "right" moves ylab's caption. A horizontal plot with
+  # its value axis at the bottom has ylab under that axis, and xlab or the
+  # subtitle stays at the left of the subtitle line.
+  if (ylab_position == "right" && orientation == "horizontal" &&
+        (value_axis == "bottom" || is.null(ylab))) {
+    ylab_position <- "left"
+  }
+  if (ylab_position != "right" && box_position == "right") {
+    attr(p, "cpb_top_left") <- NULL
+    p <- p + if (is.null(subtitle)) {
+      ggplot2::labs(subtitle = ylab, x = xlab)
+    } else {
+      ggplot2::labs(subtitle = subtitle, x = xlab, y = ylab)
+    }
+  }
+
   # Read by cpb_figure_top() (save.R), which places the title and the
   # `ylab` caption. The theme below gives the same placement to a plot
   # drawn without that fixed top (a legend that is not at the bottom).
@@ -349,7 +370,8 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
   p <- p + switch(ylab_position,
     left = ggplot2::theme(
       plot.title.position = "plot",
-      plot.title          = ggplot2::element_text(hjust = 0)
+      plot.title          = ggplot2::element_text(hjust = 0),
+      plot.subtitle       = ggplot2::element_text(hjust = 0)
     ),
     right = ggplot2::theme(
       plot.title.position = "plot",
@@ -358,7 +380,8 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
     ),
     middle = ggplot2::theme(
       plot.title.position = "panel",
-      plot.title          = ggplot2::element_text(hjust = 0.5)
+      plot.title          = ggplot2::element_text(hjust = 0.5),
+      plot.subtitle       = ggplot2::element_text(hjust = 0)
     )
   )
 

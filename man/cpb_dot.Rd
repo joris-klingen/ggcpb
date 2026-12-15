@@ -331,11 +331,12 @@ once to make it the default for every figure of a project.}
 
 \item{title, subtitle}{Plot title/subtitle.}
 
-\item{xlab}{Label for the value axis (drawn at the bottom, where the
-value axis lands after \code{coord_flip()}).}
+\item{xlab}{Label for the categories, the \code{x} column. In the default
+horizontal chart it stands on the subtitle line at the left. Following
+CPB house style it is normally left \code{NULL}.}
 
-\item{ylab}{Label for the category axis. Following CPB house style
-this is normally left \code{NULL}.}
+\item{ylab}{Label for the values, the \code{y} column. In the default
+horizontal chart it stands under the value axis, at the right.}
 
 \item{legend_title}{Legend title, drawn in italic as the first row of
 the legend, with at most 2 rows of legend items below it (title and
@@ -378,5 +379,5 @@ df <- data.frame(
   hi    = c(3.9, -1.1, 0.6, -1.8)
 )
 cpb_dot(df, x = term, y = coef, lower = lo, upper = hi,
-        xlab = "\%-punt verandering")
+        ylab = "\%-punt verandering")
 }

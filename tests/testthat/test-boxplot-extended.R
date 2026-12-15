@@ -110,7 +110,7 @@ test_that("cpb_boxplot_extended draws zero_indicator only with zero", {
 test_that("cpb_boxplot_extended keeps title left, caption right", {
   d <- local_boxplot_extended_data()
   p <- cpb_boxplot_extended(d, x = cat, p5 = p5, p25 = p25, p50 = p50,
-                            p75 = p75, p95 = p95, title = "Titel")
+                            p75 = p75, p95 = p95, title = "Titel", ylab = "%")
   expect_equal(p$theme$plot.title.position, "plot")
   expect_equal(p$theme$plot.title$hjust, 0)
   expect_equal(p$theme$plot.subtitle$hjust, 1)
@@ -271,4 +271,31 @@ test_that("a faceted cpb_boxplot_extended has one caption per panel", {
   g_left <- cpb_figure_top(cpb_figure_bottom(ggplot2::ggplotGrob(p_left),
                                              "none"), NULL, "left")
   expect_equal(sum(grepl("^cpb-subtitle", g_left$layout$name)), 1)
+})
+
+test_that("cpb_boxplot_extended puts xlab beside ylab, or on the category axis", {
+  d <- local_boxplot_extended_data()
+  box <- function(...) {
+    cpb_boxplot_extended(d, x = cat, p5 = p5, p25 = p25, p50 = p50,
+                         p75 = p75, p95 = p95, title = "Titel",
+                         ylab = "%", xlab = "groep", ...)
+  }
+  # value axis at the top: ylab at the right, xlab at the left
+  p <- box()
+  expect_identical(attr(p, "cpb_ylab_position"), "right")
+  expect_identical(attr(p, "cpb_top_left"), "groep")
+  # ylab_position = "left" gives ylab the left, and xlab becomes the title
+  # of the category axis
+  p_left <- box(ylab_position = "left")
+  expect_identical(attr(p_left, "cpb_ylab_position"), "left")
+  expect_null(attr(p_left, "cpb_top_left"))
+  expect_identical(p_left$labels$subtitle, "%")
+  expect_identical(p_left$labels$x, "groep")
+  expect_equal(p_left$theme$plot.subtitle$hjust, 0)
+  # value axis at the bottom: ylab under it, xlab on the subtitle line at
+  # the left, whatever ylab_position says
+  p_bottom <- box(value_axis = "bottom", ylab_position = "right")
+  expect_identical(attr(p_bottom, "cpb_ylab_position"), "left")
+  expect_identical(p_bottom$labels$subtitle, "groep")
+  expect_identical(p_bottom$labels$y, "%")
 })

@@ -100,9 +100,9 @@ are laid out in blocks with a gap between groups on \emph{one shared
 value axis} (no facets), and the group names are printed in bold
 under the category labels. Groups and categories follow their
 factor-level order, and the same category (such as a year) may be in
-several groups. The group labels occupy the x-axis-title line, so
-\code{xlab} is not available. In a horizontal chart every group has its bold
-name on a row above its categories.}
+several groups. In a vertical chart the group labels take the line
+under the category axis, the place of \code{xlab}. In a horizontal chart
+every group has its bold name on a row above its categories.}
 
 \item{group_gap}{Gap between group blocks, in category widths;
 defaults to \code{0.8}.}
@@ -403,22 +403,21 @@ Defaults to \code{TRUE} (bars are anchored at zero).}
 house defaults.}
 
 \item{title, subtitle}{Plot title/subtitle. \code{subtitle} is normally
-left \code{NULL}: CPB house style fills the subtitle line with \code{ylab}
-(the value-axis caption). An explicit \code{subtitle} wins, in which
-case a vertical chart's \code{ylab} falls back to a rotated y-axis
-title.}
+left \code{NULL}: CPB house style fills the subtitle line with the
+caption of the vertical axis. An explicit \code{subtitle} takes that
+line, and the caption it had becomes a rotated axis title.}
 
-\item{xlab}{Label for the \strong{horizontal} axis (bottom, right-aligned
-italic). It is attached to the correct ggplot2 aesthetic
-automatically: the value (\code{y}) aesthetic when
-\code{orientation = "horizontal"} (after \code{coord_flip()}), the category
-(\code{x}) aesthetic otherwise.}
+\item{xlab}{Label for the categories, the \code{x} column, in every
+orientation. It stands by the category axis, in italic: under it at
+the right in a vertical chart, on the subtitle line at the left in a
+horizontal chart.}
 
-\item{ylab}{Label for the \strong{vertical} axis. Following CPB house
-style it is rendered as the plot \emph{subtitle} -- a left-aligned
-italic caption at the top -- not as a rotated axis title. In a
-horizontal bar chart (\code{orientation = "horizontal"}) the vertical
-axis is the category axis; in a vertical one it is the value axis.}
+\item{ylab}{Label for the values, the \code{y} column, in every
+orientation. It stands by the value axis, in italic. In a vertical
+chart that is the subtitle line, a caption at the top left, in house
+style instead of a rotated axis title. In a horizontal chart
+(\code{orientation = "horizontal"}) it stands under the value axis, at
+the right.}
 
 \item{legend_title}{Legend title, drawn in italic as the first row of
 the legend, with at most 2 rows of legend items below it (title and

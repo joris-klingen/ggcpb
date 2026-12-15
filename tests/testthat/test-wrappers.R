@@ -514,11 +514,19 @@ test_that("cpb_col supports an explicit subtitle, ylab is the fallback", {
   p <- cpb_col(df, x = x, y = y, title = "t", subtitle = "sub", ylab = "unit")
   expect_equal(p$labels$subtitle, "sub")
   expect_equal(p$labels$y, "unit")
-  # horizontal charts keep xlab on the value axis; ylab stays the subtitle
+  # a horizontal chart has ylab under its value axis and xlab, the
+  # categories, on the subtitle line
   p2 <- cpb_col(df, x = x, y = y, orientation = "horizontal",
-                title = "t", ylab = "unit", xlab = "mld euro")
-  expect_equal(p2$labels$subtitle, "unit")
+                title = "t", ylab = "mld euro", xlab = "groep")
+  expect_equal(p2$labels$subtitle, "groep")
   expect_equal(p2$labels$y, "mld euro")
+  # an explicit subtitle takes the subtitle line, and xlab becomes the
+  # title of the category axis
+  p3 <- cpb_col(df, x = x, y = y, orientation = "horizontal", title = "t",
+                subtitle = "sub", ylab = "mld euro", xlab = "groep")
+  expect_equal(p3$labels$subtitle, "sub")
+  expect_equal(p3$labels$x, "groep")
+  expect_equal(p3$labels$y, "mld euro")
 })
 
 test_that("value_breaks and value_limits work in area, line and box", {
@@ -1277,33 +1285,58 @@ test_that("cpb_box value_axis = 'top' puts the value scale on top", {
   expect_false(identical(p2$scales$get_scales("y")$position, "right"))
 })
 
-test_that("cpb_box ylab/xlab follow cpb_col()'s convention", {
-  # ylab always describes whichever axis ends up vertical and is
-  # promoted to the subtitle; xlab always describes whichever axis
-  # ends up horizontal, as an ordinary (un-rotated) axis title --
-  # verified against cpb_col()'s own, already-correct behaviour
-  # (cpb_box()'s horizontal case used to promote xlab instead, the
-  # opposite of cpb_col())
+test_that("cpb_box ylab names the values and xlab the categories", {
+  # ylab names the values (p5 to p95) and xlab the categories (x), in
+  # every orientation, as in cpb_col(). Each caption stands by its own axis.
   df <- data.frame(groep = factor(c("a", "b", "c")),
                    p5 = -1, p25 = -0.2, p50 = 0.1, p75 = 0.3, p95 = 1)
+  box <- function(...) {
+    cpb_box(df, x = groep, p5 = p5, p25 = p25, p50 = p50, p75 = p75,
+            p95 = p95, ylab = "eenheid", xlab = "categorie", ...)
+  }
 
-  # default "vertical": ylab -> subtitle (value), xlab -> bottom title
-  # (category)
-  p_v <- cpb_box(df, x = groep, p5 = p5, p25 = p25, p50 = p50,
-                 p75 = p75, p95 = p95,
-                 orientation = "vertical", ylab = "eenheid", xlab = "categorie")
+  # vertical: ylab on the subtitle line, xlab under the category axis
+  p_v <- box(orientation = "vertical")
   expect_identical(p_v$labels$subtitle, "eenheid")
   expect_identical(p_v$labels$x, "categorie")
   expect_null(p_v$labels$y)
+  expect_null(attr(p_v, "cpb_top_left"))
 
-  # "horizontal": ylab -> subtitle (category), xlab -> bottom title (value)
-  p_h <- cpb_box(df, x = groep, p5 = p5, p25 = p25, p50 = p50,
-                 p75 = p75, p95 = p95,
-                 orientation = "horizontal", ylab = "categorie",
-                 xlab = "eenheid")
+  # horizontal, value axis at the bottom: ylab under the value axis, xlab
+  # on the subtitle line
+  p_h <- box(orientation = "horizontal")
   expect_identical(p_h$labels$subtitle, "categorie")
   expect_identical(p_h$labels$y, "eenheid")
   expect_null(p_h$labels$x)
+  expect_null(attr(p_h, "cpb_ylab_position"))
+
+  # horizontal, value axis at the top or at both edges: ylab at the right
+  # of the subtitle line, xlab at its left
+  for (side in c("top", "both")) {
+    p_t <- box(orientation = "horizontal", value_axis = side)
+    expect_identical(p_t$labels$subtitle, "eenheid")
+    expect_identical(attr(p_t, "cpb_ylab_position"), "right")
+    expect_identical(attr(p_t, "cpb_top_left"), "categorie")
+    expect_equal(p_t$theme$plot.subtitle$hjust, 1)
+    expect_null(p_t$labels$x)
+    expect_null(p_t$labels$y)
+  }
+
+  # an explicit subtitle takes the left of the subtitle line, and xlab
+  # becomes the title of the category axis
+  p_s <- box(orientation = "horizontal", value_axis = "top", title = "t",
+             subtitle = "sub")
+  expect_identical(p_s$labels$subtitle, "eenheid")
+  expect_identical(attr(p_s, "cpb_top_left"), "sub")
+  expect_identical(p_s$labels$x, "categorie")
+
+  # without ylab, xlab takes the left of the subtitle line
+  p_x <- cpb_box(df, x = groep, p5 = p5, p25 = p25, p50 = p50, p75 = p75,
+                 p95 = p95, orientation = "horizontal", value_axis = "top",
+                 xlab = "categorie")
+  expect_identical(p_x$labels$subtitle, "categorie")
+  expect_null(attr(p_x, "cpb_ylab_position"))
+  expect_null(attr(p_x, "cpb_top_left"))
 })
 
 test_that("cpb_map seams and legend fall back on request", {
@@ -1435,25 +1468,20 @@ test_that("cpb_dot draws the zero line only when zero is on the value axis", {
   expect_equal(geom_class1(p_neg$layers[[1]]), "GeomHline")
 })
 
-test_that("cpb_dot ylab/xlab follow cpb_col()'s convention", {
-  # ylab always describes whichever axis ends up vertical and is
-  # promoted to the subtitle; xlab always describes whichever axis
-  # ends up horizontal, as an ordinary (un-rotated) axis title --
-  # verified against cpb_col()'s own, already-correct behaviour, not
-  # just re-asserting whatever cpb_dot() used to do
+test_that("cpb_dot ylab names the values and xlab the categories", {
   df <- data.frame(term = c("a", "b", "c"), est = c(1, -2, 0.5),
                    lo = c(0.2, -3, -0.4), hi = c(1.8, -1, 1.4))
 
-  # default "horizontal": ylab -> subtitle (category), xlab -> bottom title
-  # (value)
+  # default "horizontal": ylab under the value axis, xlab on the subtitle
+  # line
   p_h <- cpb_dot(df, x = term, y = est, lower = lo, upper = hi,
-                 orientation = "horizontal", ylab = "categorie",
-                 xlab = "eenheid")
+                 orientation = "horizontal", ylab = "eenheid",
+                 xlab = "categorie")
   expect_identical(p_h$labels$subtitle, "categorie")
   expect_identical(p_h$labels$y, "eenheid")
   expect_null(p_h$labels$x)
 
-  # "vertical": ylab -> subtitle (value), xlab -> bottom title (category)
+  # "vertical": ylab on the subtitle line, xlab under the category axis
   p_v <- cpb_dot(df, x = term, y = est, lower = lo, upper = hi,
                  orientation = "vertical", ylab = "eenheid", xlab = "categorie")
   expect_identical(p_v$labels$subtitle, "eenheid")

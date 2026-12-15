@@ -370,7 +370,7 @@ test_that("cpb_align_value_axis_title nudges a flush-right axis title", {
     val = c(10, 25, 47, 63)
   )
   p <- cpb_col(d, x = groep, y = val, orientation = "horizontal",
-               xlab = "aandeel binnen inkomensgroep (%)",
+               ylab = "aandeel binnen inkomensgroep (%)",
                pct_axis = TRUE)
   g <- ggplot2::ggplotGrob(p)
 
@@ -422,7 +422,7 @@ test_that("save_cpb aligns the value-axis title without panel_size or sec_y", {
     val = c(10, 25, 47, 63)
   )
   p <- cpb_col(d, x = groep, y = val, orientation = "horizontal",
-               xlab = "aandeel binnen inkomensgroep (%)", pct_axis = TRUE)
+               ylab = "aandeel binnen inkomensgroep (%)", pct_axis = TRUE)
   path <- withr::local_tempfile(fileext = ".png")
   expect_no_error(save_cpb(path, p, page = "full"))
   expect_true(file.exists(path))
@@ -880,4 +880,44 @@ test_that("save_cpb() says when the quartile labels of a narrow box overlap", {
                             p50 = p50, p75 = p75, p95 = p95,
                             orientation = "horizontal")
   expect_message(save_cpb(f, p), "quartile labels of 1 box overlap")
+})
+
+test_that("xlab stands at the left of the subtitle line beside a ylab at the right", {
+  df <- data.frame(groep = factor(c("a", "b", "c")),
+                   p5 = -1, p25 = -0.2, p50 = 0.1, p75 = 0.3, p95 = 1)
+  p <- cpb_box(df, x = groep, p5 = p5, p25 = p25, p50 = p50, p75 = p75,
+               p95 = p95, orientation = "horizontal", value_axis = "top",
+               title = "Titel", ylab = "eenheid", xlab = "categorie")
+  path <- withr::local_tempfile(fileext = ".png")
+  ragg::agg_png(path, width = 7.5, height = 7.5, units = "cm", res = 72)
+  withr::defer(grDevices::dev.off())
+
+  # the fixed figure top: ylab at the right, xlab at the left, one line
+  g <- cpb_figure_top(cpb_figure_bottom(ggplot2::ggplotGrob(p), "none"), NULL,
+                      attr(p, "cpb_ylab_position"), attr(p, "cpb_top_left"))
+  grob <- function(name) g$grobs[[which(g$layout$name == name)]]
+  expect_equal(grob("cpb-subtitle")$label, "eenheid")
+  expect_equal(grob("cpb-subtitle")$hjust, 1)
+  expect_equal(grob("cpb-top-left")$label, "categorie")
+  expect_equal(grob("cpb-top-left")$hjust, 0)
+  expect_equal(grid::convertY(grob("cpb-top-left")$y, "cm", valueOnly = TRUE),
+               grid::convertY(grob("cpb-subtitle")$y, "cm", valueOnly = TRUE))
+
+  # without the fixed figure top the caption goes on the subtitle row
+  g2 <- cpb_place_sec_ylab(ggplot2::ggplotGrob(p), "categorie", side = "left")
+  left <- g2$grobs[[which(g2$layout$name == "cpb-top-left")]]
+  expect_equal(left$hjust, 0)
+  expect_equal(g2$layout$t[g2$layout$name == "cpb-top-left"],
+               g2$layout$t[g2$layout$name == "subtitle"])
+
+  # save_cpb() writes both kinds of figure
+  out <- withr::local_tempfile(fileext = ".png")
+  expect_no_error(save_cpb(out, p))
+  p_right <- cpb_boxplot_extended(transform(df, jaar = "2025"), x = groep,
+                                  p5 = p5, p25 = p25, p50 = p50, p75 = p75,
+                                  p95 = p95, box_style = "ggcpb", fill = jaar,
+                                  legend = "right", ylab = "eenheid",
+                                  xlab = "categorie")
+  expect_identical(attr(p_right, "cpb_top_left"), "categorie")
+  expect_no_error(save_cpb(out, p_right))
 })
