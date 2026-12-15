@@ -1433,9 +1433,11 @@ cpb_sec_fit_values <- function(sec_vals, sec_type, sec_limits = NULL,
 # The gridlines of both axes when the second axis has a zero: zero on a
 # gridline of the second axis, and on the zero gridline of the first axis
 # when that one has a zero too. The first axis gets extra gridlines when the
-# second series needs room past its zero. Returns list(primary, sec_at), or
+# second series needs room past its zero. A second series on one side of
+# zero gets a zero too when the first axis has one, as long as its data
+# fill at least half of the second axis. Returns list(primary, sec_at), or
 # NULL when `sec_limits` or `sec_at` is given, sec_scale_auto is FALSE, or
-# the second axis has no zero.
+# the second axis keeps its own range.
 # @noRd
 cpb_sec_align <- function(primary_breaks, sec_vals, sec_type,
                           sec_limits = NULL, sec_at = NULL,
@@ -1458,7 +1460,24 @@ cpb_sec_align <- function(primary_breaks, sec_vals, sec_type,
   )
   has_zero <- cols || (low < 0 && high > 0) ||
     (!is.null(plain) && min(plain) <= 0 && max(plain) >= 0)
-  if (!has_zero) return(NULL)
+  n <- length(primary_breaks)
+  tol <- 1e-9 * diff(range(primary_breaks))
+  z0 <- which(abs(primary_breaks) < tol)
+  # a second series on one side of zero still gets a zero on the zero
+  # gridline of the first axis, so the two zeros share one gridline. The
+  # data then fill at least half of the second axis, or the second axis
+  # keeps its own range.
+  forced <- !has_zero && length(z0) == 1
+  if (!has_zero && !forced) return(NULL)
+  data_span <- high - low
+  if (forced) {
+    low <- min(low, 0)
+    high <- max(high, 0)
+  }
+  fills <- function(res) {
+    if (!forced || is.null(res)) return(res)
+    if (data_span >= 0.5 * diff(range(res$sec_at))) res else NULL
+  }
   nice <- function(need) {
     if (!is.finite(need)) return(Inf)
     if (need <= 0) return(0)
@@ -1472,9 +1491,6 @@ cpb_sec_align <- function(primary_breaks, sec_vals, sec_type,
     above <- if (high > 0) high / (n - z) else 0
     nice(max(below, above))
   }
-  n <- length(primary_breaks)
-  tol <- 1e-9 * diff(range(primary_breaks))
-  z0 <- which(abs(primary_breaks) < tol)
   if (length(z0) != 1) {
     # the first axis has no zero: zero goes on the gridline that gives the
     # second axis the smallest round step
@@ -1520,7 +1536,8 @@ cpb_sec_align <- function(primary_breaks, sec_vals, sec_type,
   b <- best$b
   primary <- c(b[1] - rev(seq_len(best$below)) * best$step_b, b,
                b[length(b)] + seq_len(best$above) * best$step_b)
-  list(primary = primary, sec_at = (seq_len(best$m) - best$z) * best$step)
+  fills(list(primary = primary,
+             sec_at = (seq_len(best$m) - best$z) * best$step))
 }
 
 # The key of the columns of the second axis: a square in their own colour,
