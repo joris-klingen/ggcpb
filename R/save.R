@@ -1196,6 +1196,7 @@ save_cpb <- function(filename,
   cpb_check_half_page(plot, width)
   cpb_check_category_labels(plot, width)
   cpb_check_box_label_room(plot, width, height)
+  cpb_check_box_quartile_room(plot, width, height)
   cpb_check_house_font(plot)
 
   # an explicit panel_size always wins; failing that, a wrapper (only
@@ -1480,6 +1481,55 @@ cpb_check_box_label_room <- function(plot, width, height) {
   message("ggcpb: the value labels of the ", room$n_boxes,
           " boxes may overlap. ", advice,
           " `box_labels = FALSE` leaves them out.")
+  invisible(FALSE)
+}
+
+# Gives a message when the two quartile labels of a box overlap at the size
+# the figure is saved at. They stand along the value axis, at p25 and p75. In
+# a vertical chart they stand above each other, so the text height has to fit
+# between p25 and p75. In a horizontal chart they stand side by side under
+# the box, each leaning a fifth of its width into the box (hjust 0.8 and
+# 0.2), so that part of both widths has to fit. The value axis is as long as
+# the figure, less 2.5 cm in height or 1.5 cm and the category labels in
+# width, as in cpb_check_box_label_room(). Rows of panels share the height
+# and panels side by side share the width.
+# @noRd
+cpb_check_box_quartile_room <- function(plot, width, height) {
+  room <- attr(plot, "cpb_box_quartile_room")
+  if (is.null(room) || is.null(room$value_range)) return(invisible(TRUE))
+  span <- diff(room$value_range)
+  if (!is.finite(span) || span <= 0) return(invisible(TRUE))
+  vertical <- room$orientation == "vertical"
+  panels <- if (vertical) {
+    cpb_facet_rows(plot)
+  } else {
+    tryCatch(
+      max(ggplot2::ggplot_build(plot)$layout$layout$COL),
+      error = function(e) 1L
+    )
+  }
+  axis_cm <- if (vertical) {
+    (cpb_in_to_cm(height) - 2.5) / panels
+  } else {
+    (cpb_in_to_cm(width) - 1.5 - room$cat_label_cm) / panels
+  }
+  if (axis_cm <= 0) return(invisible(TRUE))
+  between_cm <- abs(room$p75 - room$p25) / span * axis_cm
+  need_cm <- if (vertical) {
+    rep(room$q_pt / 72.27 * 2.54, length(between_cm))
+  } else {
+    width_cm <- function(text) {
+      vapply(text, cpb_text_width_cm, numeric(1), size_pt = room$q_pt)
+    }
+    0.2 * width_cm(room$p25_label) + 0.2 * width_cm(room$p75_label) + 0.05
+  }
+  n_overlap <- sum(between_cm < need_cm, na.rm = TRUE)
+  if (n_overlap == 0) return(invisible(TRUE))
+  message("ggcpb: the quartile labels of ", n_overlap,
+          if (n_overlap == 1) " box overlap. " else " boxes overlap. ",
+          "`box_labels = \"median\"` shows only the median, or a larger ",
+          "figure gives them room: a higher `height` for vertical boxes, ",
+          "`page = \"full\"` for horizontal boxes.")
   invisible(FALSE)
 }
 

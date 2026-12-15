@@ -728,6 +728,45 @@ ptab(plot_type = "boxplot_extended", x = "groep", group = "groepsnaam",
 repro("cpb_boxplot_extended", "box-pink-facet", "code-box-pink-facet")
 ```
 
+In a narrow box the two quartile values can overlap. `save_cpb()` then gives
+a message. `box_labels = "median"` prints only the median and leaves out the
+quartile values. This works in `cpb_box()` and `cpb_boxplot_extended()` with
+`box_style` is `modern` or `kik`, the two styles that print the quartile
+values. `james` prints only the median anyway. `label_accuracy` sets the
+rounding of the values: `0.1` (default) gives one decimal and `0.01` two. The
+figure below has the data of the pink style, with only the median in two
+decimals.
+
+::: {.figrow}
+
+```{r box-median, fig.height = 10 / 2.54}
+cpb_boxplot_extended(bp, x = groep, group = groepsnaam,
+                     p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
+                     box_style = "kik", box_labels = "median",
+                     label_accuracy = 0.01, title = "Totaal basispad",
+                     ylab = "gemiddelde verandering per jaar")
+```
+
+<div>
+
+#### Relevant parameters {-}
+
+```{r par-box-median}
+ptab(plot_type = "boxplot_extended", title = "Totaal basispad",
+     x = "groep", group = "groepsnaam", p5 = "p5", p25 = "p25",
+     p50 = "p50", p75 = "p75", p95 = "p95", box_style = "kik",
+     box_labels = "median", label_accuracy = 0.01,
+     ylab = "gemiddelde verandering per jaar", height = 10)
+```
+
+</div>
+
+:::
+
+```{r, results = "asis"}
+repro("cpb_boxplot_extended", "box-pink", "code-box-median")
+```
+
 ## Dot style
 
 `dot` draws no box. A dashed line runs from p5 to p95, with a light dot at
@@ -1363,6 +1402,13 @@ options(ggcpb.style = "dutch") # style of the whole publication
 ## Boxes in panels
 
 ```{r code-box-pink-facet, ref.label = c("data-box-pink-facet", "box-pink-facet"), echo = TRUE, eval = FALSE}
+```
+
+<a id="code-box-median"></a>
+
+## Only the median
+
+```{r code-box-median, ref.label = c("data-box-pink", "box-median"), echo = TRUE, eval = FALSE}
 ```
 
 <a id="code-box-dot"></a>

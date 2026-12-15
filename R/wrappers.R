@@ -3812,9 +3812,11 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'   only the elements you want to change; the rest keep their
 #'   defaults. Ignored by the other styles.
 #' @param box_labels Whether to print the value labels of the
-#'   `"james"`/`"modern"` styles. `NULL` (default) resolves by
-#'   `box_style` (`TRUE` for `"james"`/`"modern"`, which always
-#'   ignore it under a `fill` mapping); ignored for `"ggcpb"`.
+#'   `"james"`, `"modern"` and `"kik"` styles. `TRUE` prints the median
+#'   and, in `"modern"` and `"kik"`, the quartiles. `"median"` prints only
+#'   the median, which helps when the quartile labels of a narrow box
+#'   overlap. `FALSE` prints none. `NULL` (default) is `TRUE` for
+#'   `"james"`, `"modern"` and `"kik"`. Ignored for `"ggcpb"`.
 #'   [save_cpb()] gives a message when the labels may overlap, with the
 #'   height or page that gives them room.
 #' @param label_accuracy Rounding of the printed value labels, passed
@@ -4073,6 +4075,13 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
   if (is.null(box_labels)) {
     box_labels <- box_style %in% c("james", "modern", "kik")
   }
+  if (!(isTRUE(box_labels) || isFALSE(box_labels) ||
+          identical(box_labels, "median"))) {
+    stop("`box_labels` takes TRUE, FALSE or \"median\".", call. = FALSE)
+  }
+  # "median" prints the median label and leaves out the quartile labels
+  median_only <- identical(box_labels, "median")
+  if (median_only) box_labels <- TRUE
   if (isTRUE(box_labels) && box_style == "dot") {
     stop("box_style = \"dot\" does not print value labels; it names the ",
          "markers in a legend instead (see `dot_labels`).", call. = FALSE)
@@ -4298,6 +4307,7 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
         q_lab_size = 2.2
       )
     )
+    if (median_only) sty$q_labels <- FALSE
     fmt <- label_number_nl(accuracy = label_accuracy, style = style)
 
     # plain whiskers: capless (width = 0) segments p5-p25 and p75-p95;
@@ -4401,6 +4411,32 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
         n_boxes = if (has_group) sum(!slots$heading) else length(cat_pos),
         orientation = orientation
       )
+      if (isTRUE(sty$q_labels)) {
+        # the quartile labels of one box stand next to each other along the
+        # value axis. save_cpb() checks that they fit between p25 and p75.
+        # In a horizontal chart the category labels take part of the width.
+        # The range of the value axis is added below.
+        cat_label_cm <- 0
+        if (!vertical) {
+          cat_labels <- if (has_group) {
+            labels <- c(as.character(slots$cat), as.character(slots$grp))
+            unique(labels[!is.na(labels)])
+          } else {
+            unique(as.character(rlang::eval_tidy(x, data)))
+          }
+          cat_label_cm <- cpb_text_width_cm(cat_labels,
+                                            size_pt = axis_text_size)
+        }
+        attr(p, "cpb_box_quartile_room") <- list(
+          p25 = rlang::eval_tidy(p25, data),
+          p75 = rlang::eval_tidy(p75, data),
+          p25_label = fmt(rlang::eval_tidy(p25, data)),
+          p75_label = fmt(rlang::eval_tidy(p75, data)),
+          q_pt = sty$q_lab_size * ggplot2::.pt,
+          orientation = orientation,
+          cat_label_cm = cat_label_cm
+        )
+      }
     }
   }
 
@@ -4437,6 +4473,9 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
     p <- sec$p
     scale_args <- sec$scale_args
     value_limits_visual <- range(c(value_limits_visual, scale_args$breaks))
+  }
+  if (!is.null(attr(p, "cpb_box_quartile_room"))) {
+    attr(p, "cpb_box_quartile_room")$value_range <- value_limits_visual
   }
 
   p <- cpb_apply_coord(

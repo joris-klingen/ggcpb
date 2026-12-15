@@ -481,6 +481,20 @@ test_that("cpb_box box_style = 'james' and 'modern' build the legacy box", {
                 p75 = p75, p95 = p95,
                 box_style = "modern", box_labels = FALSE)
   expect_false("GeomText" %in% vapply(p0$layers, geom_class1, character(1)))
+  # box_labels = "median" prints the median label only, in modern and kik
+  for (st in c("modern", "kik")) {
+    pmed <- cpb_box(df, x = groep, p5 = p5, p25 = p25, p50 = p50,
+                    p75 = p75, p95 = p95, box_style = st,
+                    box_labels = "median")
+    expect_equal(sum(vapply(pmed$layers, geom_class1, character(1)) ==
+                       "GeomText"), 1)
+    expect_null(attr(pmed, "cpb_box_quartile_room"))
+  }
+  expect_error(
+    cpb_box(df, x = groep, p5 = p5, p25 = p25, p50 = p50, p75 = p75,
+            p95 = p95, box_style = "modern", box_labels = "quartiles"),
+    "TRUE, FALSE or \"median\""
+  )
 })
 
 test_that("james/modern box styles reject a fill mapping", {

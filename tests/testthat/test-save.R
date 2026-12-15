@@ -848,3 +848,36 @@ test_that("the advice on overlapping box labels counts the rows of panels", {
                   p95 = p95, box_style = "modern", facet = f, facet_ncol = 3)
   expect_message(save_cpb(f, wide, page = "full"), "facet_ncol")
 })
+
+test_that("save_cpb() says when the quartile labels of a narrow box overlap", {
+  box <- function(o, lo = 9.8, hi = 10.2, box_style = "modern", ...) {
+    d <- data.frame(k = c("a", "b", "c"), p5 = c(0, 2, 0),
+                    p25 = c(5, lo, 4), p50 = c(7, 10, 8),
+                    p75 = c(9, hi, 12), p95 = c(15, 18, 20))
+    cpb_box(d, x = k, p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
+            box_style = box_style, orientation = o, ...)
+  }
+  f <- withr::local_tempfile(fileext = ".png")
+  for (o in c("vertical", "horizontal")) {
+    expect_message(save_cpb(f, box(o)),
+                   "quartile labels of 1 box overlap. `box_labels = \"median\"`")
+    # a wide box gives the labels room
+    expect_no_message(save_cpb(f, box(o, lo = 9, hi = 11)),
+                      message = "quartile labels")
+    # only the median has no quartile labels to overlap
+    expect_no_message(save_cpb(f, box(o, box_labels = "median")),
+                      message = "quartile labels")
+  }
+  # a taller vertical figure gives the labels room
+  expect_no_message(save_cpb(f, box("vertical"), height = cpb_cm_to_in(14)),
+                    message = "quartile labels")
+  # the pink style and the extended boxplot are checked too
+  expect_message(save_cpb(f, box("vertical", box_style = "kik")),
+                 "quartile labels")
+  d <- data.frame(k = c("a", "b"), g = c("x", "y"), p5 = 0, p25 = c(5, 9.8),
+                  p50 = c(7, 10), p75 = c(9, 10.2), p95 = 20)
+  p <- cpb_boxplot_extended(d, x = k, group = g, p5 = p5, p25 = p25,
+                            p50 = p50, p75 = p75, p95 = p95,
+                            orientation = "horizontal")
+  expect_message(save_cpb(f, p), "quartile labels of 1 box overlap")
+})
