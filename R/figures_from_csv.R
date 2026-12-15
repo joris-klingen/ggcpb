@@ -191,11 +191,14 @@ cpb_import_read_data <- function(path, sep) {
   # Text columns keep the order their values first appear in, so the row
   # order in the CSV is the order of the categories on the axis and in the
   # legend (read.csv would leave them to sort alphabetically). A column of
-  # dates becomes a Date column first.
+  # dates becomes a Date column first. A "\n" typed in a text cell is a
+  # line break, as in params.csv, so a category label breaks there.
   data_df[] <- lapply(data_df, cpb_import_as_date)
   chr <- vapply(data_df, is.character, logical(1))
-  data_df[chr] <- lapply(data_df[chr],
-                         function(x) factor(x, levels = unique(x)))
+  data_df[chr] <- lapply(data_df[chr], function(x) {
+    x <- gsub("\\n", "\n", x, fixed = TRUE)
+    factor(x, levels = unique(x))
+  })
 
   data_df
 }
@@ -608,7 +611,8 @@ cpb_import_write_log <- function(params_csv, data_dir, entries,
 #'
 #' Some values are read specially, so that every argument can be set from a
 #' CSV:
-#' * `Inf` and `-Inf` are numbers, and a written `\n` is a line break.
+#' * `Inf` and `-Inf` are numbers, and a written `\n` is a line break, in
+#'   `params.csv` and in a text cell of a dataset.
 #' * `x_labels` and `sec_axis_labels` take the name of a formatter:
 #'   `number`, `euro` or `pct`.
 #' * `dot_labels` takes name:value pairs, such as `p5:onderste 5%`.

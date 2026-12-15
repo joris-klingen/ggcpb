@@ -159,7 +159,7 @@ special form:
 | Value | Example | What happens |
 |---|---|---|
 | a list | `0;100` | `;` separates the values. |
-| a line break | `First sentence\nsecond sentence` | `\n` starts a new line. |
+| a line break | `First sentence\nsecond sentence` | `\n` starts a new line, in `params.csv` and in a text cell of a dataset. A category label breaks only there. |
 | no upper limit | `0;20;Inf` | `Inf` and `-Inf` are numbers. |
 | a formatter | `euro` | `x_labels` and `sec_axis_labels` take `number` (1.000), `euro` (€1.000) or `pct` (1%). Own labels such as `a;b;c` work too. |
 | pairs | `p5:onderste 5%` | `dot_labels` takes name:value pairs. |

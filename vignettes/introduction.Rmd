@@ -326,6 +326,12 @@ right, and `xlab` above the category labels at the left. With the value axis
 at the top, as in the pink style, both stand on the line above the figure,
 `xlab` at the left and `ylab` at the right.
 
+A category label stays on one line, and a long label makes the plot area
+narrower. A `"\n"` in the label breaks it where you want, such as
+`"21-40%\n(116-184% wml)"`. `save_cpb()` gives a message when the labels of a
+horizontal chart take more than 40% of the figure width, and a warning when
+the labels of a vertical chart run into each other.
+
 ```{r data-hbar}
 groepen <- c("tot 120% wml", "120% wml tot modaal", "1 tot 1,5x modaal",
              "1,5 tot 2x modaal", "2 tot 3x modaal", "boven 3x modaal")
