@@ -627,10 +627,11 @@ repro("cpb_boxplot_extended", "box-extended-grouped",
 With `box_style` is `kik`, the box, whiskers and the values of the quartiles are pink, the median and its
 value are rose. In `cpb_boxplot_extended()` the style also gives the look
 around the boxes: a white panel, thin light grey gridlines, a dotted line at
-every category and the value axis at the bottom and at the top. The same
-look is available in `cpb_box()` with `value_axis = "both"`. `group` puts
-the categories under bold group names. Here "Alle huishoudens" is a group of
-its own.
+every category and the value axis at the bottom and at the top, each with a
+grey line like the gridlines. `cpb_box()` draws the value axis at both sides
+with `value_axis = "both"`. `group` puts the categories under bold group
+names. Here "Alle huishoudens" is a group of its own and has its dotted line
+too.
 
 ```{r data-box-pink}
 groepen3 <- c("Alle huishoudens", "1-20%", "21-40%", "41-60%", "61-80%",

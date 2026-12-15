@@ -140,8 +140,10 @@ group name. In a vertical chart the categories stand one apart.}
 \code{"james"}, \code{"dot"} or \code{"kik"}; see \code{\link[=cpb_box]{cpb_box()}}. \code{"kik"} also changes
 the look around the boxes: a white panel on the usual background of a
 figure, thin light grey gridlines, a dotted light grey line at every
-category, a grey zero line, no axis line and the value axis at the
-bottom and at the top (\code{value_axis = "both"}). \code{panel_fill},
+category (also a group of one category, such as a total), a grey zero
+line and the value axis at the bottom and at the top
+(\code{value_axis = "both"}), each with a line in the colour of the
+gridlines. \code{panel_fill},
 \code{grid_colour}, \code{grid_linewidth} and \code{zero_indicator_linewidth} still
 take the value you give them.}
 

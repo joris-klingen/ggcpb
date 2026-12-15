@@ -1115,10 +1115,11 @@ test_that("cpb_box group builds heading rows on the category axis", {
   p <- cpb_box(df, x = cat, p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
                group = grp, orientation = "horizontal", title = "t")
   sc <- p$scales$get_scales("x")
-  # only the 3 plain category rows are axis breaks (so the house ticks
-  # land on them, not on the bold headings); positions descend so the
-  # first group reads from the top under coord_flip()
-  expect_equal(sc$labels, c("1-20%", "21-40%", "Werkenden"))
+  # the rows with a box are axis breaks, so the house ticks and the dotted
+  # line land on them and not on a heading without a box. The collapsed
+  # total is one, with its bold name as the only label. Positions descend
+  # so the first group reads from the top under coord_flip()
+  expect_equal(sc$labels, c("", "1-20%", "21-40%", "Werkenden"))
   expect_true(all(diff(sc$breaks) < 0))
   # the category axis (y under flip) has its line but no ticks
   expect_null(p$theme$axis.ticks.y)
@@ -1128,12 +1129,12 @@ test_that("cpb_box group builds heading rows on the category axis", {
   expect_equal(sort(heading_labels(p)),
                sort(c("Alle huishoudens", "Inkomensgroepen", "Inkomensbron")))
   expect_equal(unname(heading_grobs(p)[[1]]$gp$font), 2L) # bold
-  # the collapsed total still carries its box, above the first break
+  # the collapsed total carries its box on the first break
   built <- ggplot2::ggplot_build(p)
   box_data <- built$data[[which(vapply(p$layers, function(l) {
     inherits(l$geom, "GeomBoxplot")
   }, logical(1)))]]
-  expect_true(max(box_data$x) > max(sc$breaks))
+  expect_equal(max(box_data$x), max(sc$breaks))
   # clip is off so the outdented headings can render outside the panel
   expect_equal(p$coordinates$clip, "off")
 })

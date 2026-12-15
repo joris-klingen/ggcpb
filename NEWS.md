@@ -1,5 +1,6 @@
 # ggcpb 0.4.0
 
+* In `cpb_boxplot_extended()` with `box_style = "kik"` the value axes have a line in the colour of the gridlines, at the top, at the bottom or at both. A group of one category that is named after it, such as "Alle huishoudens", has the dotted line that every category has.
 * `box_labels = "median"` in `cpb_box()` and `cpb_boxplot_extended()` prints only the median value of `box_style = "modern"` and `"kik"`, without the quartile values. `save_cpb()` gives a message when the two quartile values of a box overlap, in a vertical and a horizontal chart. The message advises `box_labels = "median"`, a higher `height` for vertical boxes or `page = "full"` for horizontal boxes.
 * `cpb_tokens()` also returns `white`, `grid_dotted` and `zero`, the colours that the pink box style needs besides the palette. The gridlines of that style are the house gridline colour `grid`.
 * New value `"both"` for `value_axis` of `cpb_box()` and `cpb_boxplot_extended()`. The value axis is then drawn at the bottom and at the top of the panel. It cannot be combined with `sec_y`. In a horizontal `cpb_boxplot_extended()` the `ylab` then stands at the right, above the top axis and under the panel title, as with `value_axis = "top"`.

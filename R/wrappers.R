@@ -4520,9 +4520,14 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
                                                      head_rows$label,
                                                      axis_text_size)
     }
+    # a group of one category that is named after it stands on its heading
+    # row. That row has a box, so it is a break too, with its bold name as
+    # the only label
+    box_rows <- slots[!is.na(slots$cat), , drop = FALSE]
+    box_labels_axis <- ifelse(box_rows$heading, "", box_rows$label)
     p <- p + ggplot2::scale_x_continuous(
-      breaks = cat_rows$pos,
-      labels = cpb_label_wrap()(cat_rows$label),
+      breaks = box_rows$pos,
+      labels = cpb_label_wrap()(box_labels_axis),
       # keep the heading-only rows inside the panel range
       limits = range(slots$pos) + c(-0.9, 0.9),
       expand = ggplot2::expansion(add = 0)
