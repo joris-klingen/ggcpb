@@ -426,27 +426,71 @@ cpb_reserve_subtitle <- function(title, subtitle, force = FALSE) {
   if (is.null(subtitle) && (!is.null(title) || isTRUE(force))) " " else subtitle
 }
 
-# The axis titles and subtitle for labs(). CPB house style has no
-# rotated axis titles: ylab (the vertical axis's caption) goes on the
-# subtitle line, and xlab is the title of whichever axis is drawn
-# horizontally. Under a horizontal chart's coord_flip() that is the y
-# aesthetic. An explicit subtitle takes the caption line, and a
-# vertical chart's ylab then falls back to a rotated y-axis title.
+# The axis titles and subtitle for labs(). ylab names the values, the
+# `y` aesthetic, and xlab names the categories, the `x` aesthetic, in
+# every orientation. Each caption stands by its own axis. CPB house style
+# keeps every caption horizontal, so the caption of the vertical axis goes
+# on the subtitle line above the plot area and the caption of the
+# horizontal axis under that axis, at the right.
+#
+# * vertical: ylab on the subtitle line, xlab under the category axis.
+# * horizontal, value axis at the bottom: ylab under the value axis
+#   (the y aesthetic, drawn horizontally under coord_flip()), xlab on
+#   the subtitle line.
+# * horizontal, value axis at the top or at both edges: both on the
+#   subtitle line, ylab at the right above the value axis and xlab at
+#   the left. `top_left` holds the caption at the left, which save_cpb()
+#   places, and `side`, the side of ylab's caption, is "right".
+#
+# An explicit subtitle takes the left of the subtitle line. The caption
+# that had that place becomes a rotated axis title.
 # `force` works as in cpb_reserve_subtitle().
-# @return list(x, y, subtitle)
+# The names of the list start with other letters than x and y, so that
+# labs$x and labs$y match only themselves.
+# @return list(x, y, subtitle, top_left, side)
 # @noRd
 cpb_axis_labs <- function(title, subtitle, xlab, ylab, orientation = "vertical",
-                          force = FALSE) {
-  labs <- if (orientation == "horizontal") list(x = NULL,
-                                                y = xlab) else list(x = xlab,
-                                                                    y = NULL)
-  if (is.null(subtitle)) {
+                          value_axis = "bottom", force = FALSE) {
+  labs <- list(x = NULL, y = NULL, top_left = NULL, side = "left")
+  if (orientation != "horizontal") {
+    labs$x <- xlab
+    if (is.null(subtitle)) subtitle <- ylab else labs$y <- ylab
+  } else if (!value_axis %in% c("top", "both") || is.null(ylab)) {
+    if (!value_axis %in% c("top", "both")) labs$y <- ylab
+    if (is.null(subtitle)) subtitle <- xlab else labs$x <- xlab
+  } else {
+    # ylab takes the right of the subtitle line, the left goes to the
+    # explicit subtitle or else to xlab
+    labs$side <- "right"
+    if (is.null(subtitle)) {
+      labs$top_left <- xlab
+    } else {
+      labs$top_left <- subtitle
+      labs$x <- xlab
+    }
     subtitle <- ylab
-  } else if (!is.null(ylab) && orientation == "vertical") {
-    labs$y <- ylab
   }
   labs$subtitle <- cpb_reserve_subtitle(title, subtitle, force = force)
   labs
+}
+
+# Gives a plot the captions of cpb_axis_labs() that stand outside labs():
+# the caption at the left of the subtitle line, and the right-hand
+# placement of ylab's caption, which save_cpb() and print() read. The
+# theme puts the subtitle at the right for a plot drawn without the
+# fixed figure top too.
+# @noRd
+cpb_add_top_captions <- function(p, labs) {
+  attr(p, "cpb_top_left") <- labs$top_left
+  if (identical(labs$side, "right")) {
+    attr(p, "cpb_ylab_position") <- "right"
+    p <- p + ggplot2::theme(
+      plot.title.position = "plot",
+      plot.title          = ggplot2::element_text(hjust = 0),
+      plot.subtitle       = ggplot2::element_text(hjust = 1)
+    )
+  }
+  p
 }
 
 # The discrete fill/colour scale every wrapper falls back to: an
@@ -2138,9 +2182,9 @@ cpb_forecast_label <- function(forecast_from, xvals, label, style = "dutch") {
 #'   value axis* (no facets), and the group names are printed in bold
 #'   under the category labels. Groups and categories follow their
 #'   factor-level order, and the same category (such as a year) may be in
-#'   several groups. The group labels occupy the x-axis-title line, so
-#'   `xlab` is not available. In a horizontal chart every group has its bold
-#'   name on a row above its categories.
+#'   several groups. In a vertical chart the group labels take the line
+#'   under the category axis, the place of `xlab`. In a horizontal chart
+#'   every group has its bold name on a row above its categories.
 #' @param width Width of the bars, as a share of the room of one
 #'   category. `NULL` (default) is `0.9`.
 #' @param group_gap Gap between group blocks, in category widths;
@@ -2396,20 +2440,19 @@ cpb_forecast_label <- function(forecast_from, xvals, label, style = "dutch") {
 #'   Forwarded to [theme_cpb()] for per-figure deviations from the
 #'   house defaults.
 #' @param title,subtitle Plot title/subtitle. `subtitle` is normally
-#'   left `NULL`: CPB house style fills the subtitle line with `ylab`
-#'   (the value-axis caption). An explicit `subtitle` wins, in which
-#'   case a vertical chart's `ylab` falls back to a rotated y-axis
-#'   title.
-#' @param ylab Label for the **vertical** axis. Following CPB house
-#'   style it is rendered as the plot *subtitle* -- a left-aligned
-#'   italic caption at the top -- not as a rotated axis title. In a
-#'   horizontal bar chart (`orientation = "horizontal"`) the vertical
-#'   axis is the category axis; in a vertical one it is the value axis.
-#' @param xlab Label for the **horizontal** axis (bottom, right-aligned
-#'   italic). It is attached to the correct ggplot2 aesthetic
-#'   automatically: the value (`y`) aesthetic when
-#'   `orientation = "horizontal"` (after `coord_flip()`), the category
-#'   (`x`) aesthetic otherwise.
+#'   left `NULL`: CPB house style fills the subtitle line with the
+#'   caption of the vertical axis. An explicit `subtitle` takes that
+#'   line, and the caption it had becomes a rotated axis title.
+#' @param ylab Label for the values, the `y` column, in every
+#'   orientation. It stands by the value axis, in italic. In a vertical
+#'   chart that is the subtitle line, a caption at the top left, in house
+#'   style instead of a rotated axis title. In a horizontal chart
+#'   (`orientation = "horizontal"`) it stands under the value axis, at
+#'   the right.
+#' @param xlab Label for the categories, the `x` column, in every
+#'   orientation. It stands by the category axis, in italic: under it at
+#'   the right in a vertical chart, on the subtitle line at the left in a
+#'   horizontal chart.
 #' @param legend_title Legend title, drawn in italic as the first row of
 #'   the legend, with at most 2 rows of legend items below it (title and
 #'   items together take the 3 rows a legend has without a title).
@@ -2980,8 +3023,8 @@ cpb_col <- function(data, x, y, fill = NULL,
                               legend_nrow)
   }
 
-  # ylab goes on the subtitle line, xlab on whichever axis is drawn
-  # horizontally (see cpb_axis_labs())
+  # ylab stands by the value axis, xlab by the category axis (see
+  # cpb_axis_labs())
   labs <- cpb_axis_labs(
     title, subtitle, xlab, ylab, orientation, force = has_sec &&
       !is.null(sec_ylab)
@@ -3881,14 +3924,19 @@ cpb_line <- function(data, x, y, colour = NULL,
 #'   value axis underneath the boxes. `NULL` (default) draws it
 #'   automatically when the p5-p95 data spans (or touches) zero, the
 #'   house bold-axis-if-zero convention.
-#' @param title,subtitle Plot title/subtitle.
-#' @param xlab Axis title override. Defaults to `NULL` (no axis
-#'   title), matching CPB house style.
-#' @param ylab Label for the value axis (the `y` aesthetic). When
-#'   `orientation = "horizontal"` it is drawn as the bottom axis title
-#'   (after `coord_flip()`). When `"vertical"`, CPB house style renders
-#'   it as the plot *subtitle* -- unless an explicit `subtitle` is also
-#'   given, in which case it falls back to a rotated y-axis title.
+#' @param title,subtitle Plot title/subtitle. An explicit `subtitle` takes
+#'   the left of the subtitle line, and the caption it had becomes a
+#'   rotated axis title.
+#' @param xlab Label for the categories, the `x` column, in every
+#'   orientation. It stands by the category axis: under it at the right
+#'   in a vertical chart, on the subtitle line at the left in a horizontal
+#'   chart. `NULL` (default) draws none.
+#' @param ylab Label for the values, `p5` to `p95`, in every orientation.
+#'   It stands by the value axis. In a vertical chart that is the
+#'   subtitle line, at the left. In a horizontal chart it stands under a
+#'   value axis at the bottom, at the right, and on the subtitle line at
+#'   the right above a value axis at the top (`value_axis = "top"` or
+#'   `"both"`). `xlab` then takes the left of that line.
 #' @param ... Further arguments passed to both [ggplot2::geom_errorbar()]
 #'   and [ggplot2::geom_boxplot()].
 #' @return A `ggplot` object.
@@ -4570,11 +4618,11 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
 
   p <- cpb_add_facet(p, facet, facet_ncol, facet_scales)
 
-  # ylab goes on the subtitle line, xlab on whichever axis is drawn
-  # horizontally (see cpb_axis_labs())
+  # ylab stands by the value axis, xlab by the category axis (see
+  # cpb_axis_labs())
   labs <- cpb_axis_labs(
-    title, subtitle, xlab, ylab, orientation, force = has_sec &&
-      !is.null(sec_ylab)
+    title, subtitle, xlab, ylab, orientation, value_axis = value_axis,
+    force = has_sec && !is.null(sec_ylab)
   )
   # the bold group names take the line of the axis title, as in cpb_col()
   if (has_group && orientation == "vertical") labs$x <- " "
@@ -4588,7 +4636,8 @@ cpb_box <- function(data, x, p5, p25, p50, p75, p95,
   p <- cpb_wrapper_layout(p)
 
   if (top_down) p <- cpb_top_down(p)
-  cpb_add_sec_guides(p, has_sec, reverse_legend, legend_ncol, legend_nrow)
+  p <- cpb_add_sec_guides(p, has_sec, reverse_legend, legend_ncol, legend_nrow)
+  cpb_add_top_captions(p, labs)
 }
 
 # scatter ----
@@ -5149,10 +5198,11 @@ cpb_hist <- function(data, x, fill = NULL,
 #' @param minor,ticks,flush_legend,axis_text_size,grid_colour,grid_linewidth
 #'   Passed through to [theme_cpb()].
 #' @param title,subtitle Plot title/subtitle.
-#' @param xlab Label for the value axis (drawn at the bottom, where the
-#'   value axis lands after `coord_flip()`).
-#' @param ylab Label for the category axis. Following CPB house style
-#'   this is normally left `NULL`.
+#' @param xlab Label for the categories, the `x` column. In the default
+#'   horizontal chart it stands on the subtitle line at the left. Following
+#'   CPB house style it is normally left `NULL`.
+#' @param ylab Label for the values, the `y` column. In the default
+#'   horizontal chart it stands under the value axis, at the right.
 #' @param ... Further arguments passed to [ggplot2::geom_point()].
 #' @return A `ggplot` object.
 #' @examples
@@ -5164,7 +5214,7 @@ cpb_hist <- function(data, x, fill = NULL,
 #'   hi    = c(3.9, -1.1, 0.6, -1.8)
 #' )
 #' cpb_dot(df, x = term, y = coef, lower = lo, upper = hi,
-#'         xlab = "%-punt verandering")
+#'         ylab = "%-punt verandering")
 #' @export
 cpb_dot <- function(data, x, y, lower, upper,
                     colour = NULL,
@@ -5422,8 +5472,8 @@ cpb_dot <- function(data, x, y, lower, upper,
 
   p <- cpb_add_facet(p, facet, facet_ncol, facet_scales)
 
-  # ylab goes on the subtitle line, xlab on whichever axis is drawn
-  # horizontally (see cpb_axis_labs())
+  # ylab stands by the value axis, xlab by the category axis (see
+  # cpb_axis_labs())
   labs <- cpb_axis_labs(
     title, subtitle, xlab, ylab, orientation, force = has_sec &&
       !is.null(sec_ylab)

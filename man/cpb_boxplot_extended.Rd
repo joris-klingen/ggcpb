@@ -422,16 +422,21 @@ boxplots) to read against \code{panel_fill}'s light background instead
 of the usual white one. With \code{box_style = "kik"} it is the house
 gridline colour.}
 
-\item{title, subtitle}{Plot title/subtitle.}
+\item{title, subtitle}{Plot title/subtitle. An explicit \code{subtitle} takes
+the left of the subtitle line, and the caption it had becomes a
+rotated axis title.}
 
-\item{xlab}{Axis title override. Defaults to \code{NULL} (no axis
-title), matching CPB house style.}
+\item{xlab}{Label for the categories, the \code{x} column, in every
+orientation. It stands by the category axis: under it at the right
+in a vertical chart, on the subtitle line at the left in a horizontal
+chart. \code{NULL} (default) draws none.}
 
-\item{ylab}{Label for the value axis (the \code{y} aesthetic). When
-\code{orientation = "horizontal"} it is drawn as the bottom axis title
-(after \code{coord_flip()}). When \code{"vertical"}, CPB house style renders
-it as the plot \emph{subtitle} -- unless an explicit \code{subtitle} is also
-given, in which case it falls back to a rotated y-axis title.}
+\item{ylab}{Label for the values, \code{p5} to \code{p95}, in every orientation.
+It stands by the value axis. In a vertical chart that is the
+subtitle line, at the left. In a horizontal chart it stands under a
+value axis at the bottom, at the right, and on the subtitle line at
+the right above a value axis at the top (\code{value_axis = "top"} or
+\code{"both"}). \code{xlab} then takes the left of that line.}
 
 \item{legend_title}{Legend title, drawn in italic as the first row of
 the legend, with at most 2 rows of legend items below it (title and
@@ -466,19 +471,22 @@ reads poorly against \code{panel_fill}'s light background, and the two
 would otherwise draw one on top of the other.}
 
 \item{ylab_position}{Where the \code{ylab} caption (the value axis's
-title) is placed.
+title) is placed on the subtitle line.
 \itemize{
-\item \code{"right"}: at the figure's right edge. With \code{facet}, every panel
-gets its own caption, under its facet name.
-\item \code{"left"}: under the title, as in \code{\link[=cpb_box]{cpb_box()}} and \code{\link[=cpb_col]{cpb_col()}}.
+\item \code{"right"}: at the figure's right edge, with \code{xlab} at the left.
+With \code{facet}, every panel gets its own caption, under its facet
+name.
+\item \code{"left"}: under the title, as in a vertical \code{\link[=cpb_box]{cpb_box()}} and
+\code{\link[=cpb_col]{cpb_col()}}. \code{xlab} then becomes the title of the category axis.
 \item \code{"middle"}: at the panel's left edge, with the title centred
-over the panel.
+over the panel. \code{xlab} then becomes the title of the category axis.
 }
 
-\code{NULL} (default) picks \code{"right"} when the value axis is at the
-top (\code{value_axis = "top"} or \code{"both"}, as with \code{box_style = "kik"}),
-and \code{"left"} otherwise (\code{orientation = "vertical"},
-\code{value_axis = "bottom"}).}
+\code{NULL} (default) picks \code{"right"} when \code{ylab} stands above a value
+axis at the top (\code{value_axis = "top"} or \code{"both"}, as with
+\code{box_style = "kik"}), and \code{"left"} otherwise. A horizontal plot with
+its value axis at the bottom has \code{ylab} under that axis, so there
+the subtitle line keeps \code{xlab} at the left.}
 
 \item{style}{Formatting style: \code{"dutch"} (default, \code{.} thousands, \verb{,}
 decimal)

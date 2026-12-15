@@ -320,6 +320,12 @@ repro("cpb_col", "col-secaxis", "code-col-secaxis")
 
 ## Horizontal bars
 
+`ylab` names the values and `xlab` the categories, in a horizontal chart as
+well. Each stands by its own axis. `ylab` stands under the value axis at the
+right, and `xlab` above the category labels at the left. With the value axis
+at the top, as in the pink style, both stand on the line above the figure,
+`xlab` at the left and `ylab` at the right.
+
 ```{r data-hbar}
 groepen <- c("tot 120% wml", "120% wml tot modaal", "1 tot 1,5x modaal",
              "1,5 tot 2x modaal", "2 tot 3x modaal", "boven 3x modaal")
@@ -337,7 +343,7 @@ zonnepanelen <- expand_grid(
 cpb_col(zonnepanelen, x = groep, y = aandeel, fill = jaar,
         orientation = "horizontal", width = 0.85,
         title = "Zonnepanelen naar inkomen",
-        ylab  = "inkomensgroep", xlab = "aandeel binnen inkomensgroep (%)")
+        xlab  = "inkomensgroep", ylab = "aandeel binnen inkomensgroep (%)")
 ```
 
 <div>
@@ -348,8 +354,8 @@ cpb_col(zonnepanelen, x = groep, y = aandeel, fill = jaar,
 ptab(plot_type = "col", title = "Zonnepanelen naar inkomen",
      x = "groep", y = "aandeel", fill = "jaar",
      orientation = "horizontal",
-     ylab = "inkomensgroep",
-     xlab = "aandeel binnen inkomensgroep (%)")
+     xlab = "inkomensgroep",
+     ylab = "aandeel binnen inkomensgroep (%)")
 ```
 
 </div>
@@ -544,7 +550,7 @@ cpb_box(kk, x = groep,
         p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
         orientation = "horizontal",
         title = "Koopkracht per inkomensgroep",
-        ylab = "inkomensgroep", xlab = "% koopkrachtmutatie")
+        xlab = "inkomensgroep", ylab = "% koopkrachtmutatie")
 ```
 
 <div>
@@ -555,7 +561,7 @@ cpb_box(kk, x = groep,
 ptab(plot_type = "box", title = "Koopkracht per inkomensgroep",
      x = "groep", p5 = "p5", p25 = "p25", p50 = "p50", p75 = "p75",
      p95 = "p95", orientation = "horizontal",
-     ylab = "inkomensgroep", xlab = "% koopkrachtmutatie")
+     xlab = "inkomensgroep", ylab = "% koopkrachtmutatie")
 ```
 
 </div>
@@ -805,7 +811,7 @@ cpb_box(voorkeur, x = erfenis,
                        p50 = "median", p95 = "95th percentile",
                        mean = "mean"),
         title = "Preferred tax rates inheritance tax",
-        xlab = "preferred tax rate (%)", ylab = "size of inheritance")
+        ylab = "preferred tax rate (%)", xlab = "size of inheritance")
 ```
 
 <div>
@@ -819,7 +825,7 @@ ptab(plot_type = "box", title = "Preferred tax rates inheritance tax",
      orientation = "horizontal", style = "english",
      dot_labels = paste0("p5:5th percentile;iqr:25th to 75th percentile;",
                          "p50:median;p95:95th percentile;mean:mean"),
-     xlab = "preferred tax rate (%)", ylab = "size of inheritance")
+     ylab = "preferred tax rate (%)", xlab = "size of inheritance")
 ```
 
 </div>
@@ -944,7 +950,7 @@ schatting <- tibble(
 cpb_dot(schatting, x = term, y = coef, lower = lo, upper = hi,
         group = blok, legend = "filled-empty",
         title = "Samenhang met voorkeurstarieven",
-        xlab  = "%punt verandering")
+        ylab  = "%punt verandering")
 ```
 
 <div>
@@ -954,7 +960,7 @@ cpb_dot(schatting, x = term, y = coef, lower = lo, upper = hi,
 ```{r par-dot}
 ptab(plot_type = "dot", title = "Samenhang met voorkeurstarieven",
      x = "term", y = "coef", lower = "lo", upper = "hi", group = "blok",
-     legend = "filled-empty", xlab = "%punt verandering")
+     legend = "filled-empty", ylab = "%punt verandering")
 ```
 
 </div>
