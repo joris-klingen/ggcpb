@@ -327,7 +327,7 @@ takes one row. `colour_index` takes one colour per group, so the boxes of a
 group share a colour. Without `colour_index`, `palette` colours the groups
 instead, and all boxes have one colour when neither is set. `value_axis = top` puts the value axis along the top of
 the figure. This works for horizontal boxes. A grouped figure is taller, so
-this one is saved with `height = 11.4`.
+this one is saved with `height = 12.5`.
 
 ```{r data-box-grouped}
 inkomen <- c("tot 120% wml", "120% wml tot modaal", "1 tot 1,5x modaal",
@@ -347,7 +347,7 @@ ink <- tibble(
 
 ::: {.figrow}
 
-```{r box-grouped, fig.height = 11.4 / 2.54}
+```{r box-grouped, fig.height = 12.5 / 2.54}
 cpb_box(ink, x = cat, p5 = p5, p25 = p25, p50 = p50, p75 = p75, p95 = p95,
         group = grp, box_style = "james", orientation = "horizontal",
         value_axis = "top",
@@ -366,7 +366,7 @@ ptab(plot_type = "box", title = "Inkomenseffecten plannen stelsel",
      p95 = "p95", group = "grp", box_style = "james",
      orientation = "horizontal", value_axis = "top",
      colour_index = "endeavour;anakiwa;siren",
-     ylab = "verandering in 2025 (%)", height = 11.4)
+     ylab = "verandering in 2025 (%)", height = 12.5)
 ```
 
 </div>

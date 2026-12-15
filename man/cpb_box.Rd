@@ -165,9 +165,11 @@ only the elements you want to change; the rest keep their
 defaults. Ignored by the other styles.}
 
 \item{box_labels}{Whether to print the value labels of the
-\code{"james"}/\code{"modern"} styles. \code{NULL} (default) resolves by
-\code{box_style} (\code{TRUE} for \code{"james"}/\code{"modern"}, which always
-ignore it under a \code{fill} mapping); ignored for \code{"ggcpb"}.
+\code{"james"}, \code{"modern"} and \code{"kik"} styles. \code{TRUE} prints the median
+and, in \code{"modern"} and \code{"kik"}, the quartiles. \code{"median"} prints only
+the median, which helps when the quartile labels of a narrow box
+overlap. \code{FALSE} prints none. \code{NULL} (default) is \code{TRUE} for
+\code{"james"}, \code{"modern"} and \code{"kik"}. Ignored for \code{"ggcpb"}.
 \code{\link[=save_cpb]{save_cpb()}} gives a message when the labels may overlap, with the
 height or page that gives them room.}
 

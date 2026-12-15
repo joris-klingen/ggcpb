@@ -321,7 +321,10 @@ param_ref_descriptions <- c(
   mean = "The column with the mean, drawn as a diamond.",
   box_style = "The look of the boxes.",
   dot_labels = "Names for the dots of the dot style, as name:text pairs.",
-  box_labels = "TRUE prints the values of the box.",
+  box_labels = paste0(
+    "TRUE prints the values of the box, median prints only the median, ",
+    "FALSE prints none."
+  ),
   label_accuracy = paste0(
     "The rounding of the printed percentages. 0.01 allows for two ",
     "decimals."

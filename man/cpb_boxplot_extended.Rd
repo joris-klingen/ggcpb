@@ -140,8 +140,10 @@ group name. In a vertical chart the categories stand one apart.}
 \code{"james"}, \code{"dot"} or \code{"kik"}; see \code{\link[=cpb_box]{cpb_box()}}. \code{"kik"} also changes
 the look around the boxes: a white panel on the usual background of a
 figure, thin light grey gridlines, a dotted light grey line at every
-category, a grey zero line, no axis line and the value axis at the
-bottom and at the top (\code{value_axis = "both"}). \code{panel_fill},
+category (also a group of one category, such as a total), a grey zero
+line and the value axis at the bottom and at the top
+(\code{value_axis = "both"}), each with a line in the colour of the
+gridlines. \code{panel_fill},
 \code{grid_colour}, \code{grid_linewidth} and \code{zero_indicator_linewidth} still
 take the value you give them.}
 
@@ -152,9 +154,11 @@ only the elements you want to change; the rest keep their
 defaults. Ignored by the other styles.}
 
 \item{box_labels}{Whether to print the value labels of the
-\code{"james"}/\code{"modern"} styles. \code{NULL} (default) resolves by
-\code{box_style} (\code{TRUE} for \code{"james"}/\code{"modern"}, which always
-ignore it under a \code{fill} mapping); ignored for \code{"ggcpb"}.
+\code{"james"}, \code{"modern"} and \code{"kik"} styles. \code{TRUE} prints the median
+and, in \code{"modern"} and \code{"kik"}, the quartiles. \code{"median"} prints only
+the median, which helps when the quartile labels of a narrow box
+overlap. \code{FALSE} prints none. \code{NULL} (default) is \code{TRUE} for
+\code{"james"}, \code{"modern"} and \code{"kik"}. Ignored for \code{"ggcpb"}.
 \code{\link[=save_cpb]{save_cpb()}} gives a message when the labels may overlap, with the
 height or page that gives them room.}
 

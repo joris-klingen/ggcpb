@@ -40,8 +40,10 @@
 #'   `"james"`, `"dot"` or `"kik"`; see [cpb_box()]. `"kik"` also changes
 #'   the look around the boxes: a white panel on the usual background of a
 #'   figure, thin light grey gridlines, a dotted light grey line at every
-#'   category, a grey zero line, no axis line and the value axis at the
-#'   bottom and at the top (`value_axis = "both"`). `panel_fill`,
+#'   category (also a group of one category, such as a total), a grey zero
+#'   line and the value axis at the bottom and at the top
+#'   (`value_axis = "both"`), each with a line in the colour of the
+#'   gridlines. `panel_fill`,
 #'   `grid_colour`, `grid_linewidth` and `zero_indicator_linewidth` still
 #'   take the value you give them.
 #' @param value_axis Where the value axis is drawn, `"top"` or
@@ -282,9 +284,19 @@ cpb_boxplot_extended <- function(data, x, p5, p25, p50, p75, p95,
     } else {
       ggplot2::element_blank()
     }
+    # the pink look draws every value axis it has with a line in the colour
+    # of the gridlines
+    grid_axis_line <- ggplot2::element_line(colour = grid_colour,
+                                            linewidth = grid_linewidth)
     theme_extra <- ggplot2::theme(
-      axis.line.x.top    = value_axis_line,
-      axis.line.x.bottom = if (value_axis == "bottom" && !pink_look) {
+      axis.line.x.top    = if (pink_look && value_axis %in% c("top", "both")) {
+        grid_axis_line
+      } else {
+        value_axis_line
+      },
+      axis.line.x.bottom = if (pink_look && value_axis %in% c("bottom", "both")) {
+        grid_axis_line
+      } else if (value_axis == "bottom" && !pink_look) {
         value_axis_line
       } else {
         ggplot2::element_blank()
