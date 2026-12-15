@@ -679,3 +679,12 @@ test_that("a warning while saving is listed once and goes in the log", {
   expect_true("Warnings while saving the figures:" %in% log)
   expect_equal(sum(grepl("recycling", log)), 1)
 })
+
+test_that("a \\n in a text cell of the dataset is a line break", {
+  params_csv <- local_figs(
+    c("plot_type,col", "x,groep", "y,waarde", "orientation,horizontal"),
+    data_lines = c("groep,waarde", "21-40%\\n(116-184% wml),1", "kort,2")
+  )
+  p <- figures_from_csv(params_csv)
+  expect_identical(levels(p$data$groep), c("21-40%\n(116-184% wml)", "kort"))
+})

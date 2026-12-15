@@ -1213,6 +1213,7 @@ save_cpb <- function(filename,
 
   cpb_check_half_page(plot, width)
   cpb_check_category_labels(plot, width)
+  cpb_check_category_label_width(plot, width)
   cpb_check_box_label_room(plot, width, height)
   cpb_check_box_quartile_room(plot, width, height)
   cpb_check_house_font(plot)
@@ -1457,6 +1458,43 @@ cpb_check_category_labels <- function(plot, width) {
       " cm each. Text is too long for the category labels -- please shorten ",
       "them, or break them over two lines with \"\\n\".",
       call. = FALSE
+    )
+    return(invisible(FALSE))
+  }
+  invisible(TRUE)
+}
+
+# Gives a message when the category labels of a horizontal chart take more
+# than 40% of the figure's width. A category label breaks only where it has
+# a "\n", so a long label makes the plot area narrower. The labels are
+# measured as drawn, by their longest line.
+# @return Invisibly TRUE when the labels leave the plot area its room.
+# @noRd
+cpb_check_category_label_width <- function(plot, width, share = 0.4) {
+  if (!inherits(plot$coordinates, "CoordFlip")) return(invisible(TRUE))
+  built <- tryCatch(ggplot2::ggplot_build(plot), error = function(e) NULL)
+  if (is.null(built)) return(invisible(TRUE))
+  labels <- tryCatch(
+    built$layout$panel_params[[1]]$y$get_labels(),
+    error = function(e) NULL
+  )
+  labels <- labels[!is.na(labels)]
+  if (!length(labels) || !is.character(labels)) return(invisible(TRUE))
+  el <- ggplot2::calc_element("axis.text.y.left",
+                              ggplot2::theme_get() + plot$theme)
+  if (!inherits(el, "element_text")) return(invisible(TRUE))
+  gp <- grid::gpar(fontsize = el$size, fontface = el$face,
+                   fontfamily = el$family)
+  widest <- max(vapply(labels, function(l) {
+    grid::convertWidth(grid::grobWidth(grid::textGrob(l, gp = gp)), "cm",
+                       valueOnly = TRUE)
+  }, numeric(1)))
+  figure <- cpb_in_to_cm(width)
+  if (widest > share * figure) {
+    message(
+      "ggcpb: the category labels take ", round(widest, 1), " cm of the ",
+      round(figure, 1), " cm wide figure, which leaves the plot area little ",
+      "room. A \"\\n\" in a long label breaks it over two lines."
     )
     return(invisible(FALSE))
   }

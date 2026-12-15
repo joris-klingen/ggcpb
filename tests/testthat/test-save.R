@@ -921,3 +921,19 @@ test_that("xlab stands at the left of the subtitle line beside a ylab at the rig
   expect_identical(attr(p_right, "cpb_top_left"), "categorie")
   expect_no_error(save_cpb(out, p_right))
 })
+
+test_that("save_cpb() says so when horizontal category labels take much room", {
+  d <- data.frame(g = c("Een erg lange categorienaam die nooit past", "kort"),
+                  v = 1:2)
+  path <- withr::local_tempfile(fileext = ".png")
+  long <- cpb_col(d, x = g, y = v, orientation = "horizontal")
+  expect_message(save_cpb(path, long), "category labels take")
+  # a "\n" breaks the label, and the labels leave the plot area its room
+  d$g[1] <- "Een erg lange\ncategorienaam die\nnooit past"
+  broken <- cpb_col(d, x = g, y = v, orientation = "horizontal")
+  expect_true(cpb_check_category_label_width(broken, 15.5 / 2.54 / 2 * 2))
+  expect_false(cpb_check_category_label_width(long, 7.5 / 2.54))
+  # a vertical chart has its own check
+  expect_true(cpb_check_category_label_width(cpb_col(d, x = g, y = v),
+                                             7.5 / 2.54))
+})

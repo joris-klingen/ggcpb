@@ -2106,17 +2106,23 @@ test_that("cpb_donut leader labels keep apart wedges that are close together", {
   expect_gt(abs(diff(small$y_text)), 0.3)
 })
 
-test_that("cpb_label_wrap() wraps long text and leaves short text alone", {
+test_that("cpb_label_wrap() breaks a label only at its newline", {
   long <- "Een erg lange categorienaam die nooit helemaal past"
-  short <- "kort"
-  wrapped <- cpb_label_wrap()(c(long, short))
-  expect_true(grepl("\n", wrapped[[1]], fixed = TRUE))
-  expect_false(grepl("\n", wrapped[[2]], fixed = TRUE))
+  expect_identical(cpb_label_wrap()(c(long, "kort")), c(long, "kort"))
+  # a width in characters breaks a longer line too
+  expect_true(grepl("\n", cpb_label_wrap(18)(long), fixed = TRUE))
+  # plain text, without the attributes a scale gives its breaks
+  breaks <- structure(c("a", "b"), pos = 1:2)
+  expect_identical(cpb_label_wrap()(breaks), c("a", "b"))
 })
 
-test_that("long category tick labels wrap instead of shrinking the panel", {
+test_that("category labels break only where they have a newline", {
+  # the first label stays on one line, the second breaks at its "\n"
   long_cats <- c("Een erg lange categorienaam die nooit helemaal past",
-                 "Nog een categorienaam die veel te lang is voor de as")
+                 "Nog een categorienaam\ndie veel te lang is voor de as")
+  as_given <- function(labs) {
+    expect_setequal(labs, long_cats)
+  }
   get_x_labels <- function(p) {
     ggplot2::ggplot_build(p)$layout$panel_params[[1]]$x$get_labels()
   }
@@ -2130,12 +2136,12 @@ test_that("long category tick labels wrap instead of shrinking the panel", {
   # plain discrete x (cpb_x_scale())
   df <- data.frame(cat = long_cats, y = c(1, 2))
   labs <- get_x_labels(cpb_col(df, x = cat, y = y))
-  expect_true(all(grepl("\n", labs, fixed = TRUE)))
+  as_given(labs)
 
   # grouped x (cpb_col()'s own scale_x_continuous(breaks/labels))
   df_grp <- data.frame(cat = long_cats, grp = c("g1", "g1"), y = c(1, 2))
   labs_grp <- get_x_labels(cpb_col(df_grp, x = cat, y = y, group = grp))
-  expect_true(all(grepl("\n", labs_grp, fixed = TRUE)))
+  as_given(labs_grp)
 
   # cpb_box(), horizontal (coord_flip() draws the category axis as "y")
   box_df <- data.frame(cat = long_cats, p5 = 1, p25 = 2, p50 = 3,
@@ -2144,14 +2150,14 @@ test_that("long category tick labels wrap instead of shrinking the panel", {
                                           p25 = p25, p50 = p50,
                                           p75 = p75, p95 = p95,
                                           orientation = "horizontal"))
-  expect_true(all(grepl("\n", labs_box, fixed = TRUE)))
+  as_given(labs_box)
 
   # cpb_dot(), default horizontal orientation (category axis as "y" too)
   dot_df <- data.frame(cat = long_cats, y = c(1, 2), lower = c(0, 1),
                        upper = c(2, 3))
   labs_dot <- get_category_labels(cpb_dot(dot_df, x = cat, y = y, lower = lower,
                                           upper = upper))
-  expect_true(all(grepl("\n", labs_dot, fixed = TRUE)))
+  as_given(labs_dot)
 })
 
 test_that("cpb_donut keeps legend labels single-line but wraps wedge labels", {
@@ -2214,11 +2220,14 @@ test_that("cpb_label_wrap() and cpb_wrap_capped() respect a manual newline", {
   expect_identical(cpb_label_wrap()(manual), manual)
   expect_identical(cpb_wrap_capped(manual, max_lines = 3), manual)
 
-  # a manual break with one line still too wide on its own -> that
-  # line wraps further, but "Noord" itself is kept intact as line one
+  # a category label keeps every line as given, however long
   mixed <- "Noord\nEen erg lange categorienaam die nooit helemaal past"
-  out <- cpb_label_wrap()(mixed)
-  out_lines <- strsplit(out, "\n", fixed = TRUE)[[1]]
+  expect_identical(cpb_label_wrap()(mixed), mixed)
+
+  # with a width, a manual break with one line still too wide on its
+  # own -> that line wraps further, and "Noord" stays line one
+  out_lines <- strsplit(cpb_wrap_capped(mixed, max_lines = 9), "\n",
+                        fixed = TRUE)[[1]]
   expect_identical(out_lines[[1]], "Noord")
   expect_gt(length(out_lines), 2)
 
@@ -2227,11 +2236,6 @@ test_that("cpb_label_wrap() and cpb_wrap_capped() respect a manual newline", {
   capped <- cpb_wrap_capped(four_lines, max_lines = 3)
   expect_length(strsplit(capped, "\n", fixed = TRUE)[[1]], 3)
   expect_match(capped, "\\.\\.\\.$")
-
-  # no manual break at all: unaffected, still auto-wraps as before
-  auto <- "Een erg lange categorienaam die nooit helemaal past"
-  expect_identical(cpb_label_wrap()(auto), cpb_label_wrap()(auto))
-  expect_true(grepl("\n", cpb_label_wrap()(auto), fixed = TRUE))
 })
 
 test_that("cpb_dot()'s x-axis tick labels respect a manual '\\n'", {

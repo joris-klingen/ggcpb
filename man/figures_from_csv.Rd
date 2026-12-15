@@ -76,7 +76,8 @@ applies, so a typo or a stray column never breaks the import (a
 Some values are read specially, so that every argument can be set from a
 CSV:
 \itemize{
-\item \code{Inf} and \code{-Inf} are numbers, and a written \verb{\\n} is a line break.
+\item \code{Inf} and \code{-Inf} are numbers, and a written \verb{\\n} is a line break, in
+\code{params.csv} and in a text cell of a dataset.
 \item \code{x_labels} and \code{sec_axis_labels} take the name of a formatter:
 \code{number}, \code{euro} or \code{pct}.
 \item \code{dot_labels} takes name:value pairs, such as \verb{p5:onderste 5\%}.

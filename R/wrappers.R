@@ -778,22 +778,27 @@ cpb_wrap_respecting_breaks <- function(text, width) {
   }, character(1), USE.NAMES = FALSE)
 }
 
-# The house default wrap width, in characters, for a category/legend/
-# wedge label -- one named constant rather than the literal 18 typed
-# twice (cpb_label_wrap()/cpb_wrap_capped() below), so the two can't
-# quietly drift apart if this default is ever revisited.
+# The house wrap width, in characters, of a donut wedge label (see
+# cpb_wrap_capped() below).
 cpb_wrap_width_default <- 18
 
-# A category label wraps onto more lines past a fixed width instead of
-# growing its axis's reserved space without bound: a few long labels
-# would otherwise keep shrinking the panel itself (the category axis
-# drawn vertically, e.g. cpb_col(orientation = "horizontal")) or
-# overlapping each other (drawn horizontally), however long the text
-# runs. Used both as a scale `labels` formatter (a function) and
-# applied directly to a literal label vector (the grouped wrappers'
-# own custom-positioned scale_x_continuous() breaks/labels).
-cpb_label_wrap <- function(width = cpb_wrap_width_default) {
-  function(x) cpb_wrap_respecting_breaks(x, width)
+# The category labels as drawn. A label breaks over more lines only where
+# it has a "\n", so its author chooses the break. A long label of a
+# horizontal chart makes the plot area narrower, and save_cpb() gives a
+# message when the labels take a large part of the figure. Long labels
+# side by side in a vertical chart give a warning in save_cpb(). With a
+# `width` in characters a line longer than that breaks too. Used both as
+# a scale `labels` formatter (a function) and applied directly to a
+# literal label vector (the grouped wrappers' own custom-positioned
+# scale_x_continuous() breaks/labels).
+cpb_label_wrap <- function(width = Inf) {
+  function(x) {
+    if (is.finite(width)) return(cpb_wrap_respecting_breaks(x, width))
+    # plain text, without the attributes a scale gives its breaks
+    out <- as.character(x)
+    attributes(out) <- NULL
+    out
+  }
 }
 
 # Wraps text at `width` (respecting any manual "\n" already in it --
