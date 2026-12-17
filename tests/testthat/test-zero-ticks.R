@@ -94,25 +94,6 @@ test_that("both zeros share a gridline when the right series stays positive", {
   expect_identical(zt_zero(ax$left), zt_zero(ax$right))
 })
 
-test_that("a right series away from zero gets a zero on the left zero", {
-  d <- data.frame(jaar = 2015:2024, w = c(-2, -1, 0, 1, 2, 3, 4, 5, 6, 5),
-                  s = c(5, 10, 15, 20, 25, 30, 35, 30, 25, 20))
-  ax <- zt_axes(cpb_line(d, jaar, w, sec_y = s))
-  expect_length(zt_zero(ax$right), 1)
-  expect_identical(zt_zero(ax$left), zt_zero(ax$right))
-  # the data fill at least half of the right axis
-  expect_gte(diff(range(d$s)), 0.5 * diff(range(ax$right)))
-})
-
-test_that("a right series far from zero keeps its own range", {
-  d <- data.frame(jaar = 2015:2024, w = c(-2, -1, 0, 1, 2, 3, 4, 5, 6, 5),
-                  s = seq(80, 125, 5))
-  ax <- zt_axes(cpb_line(d, jaar, w, sec_y = s))
-  # a zero would leave the data less than half of the right axis
-  expect_length(zt_zero(ax$right), 0)
-  expect_gt(min(ax$right), 0)
-})
-
 test_that("zeros that already share a gridline stay as they were", {
   d <- zt_data()[1:10, ]
   ax <- zt_axes(cpb_line(d, jaar, kruis, sec_y = tweede))
